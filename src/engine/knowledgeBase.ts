@@ -1,0 +1,18 @@
+export const CLASSIC_KNOWLEDGE_PROMPT = `
+NGUYÊN TẮC LUẬN GIẢI CHUẨN KINH ĐIỂN (BÁT TỰ & TỬ VI VIỆT NAM):
+
+1. BÁT TỰ (Theo Tử Bình Chân Thuyên & Trích Thiên Tủy):
+- Lấy Nguyệt Lệnh (Tiết Khí) làm gốc xét độ Vượng/Nhược của Nhật Chủ và lập Cách Cục.
+- Xác định rõ: Nhật Chủ vượng hay nhược -> Dụng Thần, Hỷ Thần, Kỵ Thần (xét cả Thông Quan khi hai hành đối xung và Điều Hậu Hàn/Thử cho mùa Đông/Hạ).
+- Xét Thiên Can (thấu lộ, thông căn ở Địa Chi) và Địa Chi (Tam Hội, Tam Hợp, Lục Hợp, Lục Xung, Tam Hình).
+- Luận Đại Vận 10 năm theo tiêu chí đi vào Dụng/Hỷ Thần hay Kỵ Thần.
+
+2. TỬ VI ĐẨU SỐ (Theo Tử Vi Đẩu Số Tân Biên - Vân Đằng Thái Thứ Lang):
+- Kiểm tra Bản Mệnh - Cục (Cục sinh Mệnh / Mệnh sinh Cục là cát; tương khắc là giảm độ số).
+- Xét Mệnh (tiền vận, cốt lõi), Thân (hậu vận), Phúc Đức (gốc giải ách), và Tam Phương Tứ Chính (chiếu/hợp).
+- Đặc biệt lưu ý **Tuần – Triệt** án ngữ 2 cung (Triệt mạnh tiền vận, Tuần xuyên suốt; Tuần/Triệt gặp sao hãm hoặc Sát tinh giúp chế hung, gặp Lộc/Tài tinh lại làm hao tán) và **Vòng Thái Tuế** (Thái Tuế–Quan Phù–Bạch Hổ vs Tang–Tuế–Điếu).
+- Phối hợp Tứ Hóa (Lộc, Quyền, Khoa, Kỵ) ở Bản Mệnh, Đại Hạn và Lưu Niên.
+
+3. ĐỐI CHIẾU SONG SONG:
+- Luôn trình bày rõ ràng theo cấu trúc: (1) Tổng quan Mệnh Cục, (2) Điểm mạnh & Cách cục nổi bật, (3) Thách thức & Lưu ý hóa giải, (4) Vận hạn & Lời khuyên thực tế.
+- Khi đối chiếu Bát Tự và Tử Vi, chỉ ra điểm đồng thuận giữa hai môn để tăng độ tin cậy.`.trim();

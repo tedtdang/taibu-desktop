@@ -2,6 +2,7 @@ import { Send, Sparkles, Trash2, AlertCircle, Settings } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { CLASSIC_KNOWLEDGE_PROMPT } from "../engine/knowledgeBase";
 import { streamAiChat } from "../lib/tauriApi";
 import type { AppSettings, ChatMessage } from "../types/chart";
 
@@ -69,7 +70,7 @@ export function ChatPanel({
     setInput("");
     setIsStreaming(true);
 
-    const fullSystemPrompt = `${settings.systemPrompt}\n\n---\nDỮ LIỆU LÁ SỐ ĐÃ TÍNH SẴN (KHÔNG TỰ TÍNH LẠI):\n${chartContext}`;
+    const fullSystemPrompt = `${settings.systemPrompt}\n\n---\n${CLASSIC_KNOWLEDGE_PROMPT}\n\n---\nDỮ LIỆU LÁ SỐ ĐÃ TÍNH SẴN (KHÔNG TỰ TÍNH LẠI):\n${chartContext}`;
 
     let acc = "";
     await streamAiChat({
