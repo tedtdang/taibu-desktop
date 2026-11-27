@@ -44,28 +44,8 @@ function getSolarAndLunar(input: BirthInput) {
 export function calculateBazi(input: BirthInput): BaziChart {
   const { solar, lunar } = getSolarAndLunar(input);
   const eightChar = lunar.getEightChar();
-  // Keep current day pillar at 23:00-23:59 (Vietnamese standard)
-  eightChar.setSect(2);
-
-  // At 23:00-23:59 with sect=2, lunar-javascript still derives time stem from next day.
-  // Re-derive Zi hour stem from current day stem via Ngũ Thử Độn (Đinh/Nhâm -> Canh Tý).
-  const STEMS_ZH = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-  let timeStemZh = eightChar.getTimeGan();
-  let timeTenGodZh = eightChar.getTimeShiShenGan();
-  if (input.hour === 23) {
-    const dayStemIdx = STEMS_ZH.indexOf(eightChar.getDayGan());
-    if (dayStemIdx >= 0) {
-      const ziStemIdx = ((dayStemIdx % 5) * 2) % 10;
-      timeStemZh = STEMS_ZH[ziStemIdx];
-      // Compute Ten God of time stem relative to Day Master
-      const diff = (ziStemIdx - dayStemIdx + 10) % 10;
-      const tenGodKeys = [
-        "比肩", "劫财", "食神", "伤官", "偏财",
-        "正财", "七杀", "正官", "偏印", "正印",
-      ];
-      timeTenGodZh = tenGodKeys[diff] ?? timeTenGodZh;
-    }
-  }
+  // Roll over day pillar at 23:00-23:59 (sect=1) to stay synchronized with Tử Vi
+  eightChar.setSect(1);
 
   const rawPillars = [
     {
@@ -100,9 +80,9 @@ export function calculateBazi(input: BirthInput): BaziChart {
     },
     {
       label: "Giờ" as const,
-      stem: timeStemZh,
+      stem: eightChar.getTimeGan(),
       branch: eightChar.getTimeZhi(),
-      tenGod: timeTenGodZh,
+      tenGod: eightChar.getTimeShiShenGan(),
       hiddenStems: eightChar.getTimeHideGan(),
       hiddenTenGods: eightChar.getTimeShiShenZhi(),
       naYin: eightChar.getTimeNaYin(),
