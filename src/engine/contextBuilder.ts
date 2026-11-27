@@ -1,4 +1,30 @@
-import type { BaziChart, Profile, ZiweiChart } from "../types/chart";
+import type { BaziChart, Profile, ZiweiChart, ZiweiPalace } from "../types/chart";
+
+const BRANCHES = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+
+function getTamPhuongTuChinh(palaces: ZiweiPalace[], center: ZiweiPalace): {
+  self: ZiweiPalace;
+  tamHop: ZiweiPalace[];
+  xungChieu: ZiweiPalace | undefined;
+} {
+  const idx = BRANCHES.indexOf(center.earthlyBranch);
+  const b1 = BRANCHES[(idx + 4) % 12];
+  const b2 = BRANCHES[(idx + 8) % 12];
+  const opp = BRANCHES[(idx + 6) % 12];
+  return {
+    self: center,
+    tamHop: palaces.filter((p) => p.earthlyBranch === b1 || p.earthlyBranch === b2),
+    xungChieu: palaces.find((p) => p.earthlyBranch === opp),
+  };
+}
+
+function formatPalaceBrief(p: ZiweiPalace): string {
+  const stars = [
+    ...p.majorStars.map((s) => `${s.name}${s.mutagen ? `[${s.mutagen}]` : ""}`),
+    ...p.minorStars.map((s) => `${s.name}${s.mutagen ? `[${s.mutagen}]` : ""}`),
+  ];
+  return `${p.name} (${p.earthlyBranch}): ${stars.join(", ") || "Không có chính/trợ tinh chính"}`;
+}
 
 export function buildChartContext(
   profile: Profile,
@@ -47,6 +73,17 @@ export function buildChartContext(
     return `- **${p.name}${bodyTag}${ttSuffix}** (${p.heavenlyStem} ${p.earthlyBranch}, Đại hạn ${p.decadalRange[0]}–${p.decadalRange[1]}): Chính tinh: ${majors || "Vô chính diệu"} | Trợ tinh: ${minors || "Không"} | Phụ tinh: ${adjectives || "Không"}`;
   });
 
+  const menhPalace = ziwei.palaces.find((p) => p.name === "Mệnh");
+  const menhTptc = menhPalace ? getTamPhuongTuChinh(ziwei.palaces, menhPalace) : null;
+  const menhTptcText = menhTptc
+    ? [
+        `- **Tam Phương Tứ Chính của Mệnh (${menhTptc.self.earthlyBranch}) — CHỈ các cung sau mới chiếu trực tiếp vào Mệnh:**`,
+        `  + Bản cung: ${formatPalaceBrief(menhTptc.self)}`,
+        ...menhTptc.tamHop.map((p) => `  + Tam hợp: ${formatPalaceBrief(p)}`),
+        menhTptc.xungChieu ? `  + Xung chiếu (Đối cung): ${formatPalaceBrief(menhTptc.xungChieu)}` : "",
+      ].filter(Boolean)
+    : [];
+
   return [
     `## Hồ sơ: ${profile.name} (${genderLabel})`,
     `- Ngày dương lịch: ${bazi.solarDateText}`,
@@ -62,6 +99,7 @@ export function buildChartContext(
     `### 2. TỬ VI ĐẨU SỐ (Lịch Âm - Tuần/Triệt & Vòng Thái Tuế Việt Nam)`,
     `- **Cục:** ${ziwei.fiveElementsClass} | **Mệnh chủ:** ${ziwei.soulStar} | **Thân chủ:** ${ziwei.bodyStar} | **Cung Mệnh / Thân:** ${ziwei.soulPalaceName} / ${ziwei.bodyPalaceName}`,
     `- **Tuần:** ${ziwei.tuanBranches.join(" – ")} | **Triệt:** ${ziwei.trietBranches.join(" – ")}`,
+    ...menhTptcText,
     ziwei.horoscope
       ? `- **Vận hạn năm ${ziwei.horoscope.yearlyYear} (${ziwei.horoscope.yearlyAge} tuổi):** Lưu niên ${ziwei.horoscope.yearlyHeavenlyStem} ${ziwei.horoscope.yearlyEarthlyBranch} tại cung ${ziwei.horoscope.yearlyPalaceName} | Đại hạn tại cung ${ziwei.horoscope.decadalPalaceName}`
       : "",

@@ -132,6 +132,8 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(ctx).toContain("Thân");
     expect(ctx).toContain("Tuần:");
     expect(ctx).toContain("Triệt:");
+    expect(ctx).toContain("Tam Phương Tứ Chính của Mệnh");
+    expect(ctx).toContain("Xung chiếu (Đối cung): Thiên Di");
   });
 
   it("computes Vietnamese Tuần, Triệt (2 palaces each) and Vòng Thái Tuế 12 stars", () => {

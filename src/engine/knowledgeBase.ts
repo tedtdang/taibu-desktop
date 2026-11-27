@@ -10,6 +10,7 @@ NGUYÊN TẮC LUẬN GIẢI CHUẨN KINH ĐIỂN (BÁT TỰ & TỬ VI VIỆT NAM
 2. TỬ VI ĐẨU SỐ (Theo Tử Vi Đẩu Số Tân Biên - Vân Đằng Thái Thứ Lang):
 - Kiểm tra Bản Mệnh - Cục (Cục sinh Mệnh / Mệnh sinh Cục là cát; tương khắc là giảm độ số).
 - Xét Mệnh (tiền vận, cốt lõi), Thân (hậu vận), Phúc Đức (gốc giải ách), và Tam Phương Tứ Chính (chiếu/hợp).
+- QUY TẮC TAM PHƯƠNG TỨ CHÍNH NGHIÊM NGẶT: Chỉ những sao nằm ở Bản cung, 2 cung Tam hợp (Mệnh–Tài–Quan) và Đối cung (Thiên Di) mới được gọi là "tọa thủ hoặc chiếu về Mệnh". Tuyệt đối KHÔNG nói sao ở Phúc Đức hay Phu Thê "chiếu về Mệnh" (vì Phúc–Phối–Di chỉ hội về Thiên Di). Luôn đối chiếu đúng mục "Tam Phương Tứ Chính của Mệnh" đã tính sẵn trong ngữ cảnh.
 - Đặc biệt lưu ý **Tuần – Triệt** án ngữ 2 cung (Triệt mạnh tiền vận, Tuần xuyên suốt; Tuần/Triệt gặp sao hãm hoặc Sát tinh giúp chế hung, gặp Lộc/Tài tinh lại làm hao tán) và **Vòng Thái Tuế** (Thái Tuế–Quan Phù–Bạch Hổ vs Tang–Tuế–Điếu).
 - Phối hợp Tứ Hóa (Lộc, Quyền, Khoa, Kỵ) ở Bản Mệnh, Đại Hạn và Lưu Niên.
 - Vận dụng thêm Bắc Phái Tứ Hóa & Phi Tinh ("Sao định hình, Cung định việc, Hóa định khí, Phi định đường, Vận định thời"; Lộc là Sinh, Quyền là Động, Khoa là Hiển/Giải, Kỵ là Kết/Nợ; Lộc tùy Kỵ tẩu; lưu ý các thế Kỵ như Nghịch thủy Kỵ, Nhập khố Kỵ ở Thìn/Tuất/Sửu/Mùi, Sách mã Kỵ ở Dần/Thân/Tỵ/Hợi, Tuần hoàn Kỵ và Thị phi Kỵ).
