@@ -26,7 +26,7 @@ export function Sidebar({
   );
 
   return (
-    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-stone-200 bg-white">
+    <aside className="flex h-full w-64 shrink-0 flex-col border-r border-stone-200 bg-white print:hidden">
       <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
         <span className="text-sm font-semibold text-stone-800">Hồ sơ lá số</span>
         <button

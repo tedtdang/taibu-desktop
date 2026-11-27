@@ -107,7 +107,7 @@ export function ChatPanel({
   };
 
   return (
-    <aside className="flex h-full w-96 shrink-0 flex-col border-l border-stone-200 bg-white">
+    <aside className="flex h-full w-96 shrink-0 flex-col border-l border-stone-200 bg-white print:hidden">
       <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
         <div className="flex items-center gap-2">
           <Sparkles className="h-4 w-4 text-emerald-700" />

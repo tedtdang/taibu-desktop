@@ -1,4 +1,4 @@
-import { Compass, Settings, Sparkles } from "lucide-react";
+import { Compass, FileDown, Settings, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { BaziBoard } from "./components/BaziBoard";
 import { ChatPanel } from "./components/ChatPanel";
@@ -136,7 +136,7 @@ export default function App() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-stone-100 text-stone-900">
+    <div className="flex h-screen w-screen overflow-hidden bg-stone-100 text-stone-900 print:h-auto print:w-full print:overflow-visible print:bg-white">
       <Sidebar
         profiles={profiles}
         selectedId={selectedId}
@@ -152,8 +152,8 @@ export default function App() {
         onDelete={(id) => void handleDeleteProfile(id)}
       />
 
-      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-3">
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden print:overflow-visible">
+        <header className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-3 print:hidden">
           <div className="flex items-center gap-3">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-800 text-amber-300">
               <Compass className="h-4 w-4" />
@@ -194,6 +194,17 @@ export default function App() {
               </button>
             </div>
 
+            {activeProfile && (
+              <button
+                onClick={() => window.print()}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+                title="Xuất lá số ra PDF"
+              >
+                <FileDown className="h-3.5 w-3.5" />
+                Xuất PDF
+              </button>
+            )}
+
             <button
               onClick={() => setShowSettingsModal(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
@@ -204,7 +215,25 @@ export default function App() {
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-5">
+        <div className="flex-1 overflow-y-auto p-5 print:overflow-visible print:p-0">
+          {activeProfile && (
+            <div className="mb-3 hidden items-center justify-between border-b border-stone-300 pb-2 print:flex">
+              <div>
+                <h2 className="text-base font-bold text-stone-900">
+                  {activeTab === "ziwei" ? "Lá Số Tử Vi Đẩu Số" : "Lá Số Bát Tự (Tứ Trụ)"} — {activeProfile.name}
+                </h2>
+                <p className="text-xs text-stone-600">
+                  {activeProfile.birth.gender === "male" ? "Nam" : "Nữ"} ·{" "}
+                  {activeProfile.birth.day}/{activeProfile.birth.month}/{activeProfile.birth.year}{" "}
+                  {String(activeProfile.birth.hour).padStart(2, "0")}:
+                  {String(activeProfile.birth.minute).padStart(2, "0")}{" "}
+                  {activeProfile.birth.isLunar ? "(Âm lịch)" : "(Dương lịch)"}
+                  {activeProfile.note ? ` · ${activeProfile.note}` : ""}
+                </p>
+              </div>
+              <span className="text-xs text-stone-400">Thái Bốc</span>
+            </div>
+          )}
           {!activeProfile || !ziweiChart || !baziChart ? (
             <div className="flex h-full flex-col items-center justify-center text-center text-stone-500">
               <Sparkles className="mb-2 h-8 w-8 text-emerald-700" />
