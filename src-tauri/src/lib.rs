@@ -11,6 +11,7 @@ pub fn run() {
             storage::save_settings,
             storage::load_chat_history,
             storage::save_chat_history,
+            ai::list_provider_models,
             ai::send_ai_chat,
         ])
         .run(tauri::generate_context!())

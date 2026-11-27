@@ -1,6 +1,6 @@
-import { X } from "lucide-react";
+import { RefreshCw, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { DEFAULT_SYSTEM_PROMPT } from "../lib/tauriApi";
+import { DEFAULT_SYSTEM_PROMPT, fetchAvailableModels } from "../lib/tauriApi";
 import type { AiProvider, AppSettings } from "../types/chart";
 
 interface SettingsModalProps {
@@ -47,12 +47,33 @@ export function SettingsModal({
   const [systemPrompt, setSystemPrompt] = useState(
     settings.systemPrompt || DEFAULT_SYSTEM_PROMPT
   );
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [loadingModels, setLoadingModels] = useState(false);
+  const [modelError, setModelError] = useState<string | null>(null);
 
   const handleProviderChange = (nextProvider: AiProvider) => {
     setProvider(nextProvider);
     const preset = PROVIDER_DEFAULTS[nextProvider];
     setBaseUrl(preset.baseUrl);
     setModel(preset.model);
+    setAvailableModels([]);
+    setModelError(null);
+  };
+
+  const handleFetchModels = async () => {
+    setModelError(null);
+    setLoadingModels(true);
+    try {
+      const list = await fetchAvailableModels({ provider, baseUrl, apiKey });
+      setAvailableModels(list);
+      if (list.length > 0 && !list.includes(model)) {
+        setModel(list[0]);
+      }
+    } catch (err) {
+      setModelError(err instanceof Error ? err.message : String(err));
+    } finally {
+      setLoadingModels(false);
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -113,18 +134,49 @@ export function SettingsModal({
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium text-stone-700">
-                Model
-              </label>
-              <input
-                type="text"
-                required
-                value={model}
-                onChange={(e) => setModel(e.target.value)}
-                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
-              />
+              <div className="mb-1 flex items-center justify-between">
+                <label className="text-xs font-medium text-stone-700">
+                  Model
+                </label>
+                <button
+                  type="button"
+                  disabled={loadingModels}
+                  onClick={() => void handleFetchModels()}
+                  className="inline-flex items-center gap-1 text-[11px] font-medium text-emerald-700 hover:underline disabled:opacity-50"
+                >
+                  <RefreshCw className={`h-3 w-3 ${loadingModels ? "animate-spin" : ""}`} />
+                  Tải danh sách
+                </button>
+              </div>
+              {availableModels.length > 0 ? (
+                <select
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
+                >
+                  {availableModels.map((m) => (
+                    <option key={m} value={m}>
+                      {m}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  required
+                  value={model}
+                  onChange={(e) => setModel(e.target.value)}
+                  className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
+                />
+              )}
             </div>
           </div>
+
+          {modelError && (
+            <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {modelError}
+            </div>
+          )}
 
           <div>
             <label className="mb-1 block text-xs font-medium text-stone-700">

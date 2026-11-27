@@ -45,9 +45,9 @@ pub fn build_provider_request(req: &AiChatRequest) -> Result<PreparedRequest, St
 
     match provider {
         "gemini" => {
+            let model_name = req.model.trim().trim_start_matches("models/");
             let url = format!(
-                "{base}/models/{}:streamGenerateContent?alt=sse&key={}",
-                req.model.trim(),
+                "{base}/models/{model_name}:streamGenerateContent?alt=sse&key={}",
                 req.api_key.trim()
             );
             let contents: Vec<serde_json::Value> = req
@@ -169,6 +169,93 @@ pub fn extract_sse_delta(provider: &str, line: &str) -> Option<String> {
 }
 
 #[tauri::command]
+pub async fn list_provider_models(
+    provider: String,
+    base_url: String,
+    api_key: String,
+) -> Result<Vec<String>, String> {
+    if api_key.trim().is_empty() {
+        return Err("Vui lòng nhập API Key trước khi tải danh sách model.".to_string());
+    }
+
+    let base = base_url.trim_end_matches('/');
+    let key = api_key.trim();
+    let client = Client::new();
+
+    let resp = match provider.as_str() {
+        "gemini" => {
+            let url = format!("{base}/models?key={key}");
+            client.get(&url).send().await
+        }
+        "anthropic" => {
+            let url = format!("{base}/models");
+            client
+                .get(&url)
+                .header("x-api-key", key)
+                .header("anthropic-version", "2023-06-01")
+                .send()
+                .await
+        }
+        _ => {
+            let url = format!("{base}/models");
+            client
+                .get(&url)
+                .header("Authorization", format!("Bearer {key}"))
+                .send()
+                .await
+        }
+    }
+    .map_err(|e| format!("Lỗi kết nối lấy danh sách model: {e}"))?;
+
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let text = resp.text().await.unwrap_or_default();
+        return Err(format!("API trả về lỗi HTTP {status}: {text}"));
+    }
+
+    let json: serde_json::Value = resp
+        .json()
+        .await
+        .map_err(|e| format!("Lỗi đọc JSON danh sách model: {e}"))?;
+
+    let mut models: Vec<String> = match provider.as_str() {
+        "gemini" => json
+            .get("models")
+            .and_then(|v| v.as_array())
+            .map(|arr| {
+                arr.iter()
+                    .filter(|m| {
+                        m.get("supportedGenerationMethods")
+                            .and_then(|s| s.as_array())
+                            .map(|methods| {
+                                methods
+                                    .iter()
+                                    .any(|x| x.as_str() == Some("generateContent"))
+                            })
+                            .unwrap_or(true)
+                    })
+                    .filter_map(|m| m.get("name").and_then(|n| n.as_str()))
+                    .map(|s| s.trim_start_matches("models/").to_string())
+                    .collect()
+            })
+            .unwrap_or_default(),
+        _ => json
+            .get("data")
+            .and_then(|v| v.as_array())
+            .map(|arr| {
+                arr.iter()
+                    .filter_map(|m| m.get("id").and_then(|n| n.as_str()))
+                    .map(|s| s.to_string())
+                    .collect()
+            })
+            .unwrap_or_default(),
+    };
+
+    models.sort();
+    Ok(models)
+}
+
+#[tauri::command]
 pub async fn send_ai_chat(
     request: AiChatRequest,
     on_event: Channel<AiStreamEvent>,
@@ -259,7 +346,7 @@ mod tests {
         let gemini = build_provider_request(&AiChatRequest {
             provider: "gemini".into(),
             base_url: "https://generativelanguage.googleapis.com/v1beta".into(),
-            model: "gemini-2.5-flash".into(),
+            model: "models/gemini-2.5-flash".into(),
             api_key: "g-key".into(),
             system_prompt: "sys".into(),
             messages: vec![AiChatMessage {
@@ -268,7 +355,8 @@ mod tests {
             }],
         })
         .unwrap();
-        assert!(gemini.url.contains("gemini-2.5-flash:streamGenerateContent"));
+        assert!(gemini.url.contains("/models/gemini-2.5-flash:streamGenerateContent"));
+        assert!(!gemini.url.contains("models/models/"));
         assert!(gemini.url.contains("alt=sse"));
 
         let claude = build_provider_request(&AiChatRequest {

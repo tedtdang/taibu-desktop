@@ -75,6 +75,21 @@ export async function saveChatHistory(
   await invoke("save_chat_history", { profileId, messages });
 }
 
+export async function fetchAvailableModels(params: {
+  provider: AppSettings["provider"];
+  baseUrl: string;
+  apiKey: string;
+}): Promise<string[]> {
+  if (!isTauri()) {
+    throw new Error("Chỉ hỗ trợ tải danh sách model trong app Desktop.");
+  }
+  return invoke<string[]>("list_provider_models", {
+    provider: params.provider,
+    baseUrl: params.baseUrl,
+    apiKey: params.apiKey,
+  });
+}
+
 type AiStreamEvent =
   | { event: "chunk"; data: string }
   | { event: "done" }
