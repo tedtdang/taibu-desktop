@@ -1,0 +1,138 @@
+import { astro } from "iztro";
+import type {
+  BirthInput,
+  ZiweiChart,
+  ZiweiHoroscopeInfo,
+  ZiweiPalace,
+  ZiweiStar,
+} from "../types/chart";
+import {
+  BRANCH_VI,
+  BRIGHTNESS_VI,
+  MUTAGEN_VI,
+  STEM_VI,
+  translateLifeStage,
+  translatePalace,
+  translateStar,
+} from "./translations";
+
+const FIVE_ELEMENTS_CLASS_VI: Record<string, string> = {
+  水二局: "Thủy Nhị Cục",
+  木三局: "Mộc Tam Cục",
+  金四局: "Kim Tứ Cục",
+  土五局: "Thổ Ngũ Cục",
+  火六局: "Hỏa Lục Cục",
+};
+
+const TIME_LABELS: Array<{ name: string; range: string }> = [
+  { name: "Tý (Sớm)", range: "00:00–00:59" },
+  { name: "Sửu", range: "01:00–02:59" },
+  { name: "Dần", range: "03:00–04:59" },
+  { name: "Mão", range: "05:00–06:59" },
+  { name: "Thìn", range: "07:00–08:59" },
+  { name: "Tỵ", range: "09:00–10:59" },
+  { name: "Ngọ", range: "11:00–12:59" },
+  { name: "Mùi", range: "13:00–14:59" },
+  { name: "Thân", range: "15:00–16:59" },
+  { name: "Dậu", range: "17:00–18:59" },
+  { name: "Tuất", range: "19:00–20:59" },
+  { name: "Hợi", range: "21:00–22:59" },
+  { name: "Tý (Muộn)", range: "23:00–23:59" },
+];
+
+export function hourToTimeIndex(hour: number): number {
+  if (hour === 23) return 12;
+  if (hour === 0) return 0;
+  return Math.floor((hour + 1) / 2);
+}
+
+function mapStar(
+  star: { name: string; brightness?: string; mutagen?: string },
+  type: "major" | "minor" | "adjective"
+): ZiweiStar {
+  return {
+    name: translateStar(star.name),
+    type,
+    brightness: star.brightness ? BRIGHTNESS_VI[star.brightness] ?? star.brightness : undefined,
+    mutagen: star.mutagen ? MUTAGEN_VI[star.mutagen] : undefined,
+  };
+}
+
+function formatLunarDateVi(
+  rawLunar: { lunarYear: number; lunarMonth: number; lunarDay: number; isLeap: boolean },
+  chineseDate: string
+): string {
+  const yearGz = chineseDate.slice(0, 2);
+  const s = STEM_VI[yearGz[0]] ?? yearGz[0];
+  const b = BRANCH_VI[yearGz[1]] ?? yearGz[1];
+  const leapStr = rawLunar.isLeap ? " (nhuận)" : "";
+  return `Ngày ${rawLunar.lunarDay} tháng ${rawLunar.lunarMonth}${leapStr} năm ${s} ${b} (${rawLunar.lunarYear})`;
+}
+
+export function calculateZiwei(input: BirthInput, targetYear?: number): ZiweiChart {
+  astro.config({
+    yearDivide: "normal",
+    horoscopeDivide: "normal",
+  });
+
+  const dateStr = `${input.year}-${input.month}-${input.day}`;
+  const timeIndex = hourToTimeIndex(input.hour);
+  const genderStr = input.gender === "male" ? "男" : "女";
+
+  const astrolabe = input.isLunar
+    ? astro.byLunar(dateStr, timeIndex, genderStr, input.isLeapMonth, true, "zh-CN")
+    : astro.bySolar(dateStr, timeIndex, genderStr, true, "zh-CN");
+
+  const palaces: ZiweiPalace[] = astrolabe.palaces.map((p) => ({
+    index: p.index,
+    name: translatePalace(p.name),
+    isBodyPalace: p.isBodyPalace,
+    heavenlyStem: STEM_VI[p.heavenlyStem] ?? p.heavenlyStem,
+    earthlyBranch: BRANCH_VI[p.earthlyBranch] ?? p.earthlyBranch,
+    majorStars: p.majorStars.map((s) => mapStar(s, "major")),
+    minorStars: p.minorStars.map((s) => mapStar(s, "minor")),
+    adjectiveStars: p.adjectiveStars.map((s) => mapStar(s, "adjective")),
+    decadalRange: p.decadal.range,
+    ages: p.ages,
+    changsheng12: translateLifeStage(p.changsheng12),
+  }));
+
+  const bodyPalace = palaces.find((p) => p.isBodyPalace);
+  const soulPalace = palaces.find((p) => p.name === "Mệnh");
+
+  let horoscopeInfo: ZiweiHoroscopeInfo | undefined;
+  const yearToCheck = targetYear ?? new Date().getFullYear();
+  try {
+    const h = astrolabe.horoscope(new Date(yearToCheck, 5, 15));
+    const yearlyPalace = palaces[h.yearly.index];
+    const decadalPalace = palaces[h.decadal.index];
+    horoscopeInfo = {
+      yearlyYear: yearToCheck,
+      yearlyAge: h.age.nominalAge,
+      yearlyHeavenlyStem: STEM_VI[h.yearly.heavenlyStem] ?? h.yearly.heavenlyStem,
+      yearlyEarthlyBranch: BRANCH_VI[h.yearly.earthlyBranch] ?? h.yearly.earthlyBranch,
+      yearlyPalaceName: yearlyPalace ? yearlyPalace.name : "",
+      decadalName: translatePalace(h.decadal.name),
+      decadalPalaceName: decadalPalace ? decadalPalace.name : "",
+    };
+  } catch {
+    horoscopeInfo = undefined;
+  }
+
+  const timeMeta = TIME_LABELS[timeIndex] ?? TIME_LABELS[0];
+
+  return {
+    solarDateText: astrolabe.solarDate,
+    lunarDateText: formatLunarDateVi(astrolabe.rawDates.lunarDate, astrolabe.chineseDate),
+    timeName: timeMeta.name,
+    timeRange: timeMeta.range,
+    fiveElementsClass:
+      FIVE_ELEMENTS_CLASS_VI[astrolabe.fiveElementsClass] ?? astrolabe.fiveElementsClass,
+    soulStar: translateStar(astrolabe.soul),
+    bodyStar: translateStar(astrolabe.body),
+    soulPalaceName: soulPalace?.name ?? "Mệnh",
+    bodyPalaceName: bodyPalace?.name ?? "",
+    palaces,
+    horoscope: horoscopeInfo,
+  };
+}

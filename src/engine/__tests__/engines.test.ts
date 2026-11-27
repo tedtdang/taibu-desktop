@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import { calculateBazi } from "../bazi";
+import { calculateZiwei } from "../ziwei";
+import { buildChartContext } from "../contextBuilder";
+import type { BirthInput, Profile } from "../../types/chart";
+
+describe("Bát Tự & Tử Vi Engines", () => {
+  it("calculateBazi returns 4 Vietnamese pillars, 8-element total, and Đại Vận list", () => {
+    const input: BirthInput = {
+      year: 1995,
+      month: 8,
+      day: 15,
+      hour: 10,
+      minute: 30,
+      gender: "male",
+      isLunar: false,
+      isLeapMonth: false,
+    };
+
+    const chart = calculateBazi(input);
+    expect(chart.pillars).toHaveLength(4);
+    expect(chart.pillars.map((p) => p.label)).toEqual(["Năm", "Tháng", "Ngày", "Giờ"]);
+    expect(chart.pillars[0].stemBranch).toBe("Ất Hợi");
+
+    const totalElements = Object.values(chart.elementCounts).reduce((a, b) => a + b, 0);
+    expect(totalElements).toBe(8);
+    expect(chart.dayun.length).toBeGreaterThan(0);
+  });
+
+  it("uses Tiết Khí for Bát Tự and Lunar calendar for Tử Vi on 2024-02-05 (between Lập Xuân and Tết)", () => {
+    const input: BirthInput = {
+      year: 2024,
+      month: 2,
+      day: 5,
+      hour: 12,
+      minute: 0,
+      gender: "female",
+      isLunar: false,
+      isLeapMonth: false,
+    };
+
+    const bazi = calculateBazi(input);
+    const ziwei = calculateZiwei(input);
+
+    // 2024-02-04 is Lập Xuân -> Bát Tự is already Giáp Thìn
+    expect(bazi.pillars[0].stemBranch).toBe("Giáp Thìn");
+    // 2024-02-10 is Tết Âm Lịch -> Tử Vi on 2024-02-05 is still Quý Mão
+    expect(ziwei.lunarDateText).toContain("Quý Mão");
+  });
+
+  it("handles Late Zi hour (23:30 / Dạ Tý) cleanly in both engines", () => {
+    const input: BirthInput = {
+      year: 1998,
+      month: 5,
+      day: 20,
+      hour: 23,
+      minute: 30,
+      gender: "male",
+      isLunar: false,
+      isLeapMonth: false,
+    };
+
+    const bazi = calculateBazi(input);
+    const ziwei = calculateZiwei(input);
+
+    expect(bazi.pillars[3].branch).toBe("Tý");
+    expect(ziwei.palaces).toHaveLength(12);
+  });
+
+  it("handles lunar leap month (tháng nhuận) in calculateZiwei without throwing", () => {
+    const input: BirthInput = {
+      year: 2023,
+      month: 2,
+      day: 15,
+      hour: 9,
+      minute: 0,
+      gender: "female",
+      isLunar: true,
+      isLeapMonth: true,
+    };
+
+    const ziwei = calculateZiwei(input, 2026);
+    expect(ziwei.palaces).toHaveLength(12);
+    expect(ziwei.soulPalaceName).toBeTruthy();
+    expect(ziwei.horoscope?.yearlyYear).toBe(2026);
+  });
+
+  it("buildChartContext formats profile, Bát Tự 4 pillars, and Tử Vi Mệnh/Thân into Vietnamese Markdown", () => {
+    const profile: Profile = {
+      id: "p1",
+      name: "Nguyễn Văn A",
+      birth: {
+        year: 1995,
+        month: 8,
+        day: 15,
+        hour: 10,
+        minute: 30,
+        gender: "male",
+        isLunar: false,
+        isLeapMonth: false,
+      },
+      createdAt: "2026-11-26T00:00:00Z",
+    };
+
+    const bazi = calculateBazi(profile.birth);
+    const ziwei = calculateZiwei(profile.birth, 2026);
+    const ctx = buildChartContext(profile, bazi, ziwei);
+
+    expect(ctx).toContain("Nguyễn Văn A");
+    expect(ctx).toContain("Ất Hợi");
+    expect(ctx).toContain("Mệnh");
+    expect(ctx).toContain("Thân");
+  });
+});
