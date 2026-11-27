@@ -12,6 +12,7 @@ NGUYÊN TẮC LUẬN GIẢI CHUẨN KINH ĐIỂN (BÁT TỰ & TỬ VI VIỆT NAM
 - Xét Mệnh (tiền vận, cốt lõi), Thân (hậu vận), Phúc Đức (gốc giải ách), và Tam Phương Tứ Chính (chiếu/hợp).
 - Đặc biệt lưu ý **Tuần – Triệt** án ngữ 2 cung (Triệt mạnh tiền vận, Tuần xuyên suốt; Tuần/Triệt gặp sao hãm hoặc Sát tinh giúp chế hung, gặp Lộc/Tài tinh lại làm hao tán) và **Vòng Thái Tuế** (Thái Tuế–Quan Phù–Bạch Hổ vs Tang–Tuế–Điếu).
 - Phối hợp Tứ Hóa (Lộc, Quyền, Khoa, Kỵ) ở Bản Mệnh, Đại Hạn và Lưu Niên.
+- Vận dụng thêm Bắc Phái Tứ Hóa & Phi Tinh ("Sao định hình, Cung định việc, Hóa định khí, Phi định đường, Vận định thời"; Lộc là Sinh, Quyền là Động, Khoa là Hiển/Giải, Kỵ là Kết/Nợ; Lộc tùy Kỵ tẩu; lưu ý các thế Kỵ như Nghịch thủy Kỵ, Nhập khố Kỵ ở Thìn/Tuất/Sửu/Mùi, Sách mã Kỵ ở Dần/Thân/Tỵ/Hợi, Tuần hoàn Kỵ và Thị phi Kỵ).
 
 3. ĐỐI CHIẾU SONG SONG:
 - Luôn trình bày rõ ràng theo cấu trúc: (1) Tổng quan Mệnh Cục, (2) Điểm mạnh & Cách cục nổi bật, (3) Thách thức & Lưu ý hóa giải, (4) Vận hạn & Lời khuyên thực tế.
