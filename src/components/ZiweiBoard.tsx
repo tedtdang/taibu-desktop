@@ -35,6 +35,46 @@ function mutagenBadgeClass(m: "Lộc" | "Quyền" | "Khoa" | "Kỵ") {
   }
 }
 
+const GOOD_STARS = new Set([
+  "Tả Phụ",
+  "Hữu Bật",
+  "Văn Xương",
+  "Văn Khúc",
+  "Thiên Khôi",
+  "Thiên Việt",
+  "Lộc Tồn",
+  "Thiên Mã",
+  "Ân Quang",
+  "Thiên Quý",
+  "Tam Thai",
+  "Bát Tọa",
+  "Thai Phụ",
+  "Phong Cáo",
+  "Long Trì",
+  "Phượng Các",
+  "Thiên Quan",
+  "Thiên Phúc",
+  "Thiên Đức",
+  "Nguyệt Đức",
+  "Giải Thần",
+  "Niên Giải",
+  "Nguyệt Giải",
+  "Thiên Tài",
+  "Thiên Thọ",
+  "Hỷ Thần",
+  "Thanh Long",
+  "Bác Sĩ",
+  "Tướng Quân",
+  "Tấu Thư",
+  "Thiên Trù",
+  "Thiếu Dương",
+  "Thiếu Âm",
+  "Long Đức",
+  "Phúc Đức",
+  "Thiên Hỷ",
+  "Hồng Loan",
+]);
+
 const BAD_STARS = new Set([
   "Kình Dương",
   "Đà La",
@@ -168,16 +208,24 @@ function PalaceCard({
           ];
 
           const goodStars = allSubStars.filter(
-            (s) => !BAD_STARS.has(s.name) && s.mutagen !== "Kỵ"
+            (s) =>
+              s.mutagen !== "Kỵ" &&
+              (GOOD_STARS.has(s.name) ||
+                s.mutagen === "Lộc" ||
+                s.mutagen === "Quyền" ||
+                s.mutagen === "Khoa")
           );
           const badStars = allSubStars.filter(
             (s) => BAD_STARS.has(s.name) || s.mutagen === "Kỵ"
+          );
+          const neutralStars = allSubStars.filter(
+            (s) => !goodStars.includes(s) && !badStars.includes(s)
           );
 
           if (allSubStars.length === 0) return null;
 
           return (
-            <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-stone-100 pt-1.5 text-[10.5px] leading-tight">
+            <div className="mt-2 grid grid-cols-3 gap-1 border-t border-stone-100 pt-1.5 text-[10px] leading-tight">
               <div className="space-y-0.5 text-left">
                 {goodStars.map((s, idx) => (
                   <div
@@ -186,8 +234,30 @@ function PalaceCard({
                       s.isThaiTue
                         ? "font-semibold text-emerald-700"
                         : s.isMinor
-                          ? "font-semibold text-stone-800"
-                          : "text-stone-600"
+                          ? "font-semibold text-emerald-800"
+                          : "text-stone-700"
+                    }`}
+                  >
+                    <span>{s.name}</span>
+                    {s.mutagen && (
+                      <span
+                        className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
+                      >
+                        {s.mutagen}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-0.5 text-center">
+                {neutralStars.map((s, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex items-center justify-center gap-0.5 ${
+                      s.isThaiTue
+                        ? "font-semibold text-amber-800"
+                        : "text-stone-500"
                     }`}
                   >
                     <span>{s.name}</span>
