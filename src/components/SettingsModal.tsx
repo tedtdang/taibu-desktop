@@ -1,0 +1,182 @@
+import { X } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { DEFAULT_SYSTEM_PROMPT } from "../lib/tauriApi";
+import type { AiProvider, AppSettings } from "../types/chart";
+
+interface SettingsModalProps {
+  settings: AppSettings;
+  onClose: () => void;
+  onSave: (next: AppSettings) => void;
+}
+
+const PROVIDER_DEFAULTS: Record<
+  AiProvider,
+  { label: string; baseUrl: string; model: string }
+> = {
+  openai: {
+    label: "OpenAI",
+    baseUrl: "https://api.openai.com/v1",
+    model: "gpt-4o-mini",
+  },
+  gemini: {
+    label: "Google Gemini",
+    baseUrl: "https://generativelanguage.googleapis.com/v1beta",
+    model: "gemini-2.5-flash",
+  },
+  anthropic: {
+    label: "Anthropic Claude",
+    baseUrl: "https://api.anthropic.com/v1",
+    model: "claude-sonnet-4-20250514",
+  },
+  custom: {
+    label: "Custom (OpenAI-compatible)",
+    baseUrl: "http://localhost:11434/v1",
+    model: "qwen2.5:14b",
+  },
+};
+
+export function SettingsModal({
+  settings,
+  onClose,
+  onSave,
+}: SettingsModalProps) {
+  const [provider, setProvider] = useState<AiProvider>(settings.provider);
+  const [baseUrl, setBaseUrl] = useState(settings.baseUrl);
+  const [model, setModel] = useState(settings.model);
+  const [apiKey, setApiKey] = useState(settings.apiKey);
+  const [systemPrompt, setSystemPrompt] = useState(
+    settings.systemPrompt || DEFAULT_SYSTEM_PROMPT
+  );
+
+  const handleProviderChange = (nextProvider: AiProvider) => {
+    setProvider(nextProvider);
+    const preset = PROVIDER_DEFAULTS[nextProvider];
+    setBaseUrl(preset.baseUrl);
+    setModel(preset.model);
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    onSave({
+      provider,
+      baseUrl: baseUrl.trim(),
+      model: model.trim(),
+      apiKey: apiKey.trim(),
+      systemPrompt: systemPrompt.trim() || DEFAULT_SYSTEM_PROMPT,
+    });
+  };
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+      <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl">
+        <div className="mb-4 flex items-center justify-between">
+          <h2 className="text-base font-bold text-stone-900">
+            Cài đặt AI Luận Giải
+          </h2>
+          <button
+            onClick={onClose}
+            className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4 text-sm">
+          <div>
+            <label className="mb-1 block text-xs font-medium text-stone-700">
+              Nhà cung cấp (Provider)
+            </label>
+            <select
+              value={provider}
+              onChange={(e) => handleProviderChange(e.target.value as AiProvider)}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            >
+              {(Object.keys(PROVIDER_DEFAULTS) as AiProvider[]).map((k) => (
+                <option key={k} value={k}>
+                  {PROVIDER_DEFAULTS[k].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label className="mb-1 block text-xs font-medium text-stone-700">
+                Base URL
+              </label>
+              <input
+                type="text"
+                required
+                value={baseUrl}
+                onChange={(e) => setBaseUrl(e.target.value)}
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-xs font-medium text-stone-700">
+                Model
+              </label>
+              <input
+                type="text"
+                required
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-stone-700">
+              API Key (lưu cục bộ trên máy)
+            </label>
+            <input
+              type="password"
+              value={apiKey}
+              onChange={(e) => setApiKey(e.target.value)}
+              placeholder="sk-... hoặc AIza..."
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="text-xs font-medium text-stone-700">
+                System Prompt
+              </label>
+              <button
+                type="button"
+                onClick={() => setSystemPrompt(DEFAULT_SYSTEM_PROMPT)}
+                className="text-[11px] text-emerald-700 hover:underline"
+              >
+                Khôi phục mặc định
+              </button>
+            </div>
+            <textarea
+              rows={4}
+              value={systemPrompt}
+              onChange={(e) => setSystemPrompt(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
+          <div className="flex justify-end gap-2 pt-2">
+            <button
+              type="button"
+              onClick={onClose}
+              className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+            >
+              Hủy
+            </button>
+            <button
+              type="submit"
+              className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+            >
+              Lưu cài đặt
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}

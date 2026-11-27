@@ -1,3 +1,264 @@
+import { Compass, Settings, Sparkles } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { BaziBoard } from "./components/BaziBoard";
+import { ChatPanel } from "./components/ChatPanel";
+import { ProfileModal } from "./components/ProfileModal";
+import { SettingsModal } from "./components/SettingsModal";
+import { Sidebar } from "./components/Sidebar";
+import { ZiweiBoard } from "./components/ZiweiBoard";
+import { calculateBazi } from "./engine/bazi";
+import { buildChartContext } from "./engine/contextBuilder";
+import { calculateZiwei } from "./engine/ziwei";
+import {
+  DEFAULT_SETTINGS,
+  loadChatHistory,
+  loadProfiles,
+  loadSettings,
+  saveChatHistory,
+  saveProfiles,
+  saveSettings,
+} from "./lib/tauriApi";
+import type { AppSettings, ChatMessage, Profile } from "./types/chart";
+
+const SAMPLE_PROFILE: Profile = {
+  id: "sample-1",
+  name: "Hồ sơ mẫu (1995)",
+  birth: {
+    year: 1995,
+    month: 8,
+    day: 15,
+    hour: 10,
+    minute: 30,
+    gender: "male",
+    isLunar: false,
+    isLeapMonth: false,
+  },
+  createdAt: "2026-11-26T00:00:00Z",
+};
+
 export default function App() {
-  return <div className="p-6">Thái Bốc — Đang khởi tạo...</div>;
+  const [profiles, setProfiles] = useState<Profile[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<"ziwei" | "bazi">("ziwei");
+  const [targetYear, setTargetYear] = useState<number>(new Date().getFullYear());
+  const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [editingProfile, setEditingProfile] = useState<Profile | null>(null);
+  const [showSettingsModal, setShowSettingsModal] = useState(false);
+
+  useEffect(() => {
+    void (async () => {
+      const [loadedProfiles, loadedSettings] = await Promise.all([
+        loadProfiles(),
+        loadSettings(),
+      ]);
+      if (loadedProfiles.length === 0) {
+        setProfiles([SAMPLE_PROFILE]);
+        setSelectedId(SAMPLE_PROFILE.id);
+        await saveProfiles([SAMPLE_PROFILE]);
+      } else {
+        setProfiles(loadedProfiles);
+        setSelectedId(loadedProfiles[0].id);
+      }
+      setSettings(loadedSettings);
+    })();
+  }, []);
+
+  const activeProfile = useMemo(
+    () => profiles.find((p) => p.id === selectedId) ?? null,
+    [profiles, selectedId]
+  );
+
+  useEffect(() => {
+    if (!activeProfile) {
+      setChatMessages([]);
+      return;
+    }
+    void loadChatHistory(activeProfile.id).then(setChatMessages);
+  }, [activeProfile?.id]);
+
+  const baziChart = useMemo(() => {
+    if (!activeProfile) return null;
+    try {
+      return calculateBazi(activeProfile.birth);
+    } catch {
+      return null;
+    }
+  }, [activeProfile]);
+
+  const ziweiChart = useMemo(() => {
+    if (!activeProfile) return null;
+    try {
+      return calculateZiwei(activeProfile.birth, targetYear);
+    } catch {
+      return null;
+    }
+  }, [activeProfile, targetYear]);
+
+  const chartContext = useMemo(() => {
+    if (!activeProfile || !baziChart || !ziweiChart) return "";
+    return buildChartContext(activeProfile, baziChart, ziweiChart);
+  }, [activeProfile, baziChart, ziweiChart]);
+
+  const handleSaveProfile = async (profile: Profile) => {
+    const exists = profiles.some((p) => p.id === profile.id);
+    const next = exists
+      ? profiles.map((p) => (p.id === profile.id ? profile : p))
+      : [profile, ...profiles];
+    setProfiles(next);
+    setSelectedId(profile.id);
+    setShowProfileModal(false);
+    setEditingProfile(null);
+    await saveProfiles(next);
+  };
+
+  const handleDeleteProfile = async (id: string) => {
+    const next = profiles.filter((p) => p.id !== id);
+    setProfiles(next);
+    if (selectedId === id) {
+      setSelectedId(next[0]?.id ?? null);
+    }
+    await saveProfiles(next);
+  };
+
+  const handleMessagesChange = (next: ChatMessage[]) => {
+    setChatMessages(next);
+    if (activeProfile) {
+      void saveChatHistory(activeProfile.id, next);
+    }
+  };
+
+  const handleSaveSettings = async (next: AppSettings) => {
+    setSettings(next);
+    setShowSettingsModal(false);
+    await saveSettings(next);
+  };
+
+  return (
+    <div className="flex h-screen w-screen overflow-hidden bg-stone-100 text-stone-900">
+      <Sidebar
+        profiles={profiles}
+        selectedId={selectedId}
+        onSelect={setSelectedId}
+        onNew={() => {
+          setEditingProfile(null);
+          setShowProfileModal(true);
+        }}
+        onEdit={(p) => {
+          setEditingProfile(p);
+          setShowProfileModal(true);
+        }}
+        onDelete={(id) => void handleDeleteProfile(id)}
+      />
+
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex items-center justify-between border-b border-stone-200 bg-white px-5 py-3">
+          <div className="flex items-center gap-3">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-800 text-amber-300">
+              <Compass className="h-4 w-4" />
+            </div>
+            <div>
+              <h1 className="text-sm font-bold text-stone-900">
+                Thái Bốc — Tử Vi & Bát Tự
+              </h1>
+              <p className="text-[11px] text-stone-500">
+                {activeProfile
+                  ? `${activeProfile.name} · ${activeProfile.birth.gender === "male" ? "Nam" : "Nữ"}`
+                  : "Chọn hoặc tạo hồ sơ để xem lá số"}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <div className="inline-flex rounded-xl bg-stone-100 p-1">
+              <button
+                onClick={() => setActiveTab("ziwei")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === "ziwei"
+                    ? "bg-white text-emerald-800 shadow-xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Tử Vi Đẩu Số
+              </button>
+              <button
+                onClick={() => setActiveTab("bazi")}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  activeTab === "bazi"
+                    ? "bg-white text-emerald-800 shadow-xs"
+                    : "text-stone-600 hover:text-stone-900"
+                }`}
+              >
+                Bát Tự (Tứ Trụ)
+              </button>
+            </div>
+
+            <button
+              onClick={() => setShowSettingsModal(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
+            >
+              <Settings className="h-3.5 w-3.5" />
+              Cài đặt AI
+            </button>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-y-auto p-5">
+          {!activeProfile || !ziweiChart || !baziChart ? (
+            <div className="flex h-full flex-col items-center justify-center text-center text-stone-500">
+              <Sparkles className="mb-2 h-8 w-8 text-emerald-700" />
+              <p className="text-sm font-medium">
+                Chưa có hồ sơ lá số được chọn
+              </p>
+              <button
+                onClick={() => setShowProfileModal(true)}
+                className="mt-3 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+              >
+                Tạo hồ sơ mới
+              </button>
+            </div>
+          ) : activeTab === "ziwei" ? (
+            <ZiweiBoard
+              chart={ziweiChart}
+              targetYear={targetYear}
+              onTargetYearChange={setTargetYear}
+            />
+          ) : (
+            <BaziBoard chart={baziChart} />
+          )}
+        </div>
+      </main>
+
+      {activeProfile && (
+        <ChatPanel
+          profileName={activeProfile.name}
+          chartContext={chartContext}
+          settings={settings}
+          messages={chatMessages}
+          onMessagesChange={handleMessagesChange}
+          onOpenSettings={() => setShowSettingsModal(true)}
+        />
+      )}
+
+      {showProfileModal && (
+        <ProfileModal
+          initial={editingProfile}
+          onClose={() => {
+            setShowProfileModal(false);
+            setEditingProfile(null);
+          }}
+          onSave={(p) => void handleSaveProfile(p)}
+        />
+      )}
+
+      {showSettingsModal && (
+        <SettingsModal
+          settings={settings}
+          onClose={() => setShowSettingsModal(false)}
+          onSave={(s) => void handleSaveSettings(s)}
+        />
+      )}
+    </div>
+  );
 }
