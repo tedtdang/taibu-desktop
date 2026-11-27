@@ -23,7 +23,7 @@ const QUICK_PROMPTS = [
   "Đối chiếu Bát Tự & Tử Vi",
 ];
 
-function cleanAiMarkdown(text: string): string {
+export function cleanAiMarkdown(text: string): string {
   return text
     .replace(/\$\s*\\rightarrow\s*\$/g, "→")
     .replace(/\$\s*\\to\s*\$/g, "→")

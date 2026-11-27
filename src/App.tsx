@@ -1,7 +1,9 @@
 import { Compass, FileDown, Settings, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { BaziBoard } from "./components/BaziBoard";
-import { ChatPanel } from "./components/ChatPanel";
+import { ChatPanel, cleanAiMarkdown } from "./components/ChatPanel";
 import { ProfileModal } from "./components/ProfileModal";
 import { SettingsModal } from "./components/SettingsModal";
 import { Sidebar } from "./components/Sidebar";
@@ -255,6 +257,39 @@ export default function App() {
             />
           ) : (
             <BaziBoard chart={baziChart} />
+          )}
+
+          {activeProfile && chatMessages.length > 0 && (
+            <section className="mt-6 hidden border-t border-stone-300 pt-4 print:block">
+              <h3 className="mb-3 text-sm font-bold text-stone-900">
+                Phần Luận Giải AI — {activeProfile.name}
+              </h3>
+              <div className="space-y-3">
+                {chatMessages.map((m) => (
+                  <div
+                    key={m.id}
+                    className={`rounded-lg border p-3 text-xs leading-relaxed ${
+                      m.role === "user"
+                        ? "border-emerald-200 bg-emerald-50/50 font-semibold text-emerald-950"
+                        : "border-stone-200 bg-white text-stone-800"
+                    }`}
+                  >
+                    <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-stone-500">
+                      {m.role === "user" ? "Câu hỏi" : "Luận giải AI"}
+                    </div>
+                    {m.role === "user" ? (
+                      <div>{m.content}</div>
+                    ) : (
+                      <div className="prose prose-xs max-w-none prose-headings:text-stone-900 prose-strong:text-stone-900">
+                        <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                          {cleanAiMarkdown(m.content)}
+                        </ReactMarkdown>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </section>
           )}
         </div>
       </main>
