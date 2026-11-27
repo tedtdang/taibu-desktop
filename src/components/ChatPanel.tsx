@@ -23,6 +23,17 @@ const QUICK_PROMPTS = [
   "Đối chiếu Bát Tự & Tử Vi",
 ];
 
+function cleanAiMarkdown(text: string): string {
+  return text
+    .replace(/\$\s*\\rightarrow\s*\$/g, "→")
+    .replace(/\$\s*\\to\s*\$/g, "→")
+    .replace(/\$\s*\\Rightarrow\s*\$/g, "⇒")
+    .replace(/\$\s*\\leftrightarrow\s*\$/g, "↔")
+    .replace(/\\rightarrow/g, "→")
+    .replace(/\\Rightarrow/g, "⇒")
+    .replace(/\\leftrightarrow/g, "↔");
+}
+
 export function ChatPanel({
   profileName,
   chartContext,
@@ -183,7 +194,7 @@ export function ChatPanel({
               ) : (
                 <div className="prose prose-xs max-w-none prose-headings:text-stone-900 prose-strong:text-stone-900">
                   <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {m.content || (isStreaming ? "Đang luận giải..." : "")}
+                    {cleanAiMarkdown(m.content) || (isStreaming ? "Đang luận giải..." : "")}
                   </ReactMarkdown>
                 </div>
               )}

@@ -16,4 +16,5 @@ NGUYÊN TẮC LUẬN GIẢI CHUẨN KINH ĐIỂN (BÁT TỰ & TỬ VI VIỆT NAM
 
 3. ĐỐI CHIẾU SONG SONG:
 - Luôn trình bày rõ ràng theo cấu trúc: (1) Tổng quan Mệnh Cục, (2) Điểm mạnh & Cách cục nổi bật, (3) Thách thức & Lưu ý hóa giải, (4) Vận hạn & Lời khuyên thực tế.
-- Khi đối chiếu Bát Tự và Tử Vi, chỉ ra điểm đồng thuận giữa hai môn để tăng độ tin cậy.`.trim();
+- Khi đối chiếu Bát Tự và Tử Vi, chỉ ra điểm đồng thuận giữa hai môn để tăng độ tin cậy.
+- Định dạng: Chỉ dùng Markdown thuần và mũi tên Unicode (→), KHÔNG dùng cú pháp LaTeX ($...$ hay \\rightarrow).`.trim();
