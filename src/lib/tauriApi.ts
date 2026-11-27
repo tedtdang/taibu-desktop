@@ -80,20 +80,96 @@ export async function fetchAvailableModels(params: {
   baseUrl: string;
   apiKey: string;
 }): Promise<string[]> {
-  if (!isTauri()) {
-    throw new Error("Chỉ hỗ trợ tải danh sách model trong app Desktop.");
+  if (isTauri()) {
+    return invoke<string[]>("list_provider_models", {
+      provider: params.provider,
+      baseUrl: params.baseUrl,
+      apiKey: params.apiKey,
+    });
   }
-  return invoke<string[]>("list_provider_models", {
-    provider: params.provider,
-    baseUrl: params.baseUrl,
-    apiKey: params.apiKey,
-  });
+
+  const key = params.apiKey.trim();
+  if (!key) {
+    throw new Error("Vui lòng nhập API Key trước khi tải danh sách model.");
+  }
+  const base = params.baseUrl.trim().replace(/\/+$/, "");
+
+  let resp: Response;
+  if (params.provider === "gemini") {
+    resp = await fetch(`${base}/models?key=${encodeURIComponent(key)}`);
+  } else if (params.provider === "anthropic") {
+    resp = await fetch(`${base}/models`, {
+      headers: {
+        "x-api-key": key,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true",
+      },
+    });
+  } else {
+    resp = await fetch(`${base}/models`, {
+      headers: { Authorization: `Bearer ${key}` },
+    });
+  }
+
+  if (!resp.ok) {
+    const text = await resp.text();
+    throw new Error(`API trả về lỗi HTTP ${resp.status}: ${text}`);
+  }
+
+  const json = (await resp.json()) as Record<string, unknown>;
+  let models: string[] = [];
+  if (params.provider === "gemini") {
+    const arr = (json.models as Array<{ name?: string; supportedGenerationMethods?: string[] }>) ?? [];
+    models = arr
+      .filter((m) => !m.supportedGenerationMethods || m.supportedGenerationMethods.includes("generateContent"))
+      .map((m) => (m.name ?? "").replace(/^models\//, ""))
+      .filter(Boolean);
+    models.sort((a, b) => {
+      const rank = (s: string) =>
+        s.startsWith("gemini-") && s.includes("flash")
+          ? 0
+          : s.startsWith("gemini-") && s.includes("pro")
+            ? 1
+            : s.startsWith("gemini-")
+              ? 2
+              : 3;
+      return rank(a) - rank(b) || a.localeCompare(b);
+    });
+  } else {
+    const arr = (json.data as Array<{ id?: string }>) ?? [];
+    models = arr.map((m) => m.id ?? "").filter(Boolean).sort();
+  }
+  return models;
 }
 
 type AiStreamEvent =
   | { event: "chunk"; data: string }
   | { event: "done" }
   | { event: "error"; data: string };
+
+function extractSseDeltaWeb(provider: AppSettings["provider"], line: string): string | null {
+  if (!line.startsWith("data:")) return null;
+  const payload = line.slice(5).trim();
+  if (!payload || payload === "[DONE]") return null;
+  try {
+    const json = JSON.parse(payload) as Record<string, unknown>;
+    if (provider === "gemini") {
+      const candidates = json.candidates as Array<{ content?: { parts?: Array<{ text?: string }> } }> | undefined;
+      return candidates?.[0]?.content?.parts?.[0]?.text ?? null;
+    }
+    if (provider === "anthropic") {
+      if (json.type === "content_block_delta") {
+        const delta = json.delta as { text?: string } | undefined;
+        return delta?.text ?? null;
+      }
+      return null;
+    }
+    const choices = json.choices as Array<{ delta?: { content?: string } }> | undefined;
+    return choices?.[0]?.delta?.content ?? null;
+  } catch {
+    return null;
+  }
+}
 
 export async function streamAiChat(params: {
   settings: AppSettings;
@@ -104,9 +180,93 @@ export async function streamAiChat(params: {
   onError: (err: string) => void;
 }): Promise<void> {
   if (!isTauri()) {
-    params.onError(
-      "Tính năng gọi API AI trực tiếp yêu cầu chạy trong ứng dụng Desktop Tauri."
-    );
+    const key = params.settings.apiKey.trim();
+    if (!key) {
+      params.onError("Chưa nhập API Key.");
+      return;
+    }
+    const base = params.settings.baseUrl.trim().replace(/\/+$/, "");
+    const provider = params.settings.provider;
+
+    let url = "";
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    let body: unknown;
+
+    if (provider === "gemini") {
+      const modelName = params.settings.model.trim().replace(/^models\//, "");
+      if (!modelName) {
+        params.onError("Tên model Gemini không được để trống.");
+        return;
+      }
+      url = `${base}/models/${modelName}:streamGenerateContent?alt=sse&key=${encodeURIComponent(key)}`;
+      body = {
+        system_instruction: { parts: [{ text: params.systemPrompt }] },
+        contents: params.messages.map((m) => ({
+          role: m.role === "assistant" ? "model" : "user",
+          parts: [{ text: m.content }],
+        })),
+      };
+    } else if (provider === "anthropic") {
+      url = `${base}/messages`;
+      headers["x-api-key"] = key;
+      headers["anthropic-version"] = "2023-06-01";
+      headers["anthropic-dangerous-direct-browser-access"] = "true";
+      body = {
+        model: params.settings.model.trim(),
+        max_tokens: 4096,
+        stream: true,
+        system: params.systemPrompt,
+        messages: params.messages,
+      };
+    } else {
+      url = `${base}/chat/completions`;
+      headers.Authorization = `Bearer ${key}`;
+      body = {
+        model: params.settings.model.trim(),
+        stream: true,
+        messages: [
+          { role: "system", content: params.systemPrompt },
+          ...params.messages,
+        ],
+      };
+    }
+
+    try {
+      const resp = await fetch(url, {
+        method: "POST",
+        headers,
+        body: JSON.stringify(body),
+      });
+      if (!resp.ok) {
+        const text = await resp.text();
+        params.onError(`AI API trả về lỗi HTTP ${resp.status}: ${text}`);
+        return;
+      }
+      if (!resp.body) {
+        params.onError("Trình duyệt không hỗ trợ streaming response.");
+        return;
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        let nlIndex = buffer.indexOf("\n");
+        while (nlIndex !== -1) {
+          const line = buffer.slice(0, nlIndex).trim();
+          buffer = buffer.slice(nlIndex + 1);
+          const delta = extractSseDeltaWeb(provider, line);
+          if (delta) params.onChunk(delta);
+          nlIndex = buffer.indexOf("\n");
+        }
+      }
+      params.onDone();
+    } catch (err) {
+      params.onError(err instanceof Error ? err.message : String(err));
+    }
     return;
   }
 
