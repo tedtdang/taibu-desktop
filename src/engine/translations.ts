@@ -195,7 +195,51 @@ export const STAR_VI: Record<string, string> = {
   大耗: "Đại Hao",
   伏兵: "Phục Binh",
   官府: "Quan Phủ",
+  天月: "Thiên Nguyệt",
+  年解: "Niên Giải",
+  月解: "Nguyệt Giải",
+  将星: "Tướng Tinh",
+  攀鞍: "Phan Án",
+  岁驿: "Tuế Dịch",
+  息神: "Tức Thần",
+  劫煞: "Kiếp Sát",
+  灾煞: "Tai Sát",
+  天煞: "Thiên Sát",
+  指背: "Chỉ Bối",
+  月煞: "Nguyệt Sát",
+  亡神: "Vong Thần",
 };
+
+export const SOLAR_TERM_VI: Record<string, string> = {
+  立春: "Lập Xuân",
+  雨水: "Vũ Thủy",
+  惊蛰: "Kinh Trập",
+  春分: "Xuân Phân",
+  清明: "Thanh Minh",
+  谷雨: "Cốc Vũ",
+  立夏: "Lập Hạ",
+  小满: "Tiểu Mãn",
+  芒种: "Mang Chủng",
+  夏至: "Hạ Chí",
+  小暑: "Tiểu Thử",
+  大暑: "Đại Thử",
+  立秋: "Lập Thu",
+  处暑: "Xử Thử",
+  白露: "Bạch Lộ",
+  秋分: "Thu Phân",
+  寒露: "Hàn Lộ",
+  霜降: "Sương Giáng",
+  立冬: "Lập Đông",
+  小雪: "Tiểu Tuyết",
+  大雪: "Đại Tuyết",
+  冬至: "Đông Chí",
+  小寒: "Tiểu Hàn",
+  大寒: "Đại Hàn",
+};
+
+export function translateSolarTerm(name: string): string {
+  return SOLAR_TERM_VI[name] ?? name;
+}
 
 export function translateGanZhi(gz: string): string {
   if (!gz || gz.length < 2) return gz;

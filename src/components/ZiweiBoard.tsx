@@ -106,7 +106,7 @@ function PalaceCard({
         </div>
 
         {palace.minorStars.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] text-stone-700">
+          <div className="mt-1.5 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-stone-800">
             {palace.minorStars.map((s, idx) => (
               <span key={idx} className="inline-flex items-center gap-0.5">
                 {s.name}
@@ -121,10 +121,35 @@ function PalaceCard({
             ))}
           </div>
         )}
+
+        {(palace.thaiTueStar || palace.adjectiveStars.length > 0) && (
+          <div className="mt-1 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] text-stone-500">
+            {palace.thaiTueStar && (
+              <span className="font-medium text-amber-800">
+                {palace.thaiTueStar}
+              </span>
+            )}
+            {palace.adjectiveStars.map((s, idx) => (
+              <span key={idx}>{s.name}</span>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="mt-2 flex items-center justify-between border-t border-stone-100 pt-1 text-[10px] text-stone-400">
-        <span>{palace.changsheng12}</span>
+        <div className="flex items-center gap-1">
+          <span>{palace.changsheng12}</span>
+          {palace.hasTuan && (
+            <span className="rounded bg-stone-800 px-1 py-0.2 text-[9px] font-bold text-white">
+              TUẦN
+            </span>
+          )}
+          {palace.hasTriet && (
+            <span className="rounded bg-purple-700 px-1 py-0.2 text-[9px] font-bold text-white">
+              TRIỆT
+            </span>
+          )}
+        </div>
         <span>
           {palace.decadalRange[0]}–{palace.decadalRange[1]}
         </span>

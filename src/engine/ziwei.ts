@@ -69,6 +69,52 @@ function formatLunarDateVi(
   return `Ngày ${rawLunar.lunarDay} tháng ${rawLunar.lunarMonth}${leapStr} năm ${s} ${b} (${rawLunar.lunarYear})`;
 }
 
+const STEMS_ORDER = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"] as const;
+const BRANCHES_ORDER = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"] as const;
+const THAI_TUE_RING = [
+  "Thái Tuế",
+  "Thiếu Dương",
+  "Tang Môn",
+  "Thiếu Âm",
+  "Quan Phù",
+  "Tử Phù",
+  "Tuế Phá",
+  "Long Đức",
+  "Bạch Hổ",
+  "Phúc Đức",
+  "Điếu Khách",
+  "Trực Phù",
+] as const;
+
+const TRIET_BY_STEM: Record<string, [string, string]> = {
+  Giáp: ["Thân", "Dậu"],
+  Kỷ: ["Thân", "Dậu"],
+  Ất: ["Ngọ", "Mùi"],
+  Canh: ["Ngọ", "Mùi"],
+  Bính: ["Thìn", "Tỵ"],
+  Tân: ["Thìn", "Tỵ"],
+  Đinh: ["Dần", "Mão"],
+  Nhâm: ["Dần", "Mão"],
+  Mậu: ["Tý", "Sửu"],
+  Quý: ["Tý", "Sửu"],
+};
+
+function computeTuanBranches(yearStemVi: string, yearBranchVi: string): [string, string] {
+  const s = STEMS_ORDER.indexOf(yearStemVi as (typeof STEMS_ORDER)[number]);
+  const b = BRANCHES_ORDER.indexOf(yearBranchVi as (typeof BRANCHES_ORDER)[number]);
+  if (s < 0 || b < 0) return ["Tuất", "Hợi"];
+  const b1 = BRANCHES_ORDER[(b - s - 2 + 24) % 12];
+  const b2 = BRANCHES_ORDER[(b - s - 1 + 24) % 12];
+  return [b1, b2];
+}
+
+function computeThaiTueStar(yearBranchVi: string, palaceBranchVi: string): string {
+  const yb = BRANCHES_ORDER.indexOf(yearBranchVi as (typeof BRANCHES_ORDER)[number]);
+  const pb = BRANCHES_ORDER.indexOf(palaceBranchVi as (typeof BRANCHES_ORDER)[number]);
+  if (yb < 0 || pb < 0) return "";
+  return THAI_TUE_RING[(pb - yb + 12) % 12];
+}
+
 export function calculateZiwei(input: BirthInput, targetYear?: number): ZiweiChart {
   astro.config({
     yearDivide: "normal",
@@ -83,19 +129,33 @@ export function calculateZiwei(input: BirthInput, targetYear?: number): ZiweiCha
     ? astro.byLunar(dateStr, timeIndex, genderStr, input.isLeapMonth, true, "zh-CN")
     : astro.bySolar(dateStr, timeIndex, genderStr, true, "zh-CN");
 
-  const palaces: ZiweiPalace[] = astrolabe.palaces.map((p) => ({
-    index: p.index,
-    name: translatePalace(p.name),
-    isBodyPalace: p.isBodyPalace,
-    heavenlyStem: STEM_VI[p.heavenlyStem] ?? p.heavenlyStem,
-    earthlyBranch: BRANCH_VI[p.earthlyBranch] ?? p.earthlyBranch,
-    majorStars: p.majorStars.map((s) => mapStar(s, "major")),
-    minorStars: p.minorStars.map((s) => mapStar(s, "minor")),
-    adjectiveStars: p.adjectiveStars.map((s) => mapStar(s, "adjective")),
-    decadalRange: p.decadal.range,
-    ages: p.ages,
-    changsheng12: translateLifeStage(p.changsheng12),
-  }));
+  const yearGz = astrolabe.chineseDate.slice(0, 2);
+  const yearStemVi = STEM_VI[yearGz[0]] ?? yearGz[0];
+  const yearBranchVi = BRANCH_VI[yearGz[1]] ?? yearGz[1];
+  const tuanBranches = computeTuanBranches(yearStemVi, yearBranchVi);
+  const trietBranches: [string, string] = TRIET_BY_STEM[yearStemVi] ?? ["Thân", "Dậu"];
+
+  const palaces: ZiweiPalace[] = astrolabe.palaces.map((p) => {
+    const branchVi = BRANCH_VI[p.earthlyBranch] ?? p.earthlyBranch;
+    return {
+      index: p.index,
+      name: translatePalace(p.name),
+      isBodyPalace: p.isBodyPalace,
+      heavenlyStem: STEM_VI[p.heavenlyStem] ?? p.heavenlyStem,
+      earthlyBranch: branchVi,
+      majorStars: p.majorStars.map((s) => mapStar(s, "major")),
+      minorStars: p.minorStars.map((s) => mapStar(s, "minor")),
+      adjectiveStars: p.adjectiveStars
+        .map((s) => mapStar(s, "adjective"))
+        .filter((s) => !["Tuần Không", "Triệt Không", "Triệt Lộ"].includes(s.name)),
+      decadalRange: p.decadal.range,
+      ages: p.ages,
+      changsheng12: translateLifeStage(p.changsheng12),
+      hasTuan: tuanBranches.includes(branchVi),
+      hasTriet: trietBranches.includes(branchVi),
+      thaiTueStar: computeThaiTueStar(yearBranchVi, branchVi),
+    };
+  });
 
   const bodyPalace = palaces.find((p) => p.isBodyPalace);
   const soulPalace = palaces.find((p) => p.name === "Mệnh");
@@ -132,6 +192,8 @@ export function calculateZiwei(input: BirthInput, targetYear?: number): ZiweiCha
     bodyStar: translateStar(astrolabe.body),
     soulPalaceName: soulPalace?.name ?? "Mệnh",
     bodyPalaceName: bodyPalace?.name ?? "",
+    tuanBranches,
+    trietBranches,
     palaces,
     horoscope: horoscopeInfo,
   };

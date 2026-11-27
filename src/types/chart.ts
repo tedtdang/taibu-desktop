@@ -74,6 +74,9 @@ export interface ZiweiPalace {
   decadalRange: [number, number];
   ages: number[];
   changsheng12: string;
+  hasTuan: boolean;
+  hasTriet: boolean;
+  thaiTueStar: string;
 }
 
 export interface ZiweiHoroscopeInfo {
@@ -96,6 +99,8 @@ export interface ZiweiChart {
   bodyStar: string;
   soulPalaceName: string;
   bodyPalaceName: string;
+  tuanBranches: [string, string];
+  trietBranches: [string, string];
   palaces: ZiweiPalace[];
   horoscope?: ZiweiHoroscopeInfo;
 }

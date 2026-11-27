@@ -110,5 +110,32 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(ctx).toContain("Ất Hợi");
     expect(ctx).toContain("Mệnh");
     expect(ctx).toContain("Thân");
+    expect(ctx).toContain("Tuần:");
+    expect(ctx).toContain("Triệt:");
+  });
+
+  it("computes Vietnamese Tuần, Triệt (2 palaces each) and Vòng Thái Tuế 12 stars", () => {
+    // 1995-08-15 -> Ất Hợi (Ất: Triệt at Ngọ-Mùi; Tuần Giáp Tuất: Tuần at Thân-Dậu; Thái Tuế at Hợi)
+    const ziwei = calculateZiwei({
+      year: 1995,
+      month: 8,
+      day: 15,
+      hour: 10,
+      minute: 30,
+      gender: "male",
+      isLunar: false,
+      isLeapMonth: false,
+    });
+
+    expect(ziwei.trietBranches).toEqual(["Ngọ", "Mùi"]);
+    expect(ziwei.tuanBranches).toEqual(["Thân", "Dậu"]);
+
+    const hoiPalace = ziwei.palaces.find((p) => p.earthlyBranch === "Hợi");
+    expect(hoiPalace?.thaiTueStar).toBe("Thái Tuế");
+
+    const tuanPalaces = ziwei.palaces.filter((p) => p.hasTuan);
+    const trietPalaces = ziwei.palaces.filter((p) => p.hasTriet);
+    expect(tuanPalaces.map((p) => p.earthlyBranch).sort()).toEqual(["Dậu", "Thân"]);
+    expect(trietPalaces.map((p) => p.earthlyBranch).sort()).toEqual(["Mùi", "Ngọ"]);
   });
 });

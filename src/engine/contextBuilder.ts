@@ -30,8 +30,21 @@ export function buildChartContext(
     const minors = p.minorStars
       .map((s) => `${s.name}${s.mutagen ? ` [Hóa ${s.mutagen}]` : ""}`)
       .join(", ");
+    const adjectives = [
+      p.thaiTueStar,
+      ...p.adjectiveStars.map((s) => s.name),
+    ]
+      .filter(Boolean)
+      .join(", ");
     const bodyTag = p.isBodyPalace ? " [Cung Thân]" : "";
-    return `- **${p.name}${bodyTag}** (${p.heavenlyStem} ${p.earthlyBranch}, Đại hạn ${p.decadalRange[0]}–${p.decadalRange[1]}): Chính tinh: ${majors || "Vô chính diệu"} | Phụ tinh: ${minors || "Không"}`;
+    const tuanTrietTags = [
+      p.hasTuan ? "Tuần" : "",
+      p.hasTriet ? "Triệt" : "",
+    ]
+      .filter(Boolean)
+      .join("/");
+    const ttSuffix = tuanTrietTags ? ` [${tuanTrietTags}]` : "";
+    return `- **${p.name}${bodyTag}${ttSuffix}** (${p.heavenlyStem} ${p.earthlyBranch}, Đại hạn ${p.decadalRange[0]}–${p.decadalRange[1]}): Chính tinh: ${majors || "Vô chính diệu"} | Trợ tinh: ${minors || "Không"} | Phụ tinh: ${adjectives || "Không"}`;
   });
 
   return [
@@ -46,8 +59,9 @@ export function buildChartContext(
     `- **Ngũ hành (8 chữ):** ${elementsLine}`,
     `- **Đại vận:** ${dayunLine}`,
     "",
-    `### 2. TỬ VI ĐẨU SỐ (Lịch Âm)`,
+    `### 2. TỬ VI ĐẨU SỐ (Lịch Âm - Tuần/Triệt & Vòng Thái Tuế Việt Nam)`,
     `- **Cục:** ${ziwei.fiveElementsClass} | **Mệnh chủ:** ${ziwei.soulStar} | **Thân chủ:** ${ziwei.bodyStar} | **Cung Mệnh / Thân:** ${ziwei.soulPalaceName} / ${ziwei.bodyPalaceName}`,
+    `- **Tuần:** ${ziwei.tuanBranches.join(" – ")} | **Triệt:** ${ziwei.trietBranches.join(" – ")}`,
     ziwei.horoscope
       ? `- **Vận hạn năm ${ziwei.horoscope.yearlyYear} (${ziwei.horoscope.yearlyAge} tuổi):** Lưu niên ${ziwei.horoscope.yearlyHeavenlyStem} ${ziwei.horoscope.yearlyEarthlyBranch} tại cung ${ziwei.horoscope.yearlyPalaceName} | Đại hạn tại cung ${ziwei.horoscope.decadalPalaceName}`
       : "",

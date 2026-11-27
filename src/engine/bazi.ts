@@ -13,6 +13,7 @@ import {
   STEM_VI,
   translateGanZhi,
   translateLifeStage,
+  translateSolarTerm,
   translateTenGod,
 } from "./translations";
 
@@ -154,7 +155,7 @@ export function calculateBazi(input: BirthInput): BaziChart {
   const dayMasterStem = eightChar.getDayGan();
   const prevJie = lunar.getPrevJie();
   const nextJie = lunar.getNextJie();
-  const solarTermText = `Sau ${prevJie.getName()} (${prevJie.getSolar().toYmd()}) · Trước ${nextJie.getName()} (${nextJie.getSolar().toYmd()})`;
+  const solarTermText = `Sau ${translateSolarTerm(prevJie.getName())} (${prevJie.getSolar().toYmd()}) · Trước ${translateSolarTerm(nextJie.getName())} (${nextJie.getSolar().toYmd()})`;
 
   const solarDateText = `${solar.getYear()}-${String(solar.getMonth()).padStart(2, "0")}-${String(solar.getDay()).padStart(2, "0")} ${String(solar.getHour()).padStart(2, "0")}:${String(solar.getMinute()).padStart(2, "0")}`;
   const lunarDateText = `Ngày ${lunar.getDay()} tháng ${Math.abs(lunar.getMonth())}${lunar.getMonth() < 0 ? " (nhuận)" : ""} năm ${translateGanZhi(lunar.getYearInGanZhiExact())}`;
