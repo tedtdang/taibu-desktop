@@ -45,7 +45,11 @@ pub fn build_provider_request(req: &AiChatRequest) -> Result<PreparedRequest, St
 
     match provider {
         "gemini" => {
-            let model_name = req.model.trim().trim_start_matches("models/");
+            let trimmed = req.model.trim();
+            let model_name = trimmed.strip_prefix("models/").unwrap_or(trimmed);
+            if model_name.is_empty() {
+                return Err("Tên model Gemini không được để trống.".to_string());
+            }
             let url = format!(
                 "{base}/models/{model_name}:streamGenerateContent?alt=sse&key={}",
                 req.api_key.trim()
@@ -251,7 +255,20 @@ pub async fn list_provider_models(
             .unwrap_or_default(),
     };
 
-    models.sort();
+    models.sort_by(|a, b| {
+        let rank = |s: &str| -> u8 {
+            if s.starts_with("gemini-") && s.contains("flash") {
+                0
+            } else if s.starts_with("gemini-") && s.contains("pro") {
+                1
+            } else if s.starts_with("gemini-") {
+                2
+            } else {
+                3
+            }
+        };
+        rank(a).cmp(&rank(b)).then_with(|| a.cmp(b))
+    });
     Ok(models)
 }
 

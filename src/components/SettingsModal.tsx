@@ -178,6 +178,15 @@ export function SettingsModal({
             </div>
           )}
 
+          {provider === "gemini" &&
+            model.trim() !== "" &&
+            !model.trim().replace(/^models\//, "").startsWith("gemini-") &&
+            !model.trim().replace(/^models\//, "").startsWith("gemma-") && (
+              <div className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+                Tên model Gemini API phải là mã model (ví dụ <code>gemini-2.5-flash</code>), không phải tên hiển thị. Hãy bấm <strong>Tải danh sách</strong> để chọn đúng model từ API Key của bạn.
+              </div>
+            )}
+
           <div>
             <label className="mb-1 block text-xs font-medium text-stone-700">
               API Key (lưu cục bộ trên máy)
