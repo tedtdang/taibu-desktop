@@ -35,6 +35,47 @@ function mutagenBadgeClass(m: "Lộc" | "Quyền" | "Khoa" | "Kỵ") {
   }
 }
 
+const BAD_STARS = new Set([
+  "Kình Dương",
+  "Đà La",
+  "Hỏa Tinh",
+  "Linh Tinh",
+  "Địa Không",
+  "Địa Kiếp",
+  "Thiên Không",
+  "Thiên Hình",
+  "Thiên Diêu",
+  "Hàm Trì",
+  "Cô Thần",
+  "Quả Tú",
+  "Thiên Khốc",
+  "Thiên Hư",
+  "Âm Sát",
+  "Phi Liêm",
+  "Phá Toái",
+  "Tiểu Hao",
+  "Đại Hao",
+  "Bệnh Phù",
+  "Phục Binh",
+  "Quan Phủ",
+  "Thiên Thương",
+  "Thiên Sứ",
+  "Kiếp Sát",
+  "Tai Sát",
+  "Thiên Sát",
+  "Nguyệt Sát",
+  "Vong Thần",
+  "Chỉ Bối",
+  "Tức Thần",
+  "Tang Môn",
+  "Quan Phù",
+  "Tử Phù",
+  "Tuế Phá",
+  "Bạch Hổ",
+  "Điếu Khách",
+  "Trực Phù",
+]);
+
 function PalaceCard({
   palace,
   isYearly,
@@ -105,35 +146,86 @@ function PalaceCard({
           )}
         </div>
 
-        {palace.minorStars.length > 0 && (
-          <div className="mt-1.5 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-stone-800">
-            {palace.minorStars.map((s, idx) => (
-              <span key={idx} className="inline-flex items-center gap-0.5">
-                {s.name}
-                {s.mutagen && (
-                  <span
-                    className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
-                  >
-                    {s.mutagen}
-                  </span>
-                )}
-              </span>
-            ))}
-          </div>
-        )}
+        {(() => {
+          const allSubStars: Array<{
+            name: string;
+            isMinor: boolean;
+            isThaiTue?: boolean;
+            mutagen?: "Lộc" | "Quyền" | "Khoa" | "Kỵ";
+          }> = [
+            ...palace.minorStars.map((s) => ({
+              name: s.name,
+              isMinor: true,
+              mutagen: s.mutagen,
+            })),
+            ...(palace.thaiTueStar
+              ? [{ name: palace.thaiTueStar, isMinor: false, isThaiTue: true }]
+              : []),
+            ...palace.adjectiveStars.map((s) => ({
+              name: s.name,
+              isMinor: false,
+            })),
+          ];
 
-        {(palace.thaiTueStar || palace.adjectiveStars.length > 0) && (
-          <div className="mt-1 flex flex-wrap gap-x-1.5 gap-y-0.5 text-[10px] text-stone-500">
-            {palace.thaiTueStar && (
-              <span className="font-medium text-amber-800">
-                {palace.thaiTueStar}
-              </span>
-            )}
-            {palace.adjectiveStars.map((s, idx) => (
-              <span key={idx}>{s.name}</span>
-            ))}
-          </div>
-        )}
+          const goodStars = allSubStars.filter(
+            (s) => !BAD_STARS.has(s.name) && s.mutagen !== "Kỵ"
+          );
+          const badStars = allSubStars.filter(
+            (s) => BAD_STARS.has(s.name) || s.mutagen === "Kỵ"
+          );
+
+          if (allSubStars.length === 0) return null;
+
+          return (
+            <div className="mt-2 grid grid-cols-2 gap-1.5 border-t border-stone-100 pt-1.5 text-[10.5px] leading-tight">
+              <div className="space-y-0.5 text-left">
+                {goodStars.map((s, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex items-center gap-0.5 ${
+                      s.isThaiTue
+                        ? "font-semibold text-emerald-700"
+                        : s.isMinor
+                          ? "font-semibold text-stone-800"
+                          : "text-stone-600"
+                    }`}
+                  >
+                    <span>{s.name}</span>
+                    {s.mutagen && (
+                      <span
+                        className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
+                      >
+                        {s.mutagen}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              <div className="space-y-0.5 text-right">
+                {badStars.map((s, idx) => (
+                  <div
+                    key={idx}
+                    className={`flex items-center justify-end gap-0.5 ${
+                      s.isMinor
+                        ? "font-semibold text-rose-700"
+                        : "text-stone-500"
+                    }`}
+                  >
+                    <span>{s.name}</span>
+                    {s.mutagen && (
+                      <span
+                        className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
+                      >
+                        {s.mutagen}
+                      </span>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       <div className="mt-2 flex items-center justify-between border-t border-stone-100 pt-1 text-[10px] text-stone-400">
