@@ -8,6 +8,36 @@ interface ProfileModalProps {
   onSave: (profile: Profile) => void;
 }
 
+const GMT_OPTIONS = [
+  { value: "GMT-12", label: "GMT-12" },
+  { value: "GMT-11", label: "GMT-11" },
+  { value: "GMT-10", label: "GMT-10 (Hawaii)" },
+  { value: "GMT-9", label: "GMT-9 (Alaska)" },
+  { value: "GMT-8", label: "GMT-8 (US Pacific)" },
+  { value: "GMT-7", label: "GMT-7 (US Mountain)" },
+  { value: "GMT-6", label: "GMT-6 (US Central)" },
+  { value: "GMT-5", label: "GMT-5 (US Eastern)" },
+  { value: "GMT-4", label: "GMT-4" },
+  { value: "GMT-3", label: "GMT-3" },
+  { value: "GMT-2", label: "GMT-2" },
+  { value: "GMT-1", label: "GMT-1" },
+  { value: "GMT+0", label: "GMT+0 (UTC / London)" },
+  { value: "GMT+1", label: "GMT+1 (Paris / Berlin)" },
+  { value: "GMT+2", label: "GMT+2" },
+  { value: "GMT+3", label: "GMT+3" },
+  { value: "GMT+4", label: "GMT+4" },
+  { value: "GMT+5", label: "GMT+5" },
+  { value: "GMT+6", label: "GMT+6" },
+  { value: "GMT+7", label: "GMT+7 (Việt Nam, Thái Lan)" },
+  { value: "GMT+8", label: "GMT+8 (Trung Quốc, Singapore)" },
+  { value: "GMT+9", label: "GMT+9 (Nhật Bản, Hàn Quốc)" },
+  { value: "GMT+10", label: "GMT+10 (Sydney)" },
+  { value: "GMT+11", label: "GMT+11" },
+  { value: "GMT+12", label: "GMT+12" },
+  { value: "GMT+13", label: "GMT+13" },
+  { value: "GMT+14", label: "GMT+14" },
+];
+
 export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
   const [name, setName] = useState(initial?.name ?? "");
   const [year, setYear] = useState(initial?.birth.year ?? 1995);
@@ -20,7 +50,9 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
   const [isLeapMonth, setIsLeapMonth] = useState(
     initial?.birth.isLeapMonth ?? false
   );
-  const [note, setNote] = useState(initial?.note ?? "");
+  const [gmt, setGmt] = useState(
+    initial?.note && initial.note.startsWith("GMT") ? initial.note : "GMT+7"
+  );
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
@@ -38,7 +70,7 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
         isLunar,
         isLeapMonth: isLunar ? isLeapMonth : false,
       },
-      note: note.trim() || undefined,
+      note: gmt,
       createdAt: initial?.createdAt ?? new Date().toISOString(),
     });
   };
@@ -193,15 +225,19 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
 
           <div>
             <label className="mb-1 block text-xs font-medium text-stone-700">
-              Ghi chú (tùy chọn)
+              Múi giờ (GMT)
             </label>
-            <input
-              type="text"
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-              placeholder="Ví dụ: Sinh tại Hà Nội..."
+            <select
+              value={gmt}
+              onChange={(e) => setGmt(e.target.value)}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
-            />
+            >
+              {GMT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
