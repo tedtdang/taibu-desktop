@@ -67,6 +67,26 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(ziwei.palaces).toHaveLength(12);
   });
 
+  it("matches Vietnamese Bát Tự standard (Thăng Long Đạo Quán) for 1987-11-19 23:30", () => {
+    const bazi = calculateBazi({
+      year: 1987,
+      month: 11,
+      day: 19,
+      hour: 23,
+      minute: 30,
+      gender: "male",
+      isLunar: false,
+      isLeapMonth: false,
+    });
+
+    expect(bazi.pillars.map((p) => p.stemBranch)).toEqual([
+      "Đinh Mão",
+      "Tân Hợi",
+      "Nhâm Thân",
+      "Canh Tý",
+    ]);
+  });
+
   it("handles lunar leap month (tháng nhuận) in calculateZiwei without throwing", () => {
     const input: BirthInput = {
       year: 2023,
