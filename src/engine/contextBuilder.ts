@@ -73,16 +73,38 @@ export function buildChartContext(
     return `- **${p.name}${bodyTag}${ttSuffix}** (${p.heavenlyStem} ${p.earthlyBranch}, Đại hạn ${p.decadalRange[0]}–${p.decadalRange[1]}): Chính tinh: ${majors || "Vô chính diệu"} | Trợ tinh: ${minors || "Không"} | Phụ tinh: ${adjectives || "Không"}`;
   });
 
+  const formatTptcBlock = (title: string, target: ZiweiPalace | undefined): string[] => {
+    if (!target) return [];
+    const tptc = getTamPhuongTuChinh(ziwei.palaces, target);
+    return [
+      `- **Tam Phương Tứ Chính của ${title} (${tptc.self.name} - ${tptc.self.earthlyBranch}):**`,
+      `  + Bản cung: ${formatPalaceBrief(tptc.self)}`,
+      ...tptc.tamHop.map((p) => `  + Tam hợp: ${formatPalaceBrief(p)}`),
+      tptc.xungChieu ? `  + Xung chiếu (Đối cung): ${formatPalaceBrief(tptc.xungChieu)}` : "",
+    ].filter(Boolean);
+  };
+
   const menhPalace = ziwei.palaces.find((p) => p.name === "Mệnh");
-  const menhTptc = menhPalace ? getTamPhuongTuChinh(ziwei.palaces, menhPalace) : null;
-  const menhTptcText = menhTptc
-    ? [
-        `- **Tam Phương Tứ Chính của Mệnh (${menhTptc.self.earthlyBranch}) — CHỈ các cung sau mới chiếu trực tiếp vào Mệnh:**`,
-        `  + Bản cung: ${formatPalaceBrief(menhTptc.self)}`,
-        ...menhTptc.tamHop.map((p) => `  + Tam hợp: ${formatPalaceBrief(p)}`),
-        menhTptc.xungChieu ? `  + Xung chiếu (Đối cung): ${formatPalaceBrief(menhTptc.xungChieu)}` : "",
-      ].filter(Boolean)
-    : [];
+  const taiPalace = ziwei.palaces.find((p) => p.name === "Tài Bạch");
+  const quanPalace = ziwei.palaces.find((p) => p.name === "Quan Lộc");
+  const phuThePalace = ziwei.palaces.find((p) => p.name === "Phu Thê");
+  const phucPalace = ziwei.palaces.find((p) => p.name === "Phúc Đức");
+  const daiHanPalace = ziwei.horoscope
+    ? ziwei.palaces.find((p) => p.name === ziwei.horoscope?.decadalPalaceName)
+    : undefined;
+  const luuNienPalace = ziwei.horoscope
+    ? ziwei.palaces.find((p) => p.name === ziwei.horoscope?.yearlyPalaceName)
+    : undefined;
+
+  const menhTptcText = [
+    ...formatTptcBlock("Mệnh", menhPalace),
+    ...formatTptcBlock("Tài Bạch", taiPalace),
+    ...formatTptcBlock("Quan Lộc", quanPalace),
+    ...formatTptcBlock("Phu Thê", phuThePalace),
+    ...formatTptcBlock("Phúc Đức", phucPalace),
+    ...formatTptcBlock("Đại Hạn hiện tại", daiHanPalace),
+    ...formatTptcBlock(`Lưu Niên ${ziwei.horoscope?.yearlyYear ?? ""}`, luuNienPalace),
+  ];
 
   return [
     `## Hồ sơ: ${profile.name} (${genderLabel})`,

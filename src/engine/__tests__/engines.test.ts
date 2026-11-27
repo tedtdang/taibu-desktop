@@ -133,6 +133,8 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(ctx).toContain("Tuần:");
     expect(ctx).toContain("Triệt:");
     expect(ctx).toContain("Tam Phương Tứ Chính của Mệnh");
+    expect(ctx).toContain("Tam Phương Tứ Chính của Phu Thê");
+    expect(ctx).toContain("Tam Phương Tứ Chính của Phúc Đức");
     expect(ctx).toContain("Xung chiếu (Đối cung): Thiên Di");
   });
 

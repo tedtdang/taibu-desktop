@@ -208,6 +208,7 @@ export const STAR_VI: Record<string, string> = {
   指背: "Chỉ Bối",
   月煞: "Nguyệt Sát",
   亡神: "Vong Thần",
+  空亡: "Không Vong",
 };
 
 export const SOLAR_TERM_VI: Record<string, string> = {
