@@ -28,6 +28,11 @@ const PROVIDER_DEFAULTS: Record<
     baseUrl: "https://api.anthropic.com/v1",
     model: "claude-sonnet-4-20250514",
   },
+  openrouter: {
+    label: "OpenRouter",
+    baseUrl: "https://openrouter.ai/api/v1",
+    model: "google/gemini-2.5-flash",
+  },
   custom: {
     label: "Custom (OpenAI-compatible)",
     baseUrl: "http://localhost:11434/v1",

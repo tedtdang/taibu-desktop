@@ -137,7 +137,16 @@ export async function fetchAvailableModels(params: {
     });
   } else {
     const arr = (json.data as Array<{ id?: string }>) ?? [];
-    models = arr.map((m) => m.id ?? "").filter(Boolean).sort();
+    models = arr.map((m) => m.id ?? "").filter(Boolean);
+    if (params.provider === "openrouter" || base.includes("openrouter.ai")) {
+      models.sort((a, b) => {
+        const af = a.endsWith(":free") ? 0 : 1;
+        const bf = b.endsWith(":free") ? 0 : 1;
+        return af - bf || a.localeCompare(b);
+      });
+    } else {
+      models.sort();
+    }
   }
   return models;
 }

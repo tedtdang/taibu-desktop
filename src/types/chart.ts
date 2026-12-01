@@ -105,7 +105,7 @@ export interface ZiweiChart {
   horoscope?: ZiweiHoroscopeInfo;
 }
 
-export type AiProvider = "openai" | "gemini" | "anthropic" | "custom";
+export type AiProvider = "openai" | "gemini" | "anthropic" | "openrouter" | "custom";
 
 export interface AppSettings {
   provider: AiProvider;
