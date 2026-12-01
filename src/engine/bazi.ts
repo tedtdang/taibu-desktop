@@ -1,4 +1,4 @@
-import { Lunar, Solar } from "lunar-javascript";
+import { Lunar, LunarYear, Solar } from "lunar-javascript";
 import type {
   BaziChart,
   BaziDayunItem,
@@ -19,16 +19,33 @@ import {
 
 function getSolarAndLunar(input: BirthInput) {
   if (input.isLunar) {
+    if (input.isLeapMonth) {
+      const leapMonth = LunarYear.fromYear(input.year).getLeapMonth();
+      if (leapMonth === 0) {
+        throw new Error(`Năm ${input.year} Âm lịch không có tháng nhuận.`);
+      }
+      if (leapMonth !== input.month) {
+        throw new Error(
+          `Năm ${input.year} Âm lịch chỉ nhuận tháng ${leapMonth}, không có tháng ${input.month} nhuận.`
+        );
+      }
+    }
     const monthArg = input.isLeapMonth ? -Math.abs(input.month) : Math.abs(input.month);
-    const lunar = Lunar.fromYmdHms(
-      input.year,
-      monthArg,
-      input.day,
-      input.hour,
-      input.minute,
-      0
-    );
-    return { solar: lunar.getSolar(), lunar };
+    try {
+      const lunar = Lunar.fromYmdHms(
+        input.year,
+        monthArg,
+        input.day,
+        input.hour,
+        input.minute,
+        0
+      );
+      return { solar: lunar.getSolar(), lunar };
+    } catch {
+      throw new Error(
+        `Ngày Âm lịch ${input.day}/${input.month}${input.isLeapMonth ? " (nhuận)" : ""}/${input.year} không hợp lệ (tháng này có thể chỉ có 29 ngày).`
+      );
+    }
   }
   const solar = Solar.fromYmdHms(
     input.year,

@@ -1,5 +1,6 @@
 import { X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { LunarYear } from "lunar-javascript";
+import { useMemo, useState, type FormEvent } from "react";
 import type { Gender, Profile } from "../types/chart";
 
 interface ProfileModalProps {
@@ -53,9 +54,33 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
   const [gmt, setGmt] = useState(
     initial?.note && initial.note.startsWith("GMT") ? initial.note : "GMT+7"
   );
+  const [formError, setFormError] = useState<string | null>(null);
+
+  const leapMonthOfYear = useMemo(() => {
+    const y = Number(year);
+    if (!Number.isFinite(y) || y < 1900 || y > 2100) return 0;
+    try {
+      return LunarYear.fromYear(y).getLeapMonth();
+    } catch {
+      return 0;
+    }
+  }, [year]);
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setFormError(null);
+    if (isLunar && isLeapMonth) {
+      if (leapMonthOfYear === 0) {
+        setFormError(`Năm ${year} Âm lịch không có tháng nhuận.`);
+        return;
+      }
+      if (leapMonthOfYear !== Number(month)) {
+        setFormError(
+          `Năm ${year} Âm lịch chỉ nhuận tháng ${leapMonthOfYear}, không phải tháng ${month}.`
+        );
+        return;
+      }
+    }
     const trimmed = name.trim() || "Hồ sơ mới";
     onSave({
       id: initial?.id ?? crypto.randomUUID(),
@@ -212,15 +237,28 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
           </div>
 
           {isLunar && (
-            <label className="flex items-center gap-2 text-xs text-stone-700">
-              <input
-                type="checkbox"
-                checked={isLeapMonth}
-                onChange={(e) => setIsLeapMonth(e.target.checked)}
-                className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
-              />
-              Tháng nhuận âm lịch
-            </label>
+            <div className="space-y-1">
+              <label className="flex items-center gap-2 text-xs text-stone-700">
+                <input
+                  type="checkbox"
+                  checked={isLeapMonth}
+                  onChange={(e) => setIsLeapMonth(e.target.checked)}
+                  className="rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
+                />
+                Tháng nhuận âm lịch
+              </label>
+              <p className="text-[11px] text-stone-500">
+                {leapMonthOfYear > 0
+                  ? `Năm ${year} Âm lịch nhuận tháng ${leapMonthOfYear}.`
+                  : `Năm ${year} Âm lịch không có tháng nhuận.`}
+              </p>
+            </div>
+          )}
+
+          {formError && (
+            <div className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {formError}
+            </div>
           )}
 
           <div>

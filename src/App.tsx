@@ -80,23 +80,36 @@ export default function App() {
     void loadChatHistory(activeProfile.id).then(setChatMessages);
   }, [activeProfile?.id]);
 
-  const baziChart = useMemo(() => {
-    if (!activeProfile) return null;
+  const baziResult = useMemo(() => {
+    if (!activeProfile) return { chart: null, error: null as string | null };
     try {
-      return calculateBazi(activeProfile.birth);
-    } catch {
-      return null;
+      return { chart: calculateBazi(activeProfile.birth), error: null as string | null };
+    } catch (err) {
+      return {
+        chart: null,
+        error: err instanceof Error ? err.message : "Không thể lập lá số Bát Tự.",
+      };
     }
   }, [activeProfile]);
 
-  const ziweiChart = useMemo(() => {
-    if (!activeProfile) return null;
+  const ziweiResult = useMemo(() => {
+    if (!activeProfile) return { chart: null, error: null as string | null };
     try {
-      return calculateZiwei(activeProfile.birth, targetYear);
-    } catch {
-      return null;
+      return {
+        chart: calculateZiwei(activeProfile.birth, targetYear),
+        error: null as string | null,
+      };
+    } catch (err) {
+      return {
+        chart: null,
+        error: err instanceof Error ? err.message : "Không thể lập lá số Tử Vi.",
+      };
     }
   }, [activeProfile, targetYear]);
+
+  const baziChart = baziResult.chart;
+  const ziweiChart = ziweiResult.chart;
+  const chartError = baziResult.error || ziweiResult.error;
 
   const chartContext = useMemo(() => {
     if (!activeProfile || !baziChart || !ziweiChart) return "";
@@ -236,7 +249,7 @@ export default function App() {
               <span className="text-xs text-stone-400">Thái Bốc</span>
             </div>
           )}
-          {!activeProfile || !ziweiChart || !baziChart ? (
+          {!activeProfile ? (
             <div className="flex h-full flex-col items-center justify-center text-center text-stone-500">
               <Sparkles className="mb-2 h-8 w-8 text-emerald-700" />
               <p className="text-sm font-medium">
@@ -247,6 +260,21 @@ export default function App() {
                 className="mt-3 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
               >
                 Tạo hồ sơ mới
+              </button>
+            </div>
+          ) : chartError || !ziweiChart || !baziChart ? (
+            <div className="flex h-full flex-col items-center justify-center text-center text-rose-700">
+              <p className="max-w-md text-sm font-medium">
+                {chartError ?? "Không thể lập lá số từ ngày giờ đã nhập."}
+              </p>
+              <button
+                onClick={() => {
+                  setEditingProfile(activeProfile);
+                  setShowProfileModal(true);
+                }}
+                className="mt-3 rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+              >
+                Sửa hồ sơ
               </button>
             </div>
           ) : activeTab === "ziwei" ? (

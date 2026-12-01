@@ -105,6 +105,21 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(ziwei.horoscope?.yearlyYear).toBe(2026);
   });
 
+  it("throws a clear Vietnamese error when a lunar leap month does not exist in that year", () => {
+    expect(() =>
+      calculateBazi({
+        year: 1991,
+        month: 5,
+        day: 10,
+        hour: 10,
+        minute: 0,
+        gender: "male",
+        isLunar: true,
+        isLeapMonth: true,
+      })
+    ).toThrow(/không có tháng nhuận/i);
+  });
+
   it("buildChartContext formats profile, Bát Tự 4 pillars, and Tử Vi Mệnh/Thân into Vietnamese Markdown", () => {
     const profile: Profile = {
       id: "p1",
