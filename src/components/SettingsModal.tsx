@@ -52,9 +52,11 @@ export function SettingsModal({
   const [systemPrompt, setSystemPrompt] = useState(
     settings.systemPrompt || DEFAULT_SYSTEM_PROMPT
   );
-  const [customKnowledge, setCustomKnowledge] = useState(
+  const [savedKnowledge, setSavedKnowledge] = useState(
     settings.customKnowledge ?? ""
   );
+  const [pendingNote, setPendingNote] = useState("");
+  const [knowledgeStatus, setKnowledgeStatus] = useState<string | null>(null);
   const [knowledgeUrl, setKnowledgeUrl] = useState("");
   const [loadingKnowledgeUrl, setLoadingKnowledgeUrl] = useState(false);
   const [knowledgeUrlError, setKnowledgeUrlError] = useState<string | null>(null);
@@ -87,10 +89,18 @@ export function SettingsModal({
     }
   };
 
+  const appendKnowledge = (addition: string, sourceLabel: string) => {
+    const clean = addition.trim();
+    if (!clean) return;
+    setSavedKnowledge((prev) => (prev.trim() ? `${prev.trim()}\n\n${clean}` : clean));
+    setKnowledgeStatus(`Đã nạp ${sourceLabel} vào hệ thống Tử Vi & Bát Tự.`);
+  };
+
   const handleFetchKnowledgeUrl = async () => {
     const raw = knowledgeUrl.trim();
     if (!raw) return;
     setKnowledgeUrlError(null);
+    setKnowledgeStatus(null);
     setLoadingKnowledgeUrl(true);
     try {
       const normalized = raw.replace(
@@ -105,7 +115,7 @@ export function SettingsModal({
       if (!txt) {
         throw new Error("Nội dung file trống.");
       }
-      setCustomKnowledge((prev) => (prev.trim() ? `${prev.trim()}\n\n${txt}` : txt));
+      appendKnowledge(txt, "từ URL");
       setKnowledgeUrl("");
     } catch (err) {
       setKnowledgeUrlError(
@@ -118,13 +128,21 @@ export function SettingsModal({
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    const noteToAdd = pendingNote.trim();
+    const combinedKnowledge = noteToAdd
+      ? savedKnowledge.trim()
+        ? `${savedKnowledge.trim()}\n\n${noteToAdd}`
+        : noteToAdd
+      : savedKnowledge.trim();
+    setSavedKnowledge(combinedKnowledge);
+    setPendingNote("");
     onSave({
       provider,
       baseUrl: baseUrl.trim(),
       model: model.trim(),
       apiKey: apiKey.trim(),
       systemPrompt: systemPrompt.trim() || DEFAULT_SYSTEM_PROMPT,
-      customKnowledge: customKnowledge.trim(),
+      customKnowledge: combinedKnowledge,
     });
   };
 
@@ -265,16 +283,24 @@ export function SettingsModal({
           <div>
             <div className="mb-1 flex items-center justify-between">
               <label className="text-xs font-medium text-stone-700">
-                Kho tri thức bổ sung ({customKnowledge.length} ký tự)
+                Kho tri thức bổ sung
+                {savedKnowledge.trim().length > 0 && (
+                  <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                    Đã lưu {savedKnowledge.length.toLocaleString()} ký tự
+                  </span>
+                )}
               </label>
               <div className="flex items-center gap-3">
-                {customKnowledge.trim().length > 0 && (
+                {savedKnowledge.trim().length > 0 && (
                   <button
                     type="button"
-                    onClick={() => setCustomKnowledge("")}
+                    onClick={() => {
+                      setSavedKnowledge("");
+                      setKnowledgeStatus("Đã xóa kho tri thức bổ sung.");
+                    }}
                     className="text-[11px] text-rose-600 hover:underline"
                   >
-                    Xóa
+                    Xóa kho
                   </button>
                 )}
                 <label className="cursor-pointer text-[11px] font-medium text-emerald-700 hover:underline">
@@ -290,9 +316,7 @@ export function SettingsModal({
                       void Promise.all(files.map((f) => f.text())).then((texts) => {
                         const joined = texts.map((t) => t.trim()).filter(Boolean).join("\n\n");
                         if (!joined) return;
-                        setCustomKnowledge((prev) =>
-                          prev.trim() ? `${prev.trim()}\n\n${joined}` : joined
-                        );
+                        appendKnowledge(joined, `${files.length} file`);
                       });
                       e.target.value = "";
                     }}
@@ -301,10 +325,10 @@ export function SettingsModal({
               </div>
             </div>
             <textarea
-              rows={3}
-              value={customKnowledge}
-              onChange={(e) => setCustomKnowledge(e.target.value)}
-              placeholder="Dán thêm ghi chú, quy tắc luận giải từ sách mới của bạn..."
+              rows={2}
+              value={pendingNote}
+              onChange={(e) => setPendingNote(e.target.value)}
+              placeholder="Dán ghi chú mới tại đây (sau khi lưu ô này sẽ trống lại như cũ)..."
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
             />
             <div className="mt-1.5 flex items-center gap-2">
@@ -324,6 +348,11 @@ export function SettingsModal({
                 {loadingKnowledgeUrl ? "Đang tải..." : "Nạp từ URL"}
               </button>
             </div>
+            {knowledgeStatus && (
+              <div className="mt-1 rounded bg-emerald-50 px-2.5 py-1.5 text-[11px] text-emerald-800">
+                {knowledgeStatus} Bấm <strong>Lưu cài đặt</strong> để áp dụng.
+              </div>
+            )}
             {knowledgeUrlError && (
               <div className="mt-1 rounded bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700">
                 {knowledgeUrlError}
