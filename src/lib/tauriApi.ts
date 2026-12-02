@@ -13,14 +13,20 @@ export const DEFAULT_SYSTEM_PROMPT = `Bạn là chuyên gia Tử Vi Đẩu Số 
 - Luận giải bằng tiếng Việt rõ ràng, mạch lạc, có cấu trúc (Tổng quan, Điểm mạnh/Cát tinh, Thách thức/Sát tinh, Lời khuyên thực tế).
 - Giữ thái độ khách quan, mang tính tham khảo và định hướng tích cực.`;
 
+export const DEFAULT_PROXY_URL = "https://taibu-proxy.dtnghia1987.workers.dev";
+
 export const DEFAULT_SETTINGS: AppSettings = {
   provider: "openrouter",
-  baseUrl: "https://openrouter.ai/api/v1",
+  baseUrl: DEFAULT_PROXY_URL,
   model: "google/gemma-4-31b-it:free",
   apiKey: "",
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   customKnowledge: "",
 };
+
+export function isBuiltInProxy(settings: AppSettings): boolean {
+  return settings.baseUrl.trim().replace(/\/+$/, "") === DEFAULT_PROXY_URL;
+}
 
 export async function loadDynamicKnowledge(): Promise<string> {
   try {
@@ -100,10 +106,11 @@ export async function fetchAvailableModels(params: {
   }
 
   const key = params.apiKey.trim();
-  if (!key) {
+  const base = params.baseUrl.trim().replace(/\/+$/, "");
+  const usingProxy = base === DEFAULT_PROXY_URL;
+  if (!key && !usingProxy) {
     throw new Error("Vui lòng nhập API Key trước khi tải danh sách model.");
   }
-  const base = params.baseUrl.trim().replace(/\/+$/, "");
 
   let resp: Response;
   if (params.provider === "gemini") {
@@ -117,9 +124,9 @@ export async function fetchAvailableModels(params: {
       },
     });
   } else {
-    resp = await fetch(`${base}/models`, {
-      headers: { Authorization: `Bearer ${key}` },
-    });
+    const headers: Record<string, string> = {};
+    if (key) headers.Authorization = `Bearer ${key}`;
+    resp = await fetch(`${base}/models`, { headers });
   }
 
   if (!resp.ok) {
@@ -201,11 +208,12 @@ export async function streamAiChat(params: {
 }): Promise<void> {
   if (!isTauri()) {
     const key = params.settings.apiKey.trim();
-    if (!key) {
+    const base = params.settings.baseUrl.trim().replace(/\/+$/, "");
+    const usingProxy = base === DEFAULT_PROXY_URL;
+    if (!key && !usingProxy) {
       params.onError("Chưa nhập API Key.");
       return;
     }
-    const base = params.settings.baseUrl.trim().replace(/\/+$/, "");
     const provider = params.settings.provider;
 
     let url = "";
@@ -240,7 +248,7 @@ export async function streamAiChat(params: {
       };
     } else {
       url = `${base}/chat/completions`;
-      headers.Authorization = `Bearer ${key}`;
+      if (key) headers.Authorization = `Bearer ${key}`;
       body = {
         model: params.settings.model.trim(),
         stream: true,

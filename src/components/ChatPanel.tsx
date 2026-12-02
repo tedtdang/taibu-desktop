@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CLASSIC_KNOWLEDGE_PROMPT } from "../engine/knowledgeBase";
-import { loadDynamicKnowledge, streamAiChat } from "../lib/tauriApi";
+import { isBuiltInProxy, loadDynamicKnowledge, streamAiChat } from "../lib/tauriApi";
 import type { AppSettings, ChatMessage } from "../types/chart";
 
 interface ChatPanelProps {
@@ -61,7 +61,7 @@ export function ChatPanel({
     if (!trimmed || isStreaming) return;
 
     setError(null);
-    if (!settings.apiKey.trim()) {
+    if (!settings.apiKey.trim() && !isBuiltInProxy(settings)) {
       setError("Chưa nhập API Key. Vui lòng mở Cài đặt để nhập API Key.");
       return;
     }

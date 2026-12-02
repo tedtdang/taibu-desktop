@@ -1,6 +1,6 @@
 import { RefreshCw, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { DEFAULT_SYSTEM_PROMPT, fetchAvailableModels } from "../lib/tauriApi";
+import { DEFAULT_PROXY_URL, DEFAULT_SYSTEM_PROMPT, fetchAvailableModels } from "../lib/tauriApi";
 import type { AiProvider, AppSettings } from "../types/chart";
 
 interface SettingsModalProps {
@@ -29,8 +29,8 @@ const PROVIDER_DEFAULTS: Record<
     model: "claude-sonnet-4-20250514",
   },
   openrouter: {
-    label: "OpenRouter (Mặc định Free)",
-    baseUrl: "https://openrouter.ai/api/v1",
+    label: "OpenRouter (Mặc định Free - Không cần key)",
+    baseUrl: DEFAULT_PROXY_URL,
     model: "google/gemma-4-31b-it:free",
   },
   custom: {
