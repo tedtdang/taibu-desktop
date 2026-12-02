@@ -233,25 +233,40 @@ export function SettingsModal({
           <div>
             <div className="mb-1 flex items-center justify-between">
               <label className="text-xs font-medium text-stone-700">
-                Kho tri thức bổ sung (dán quy tắc hoặc nạp file .md/.txt)
+                Kho tri thức bổ sung ({customKnowledge.length} ký tự)
               </label>
-              <label className="cursor-pointer text-[11px] font-medium text-emerald-700 hover:underline">
-                Nạp file .md/.txt
-                <input
-                  type="file"
-                  accept=".md,.txt"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (!file) return;
-                    void file.text().then((txt) => {
-                      setCustomKnowledge((prev) =>
-                        prev.trim() ? `${prev.trim()}\n\n${txt.trim()}` : txt.trim()
-                      );
-                    });
-                  }}
-                />
-              </label>
+              <div className="flex items-center gap-3">
+                {customKnowledge.trim().length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setCustomKnowledge("")}
+                    className="text-[11px] text-rose-600 hover:underline"
+                  >
+                    Xóa
+                  </button>
+                )}
+                <label className="cursor-pointer text-[11px] font-medium text-emerald-700 hover:underline">
+                  Nạp file .md/.txt
+                  <input
+                    type="file"
+                    accept=".md,.txt"
+                    multiple
+                    className="hidden"
+                    onChange={(e) => {
+                      const files = Array.from(e.target.files ?? []);
+                      if (files.length === 0) return;
+                      void Promise.all(files.map((f) => f.text())).then((texts) => {
+                        const joined = texts.map((t) => t.trim()).filter(Boolean).join("\n\n");
+                        if (!joined) return;
+                        setCustomKnowledge((prev) =>
+                          prev.trim() ? `${prev.trim()}\n\n${joined}` : joined
+                        );
+                      });
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
+              </div>
             </div>
             <textarea
               rows={3}
