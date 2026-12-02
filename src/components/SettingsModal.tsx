@@ -29,9 +29,9 @@ const PROVIDER_DEFAULTS: Record<
     model: "claude-sonnet-4-20250514",
   },
   openrouter: {
-    label: "OpenRouter",
+    label: "OpenRouter (Mặc định Free)",
     baseUrl: "https://openrouter.ai/api/v1",
-    model: "google/gemini-2.5-flash",
+    model: "google/gemma-4-31b-it:free",
   },
   custom: {
     label: "Custom (OpenAI-compatible)",
@@ -51,6 +51,9 @@ export function SettingsModal({
   const [apiKey, setApiKey] = useState(settings.apiKey);
   const [systemPrompt, setSystemPrompt] = useState(
     settings.systemPrompt || DEFAULT_SYSTEM_PROMPT
+  );
+  const [customKnowledge, setCustomKnowledge] = useState(
+    settings.customKnowledge ?? ""
   );
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
@@ -89,6 +92,7 @@ export function SettingsModal({
       model: model.trim(),
       apiKey: apiKey.trim(),
       systemPrompt: systemPrompt.trim() || DEFAULT_SYSTEM_PROMPT,
+      customKnowledge: customKnowledge.trim(),
     });
   };
 
@@ -219,9 +223,41 @@ export function SettingsModal({
               </button>
             </div>
             <textarea
-              rows={4}
+              rows={3}
               value={systemPrompt}
               onChange={(e) => setSystemPrompt(e.target.value)}
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="text-xs font-medium text-stone-700">
+                Kho tri thức bổ sung (dán quy tắc hoặc nạp file .md/.txt)
+              </label>
+              <label className="cursor-pointer text-[11px] font-medium text-emerald-700 hover:underline">
+                Nạp file .md/.txt
+                <input
+                  type="file"
+                  accept=".md,.txt"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    void file.text().then((txt) => {
+                      setCustomKnowledge((prev) =>
+                        prev.trim() ? `${prev.trim()}\n\n${txt.trim()}` : txt.trim()
+                      );
+                    });
+                  }}
+                />
+              </label>
+            </div>
+            <textarea
+              rows={3}
+              value={customKnowledge}
+              onChange={(e) => setCustomKnowledge(e.target.value)}
+              placeholder="Dán thêm ghi chú, quy tắc luận giải từ sách mới của bạn..."
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
             />
           </div>

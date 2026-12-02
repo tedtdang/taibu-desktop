@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CLASSIC_KNOWLEDGE_PROMPT } from "../engine/knowledgeBase";
-import { streamAiChat } from "../lib/tauriApi";
+import { loadDynamicKnowledge, streamAiChat } from "../lib/tauriApi";
 import type { AppSettings, ChatMessage } from "../types/chart";
 
 interface ChatPanelProps {
@@ -45,7 +45,12 @@ export function ChatPanel({
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [dynamicKnowledge, setDynamicKnowledge] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    void loadDynamicKnowledge().then(setDynamicKnowledge);
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -81,7 +86,17 @@ export function ChatPanel({
     setInput("");
     setIsStreaming(true);
 
-    const fullSystemPrompt = `${settings.systemPrompt}\n\n---\n${CLASSIC_KNOWLEDGE_PROMPT}\n\n---\nDỮ LIỆU LÁ SỐ ĐÃ TÍNH SẴN (KHÔNG TỰ TÍNH LẠI):\n${chartContext}`;
+    const extraKnowledge = [dynamicKnowledge, settings.customKnowledge]
+      .filter((s) => s && s.trim().length > 0)
+      .join("\n\n");
+    const fullSystemPrompt = [
+      settings.systemPrompt,
+      CLASSIC_KNOWLEDGE_PROMPT,
+      extraKnowledge ? `KIẾN THỨC CẬP NHẬT BỔ SUNG:\n${extraKnowledge}` : "",
+      `DỮ LIỆU LÁ SỐ ĐÃ TÍNH SẴN (KHÔNG TỰ TÍNH LẠI):\n${chartContext}`,
+    ]
+      .filter(Boolean)
+      .join("\n\n---\n");
 
     let acc = "";
     await streamAiChat({

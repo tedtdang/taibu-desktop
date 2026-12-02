@@ -113,6 +113,7 @@ export interface AppSettings {
   model: string;
   apiKey: string;
   systemPrompt: string;
+  customKnowledge?: string;
 }
 
 export interface ChatMessage {

@@ -14,12 +14,23 @@ export const DEFAULT_SYSTEM_PROMPT = `Bạn là chuyên gia Tử Vi Đẩu Số 
 - Giữ thái độ khách quan, mang tính tham khảo và định hướng tích cực.`;
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  provider: "openai",
-  baseUrl: "https://api.openai.com/v1",
-  model: "gpt-4o-mini",
+  provider: "openrouter",
+  baseUrl: "https://openrouter.ai/api/v1",
+  model: "google/gemma-4-31b-it:free",
   apiKey: "",
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
+  customKnowledge: "",
 };
+
+export async function loadDynamicKnowledge(): Promise<string> {
+  try {
+    const resp = await fetch("./knowledge.md", { cache: "no-cache" });
+    if (!resp.ok) return "";
+    return (await resp.text()).trim();
+  } catch {
+    return "";
+  }
+}
 
 export async function loadProfiles(): Promise<Profile[]> {
   if (!isTauri()) {
