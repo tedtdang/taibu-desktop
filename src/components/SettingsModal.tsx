@@ -55,6 +55,9 @@ export function SettingsModal({
   const [customKnowledge, setCustomKnowledge] = useState(
     settings.customKnowledge ?? ""
   );
+  const [knowledgeUrl, setKnowledgeUrl] = useState("");
+  const [loadingKnowledgeUrl, setLoadingKnowledgeUrl] = useState(false);
+  const [knowledgeUrlError, setKnowledgeUrlError] = useState<string | null>(null);
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [loadingModels, setLoadingModels] = useState(false);
   const [modelError, setModelError] = useState<string | null>(null);
@@ -81,6 +84,35 @@ export function SettingsModal({
       setModelError(err instanceof Error ? err.message : String(err));
     } finally {
       setLoadingModels(false);
+    }
+  };
+
+  const handleFetchKnowledgeUrl = async () => {
+    const raw = knowledgeUrl.trim();
+    if (!raw) return;
+    setKnowledgeUrlError(null);
+    setLoadingKnowledgeUrl(true);
+    try {
+      const normalized = raw.replace(
+        /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/(.+)$/,
+        "https://raw.githubusercontent.com/$1/$2/$3"
+      );
+      const resp = await fetch(normalized);
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status}`);
+      }
+      const txt = (await resp.text()).trim();
+      if (!txt) {
+        throw new Error("Nội dung file trống.");
+      }
+      setCustomKnowledge((prev) => (prev.trim() ? `${prev.trim()}\n\n${txt}` : txt));
+      setKnowledgeUrl("");
+    } catch (err) {
+      setKnowledgeUrlError(
+        `Không tải được URL (${err instanceof Error ? err.message : String(err)}). Nếu trang web chặn CORS, hãy dùng link GitHub/Raw hoặc tải file về rồi bấm Nạp file .md/.txt.`
+      );
+    } finally {
+      setLoadingKnowledgeUrl(false);
     }
   };
 
@@ -275,6 +307,28 @@ export function SettingsModal({
               placeholder="Dán thêm ghi chú, quy tắc luận giải từ sách mới của bạn..."
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
             />
+            <div className="mt-1.5 flex items-center gap-2">
+              <input
+                type="url"
+                value={knowledgeUrl}
+                onChange={(e) => setKnowledgeUrl(e.target.value)}
+                placeholder="Hoặc dán link file .md/.txt trên web (vd: GitHub link)..."
+                className="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:border-emerald-600 focus:outline-none"
+              />
+              <button
+                type="button"
+                disabled={loadingKnowledgeUrl || !knowledgeUrl.trim()}
+                onClick={() => void handleFetchKnowledgeUrl()}
+                className="rounded-lg border border-emerald-600 px-3 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-50 disabled:opacity-50"
+              >
+                {loadingKnowledgeUrl ? "Đang tải..." : "Nạp từ URL"}
+              </button>
+            </div>
+            {knowledgeUrlError && (
+              <div className="mt-1 rounded bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700">
+                {knowledgeUrlError}
+              </div>
+            )}
           </div>
 
           <div className="flex justify-end gap-2 pt-2">
