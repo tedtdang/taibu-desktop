@@ -13,6 +13,7 @@ import {
   STEM_VI,
   translateGanZhi,
   translateLifeStage,
+  translateNaYin,
   translateSolarTerm,
   translateTenGod,
 } from "./translations";
@@ -138,7 +139,7 @@ export function calculateBazi(input: BirthInput): BaziChart {
       branchElement,
       stemTenGod: p.label === "Ngày" ? "Nhật Chủ" : translateTenGod(p.tenGod),
       hiddenStems,
-      naYin: p.naYin,
+      naYin: translateNaYin(p.naYin),
       lifeStage: translateLifeStage(p.lifeStage),
     };
   }) as [BaziPillar, BaziPillar, BaziPillar, BaziPillar];

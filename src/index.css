@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
 @media print {
   @page {
     size: A4 landscape;

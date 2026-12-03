@@ -31,7 +31,11 @@ export function cleanAiMarkdown(text: string): string {
     .replace(/\$\s*\\leftrightarrow\s*\$/g, "↔")
     .replace(/\\rightarrow/g, "→")
     .replace(/\\Rightarrow/g, "⇒")
-    .replace(/\\leftrightarrow/g, "↔");
+    .replace(/\\leftrightarrow/g, "↔")
+    .replace(/\\textbf\{([^}]*)\}/g, "**$1**")
+    .replace(/\\text\{([^}]*)\}/g, "$1")
+    .replace(/\\mathrm\{([^}]*)\}/g, "$1")
+    .replace(/<br\s*\/?>/gi, "\n");
 }
 
 export function ChatPanel({
