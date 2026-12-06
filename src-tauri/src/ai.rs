@@ -35,8 +35,15 @@ pub struct PreparedRequest {
     pub body: serde_json::Value,
 }
 
+const BUILTIN_PROXY_HOST: &str = "taibu-proxy.dtnghia1987.workers.dev";
+
+fn is_builtin_proxy(base_url: &str) -> bool {
+    base_url.contains(BUILTIN_PROXY_HOST)
+}
+
 pub fn build_provider_request(req: &AiChatRequest) -> Result<PreparedRequest, String> {
-    if req.api_key.trim().is_empty() {
+    let using_proxy = is_builtin_proxy(&req.base_url);
+    if req.api_key.trim().is_empty() && !using_proxy {
         return Err("Chưa nhập API Key.".to_string());
     }
 
@@ -121,15 +128,16 @@ pub fn build_provider_request(req: &AiChatRequest) -> Result<PreparedRequest, St
                 "stream": true,
                 "messages": messages
             });
+            let mut headers = vec![("Content-Type".into(), "application/json".into())];
+            if !req.api_key.trim().is_empty() {
+                headers.push((
+                    "Authorization".into(),
+                    format!("Bearer {}", req.api_key.trim()),
+                ));
+            }
             Ok(PreparedRequest {
                 url,
-                headers: vec![
-                    ("Content-Type".into(), "application/json".into()),
-                    (
-                        "Authorization".into(),
-                        format!("Bearer {}", req.api_key.trim()),
-                    ),
-                ],
+                headers,
                 body,
             })
         }
@@ -178,7 +186,8 @@ pub async fn list_provider_models(
     base_url: String,
     api_key: String,
 ) -> Result<Vec<String>, String> {
-    if api_key.trim().is_empty() {
+    let using_proxy = is_builtin_proxy(&base_url);
+    if api_key.trim().is_empty() && !using_proxy {
         return Err("Vui lòng nhập API Key trước khi tải danh sách model.".to_string());
     }
 
@@ -202,11 +211,11 @@ pub async fn list_provider_models(
         }
         _ => {
             let url = format!("{base}/models");
-            client
-                .get(&url)
-                .header("Authorization", format!("Bearer {key}"))
-                .send()
-                .await
+            let mut req_builder = client.get(&url);
+            if !key.is_empty() {
+                req_builder = req_builder.header("Authorization", format!("Bearer {key}"));
+            }
+            req_builder.send().await
         }
     }
     .map_err(|e| format!("Lỗi kết nối lấy danh sách model: {e}"))?;
@@ -332,7 +341,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn build_provider_request_rejects_empty_api_key() {
+    fn build_provider_request_rejects_empty_api_key_unless_builtin_proxy() {
         let req = AiChatRequest {
             provider: "openai".into(),
             base_url: "https://api.openai.com/v1".into(),
@@ -342,6 +351,16 @@ mod tests {
             messages: vec![],
         };
         assert!(build_provider_request(&req).is_err());
+
+        let proxy_req = AiChatRequest {
+            provider: "openrouter".into(),
+            base_url: "https://taibu-proxy.dtnghia1987.workers.dev".into(),
+            model: "google/gemma-4-31b-it:free".into(),
+            api_key: "".into(),
+            system_prompt: "sys".into(),
+            messages: vec![],
+        };
+        assert!(build_provider_request(&proxy_req).is_ok());
     }
 
     #[test]

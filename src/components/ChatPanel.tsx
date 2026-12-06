@@ -3,6 +3,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CLASSIC_KNOWLEDGE_PROMPT } from "../engine/knowledgeBase";
+import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, loadDynamicKnowledge, streamAiChat } from "../lib/tauriApi";
 import type { AppSettings, ChatMessage } from "../types/chart";
 
@@ -24,18 +25,7 @@ const QUICK_PROMPTS = [
 ];
 
 export function cleanAiMarkdown(text: string): string {
-  return text
-    .replace(/\$\s*\\rightarrow\s*\$/g, "→")
-    .replace(/\$\s*\\to\s*\$/g, "→")
-    .replace(/\$\s*\\Rightarrow\s*\$/g, "⇒")
-    .replace(/\$\s*\\leftrightarrow\s*\$/g, "↔")
-    .replace(/\\rightarrow/g, "→")
-    .replace(/\\Rightarrow/g, "⇒")
-    .replace(/\\leftrightarrow/g, "↔")
-    .replace(/\\textbf\{([^}]*)\}/g, "**$1**")
-    .replace(/\\text\{([^}]*)\}/g, "$1")
-    .replace(/\\mathrm\{([^}]*)\}/g, "$1")
-    .replace(/<br\s*\/?>/gi, "\n");
+  return lintAiOutput(text).cleanText;
 }
 
 export function ChatPanel({

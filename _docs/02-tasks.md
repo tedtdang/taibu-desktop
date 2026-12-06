@@ -1,0 +1,26 @@
+# Danh Sách Task (Taibu v2)
+
+## P0 — Vệ sinh & Bảo mật
+- [x] `[A]` Khóa chặt `cloudflare-worker/worker.js` (CORS allowlist `tedtdang.github.io` + `localhost`, chỉ cho phép `/models` và `/chat/completions`, chặn model trả phí khi dùng key chung, giới hạn `max_tokens`).
+- [x] `[A]` Cho phép `src-tauri/src/ai.rs` chạy với proxy mặc định khi `apiKey` rỗng.
+- [x] `[A]` Cập nhật `.github/workflows/deploy.yml` chạy `npm test`, `npm run typecheck`, `npm run build` trước khi deploy.
+- [x] `[B]` Dời `docs/superpowers/` vào `docs/archive/` để thống nhất một nguồn sự thật tại `_docs/`.
+
+## P1 — Engine Chính Xác
+- [x] `[A]` Sửa `BaziDayunItem.stemTenGod` tính đúng Thập Thần thật thay vì tên Can.
+- [x] `[A]` Thêm `weightedElementCounts` (tính cả Tàng Can & Nguyệt Lệnh) và `currentYearGanZhi` vào `BaziChart`.
+
+## P2 — Facts Layer
+- [x] `[A]` Tạo `src/engine/chartFacts.ts` với `ChartFacts` (Fact ID ổn định, Vượng/Nhược có điểm, Tương tác Địa Chi, TPTC **cả 12 cung** Tử Vi).
+- [x] `[A]` Cập nhật `src/engine/contextBuilder.ts` xuất dữ liệu từ `ChartFacts`.
+
+## P3 — Knowledge Pipeline
+- [x] `[K]` Làm sạch `public/knowledge.md`: tách ca nghiệm lý, gắn nhãn trường phái `[Nam Phái]` / `[Bắc Phái]` / `[Tử Bình Chân Thuyên]`.
+
+## P4 — AI Orchestration & Output Linter
+- [x] `[A]` Tạo `src/engine/outputLinter.ts` kiểm tra chữ Hán, LaTeX thô và tích hợp vào `ChatPanel.tsx`.
+- [ ] `[K]` Xây dựng bộ eval tự động 60 ca với golden outputs.
+
+## P5 — UX & Phát hành
+- [ ] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
+- [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions.

@@ -1,0 +1,17 @@
+# Architecture Decision Records (ADR)
+
+## ADR-001: Tauri v2 + Web Dual-Target
+- **Quyết định:** Một codebase React + TypeScript chạy cả Desktop (Tauri v2) và Web (GitHub Pages).
+- **Lý do:** Tối ưu chi phí bảo trì, dùng chung 100% engine và UI.
+
+## ADR-002: Quy ước lịch và giờ Dạ Tý (23:00–23:59)
+- **Quyết định:** Bát Tự dùng lịch Tiết Khí; Tử Vi dùng lịch Âm (`yearDivide: 'normal'`, `fixLeap: true`); cả hai cùng đổi ngày lúc `23:00` (`sect = 1`) để đồng bộ.
+- **Lý do:** Đã đối chiếu thực tế trên lá số mẫu (`18/11/1987 23:30` → `Nhâm Thân – Canh Tý`).
+
+## ADR-003: Cloudflare Worker Proxy khóa chặt
+- **Quyết định:** Worker chỉ cho phép CORS từ `tedtdang.github.io` và `localhost`, chỉ mở `/models` và `/chat/completions`, chỉ cho phép model `:free` khi dùng key chung, giới hạn `max_tokens`.
+- **Lý do:** Ngăn chặn lạm dụng open proxy đốt quota OpenRouter.
+
+## ADR-004: Facts Layer tất định (`ChartFacts`)
+- **Quyết định:** Mọi số liệu suy luận cơ bản (điểm Ngũ Hành trọng số, Vượng/Nhược, Thập Thần Đại Vận, tương tác Địa Chi, TPTC cả 12 cung) phải do code tính và gắn Fact ID trước khi gửi AI.
+- **Lý do:** Loại bỏ ảo giác toán học và nhầm lẫn cung chiếu của LLM.

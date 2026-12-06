@@ -148,6 +148,21 @@ export function calculateBazi(input: BirthInput): BaziChart {
   const yun = eightChar.getYun(genderCode);
   const startAgeText = `${yun.getStartYear()} năm ${yun.getStartMonth()} tháng ${yun.getStartDay()} ngày`;
 
+  const STEMS_ZH = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
+  const TEN_GOD_KEYS = [
+    "比肩", "劫财", "食神", "伤官", "偏财",
+    "正财", "七杀", "正官", "偏印", "正印",
+  ];
+  const dayMasterStem = eightChar.getDayGan();
+  const dayMasterIdx = STEMS_ZH.indexOf(dayMasterStem);
+
+  const computeTenGodFromStem = (stemZh: string): string => {
+    const idx = STEMS_ZH.indexOf(stemZh);
+    if (dayMasterIdx < 0 || idx < 0) return STEM_VI[stemZh] ?? stemZh;
+    const diff = (idx - dayMasterIdx + 10) % 10;
+    return translateTenGod(TEN_GOD_KEYS[diff] ?? "");
+  };
+
   interface RawDayun {
     getGanZhi(): string;
     getStartAge(): number;
@@ -161,18 +176,45 @@ export function calculateBazi(input: BirthInput): BaziChart {
     .map((d: RawDayun, idx: number) => {
       const gz = d.getGanZhi();
       const stemRaw = gz[0];
-      const stemVi = STEM_VI[stemRaw] ?? stemRaw;
       return {
         index: idx + 1,
         startAge: d.getStartAge(),
         startYear: d.getStartYear(),
         endYear: d.getEndYear(),
         stemBranch: translateGanZhi(gz),
-        stemTenGod: stemVi,
+        stemTenGod: computeTenGodFromStem(stemRaw),
       };
     });
 
-  const dayMasterStem = eightChar.getDayGan();
+  // Weighted Five Elements: Thiên Can = 10; Địa Chi Tháng (Nguyệt Lệnh) = 30, Chi khác = 12; Tàng Can chia tỷ lệ
+  const weightedElementCounts: Record<ElementName, number> = {
+    Kim: 0,
+    Mộc: 0,
+    Thủy: 0,
+    Hỏa: 0,
+    Thổ: 0,
+  };
+  pillars.forEach((p, idx) => {
+    weightedElementCounts[p.stemElement] += 10;
+    const branchWeight = idx === 1 ? 30 : 12;
+    if (p.hiddenStems.length === 1) {
+      weightedElementCounts[p.hiddenStems[0].element] += branchWeight;
+    } else if (p.hiddenStems.length === 2) {
+      weightedElementCounts[p.hiddenStems[0].element] += Math.round(branchWeight * 0.7);
+      weightedElementCounts[p.hiddenStems[1].element] += Math.round(branchWeight * 0.3);
+    } else if (p.hiddenStems.length >= 3) {
+      weightedElementCounts[p.hiddenStems[0].element] += Math.round(branchWeight * 0.6);
+      weightedElementCounts[p.hiddenStems[1].element] += Math.round(branchWeight * 0.25);
+      weightedElementCounts[p.hiddenStems[2].element] += Math.round(branchWeight * 0.15);
+    } else {
+      weightedElementCounts[p.branchElement] += branchWeight;
+    }
+  });
+
+  const now = new Date();
+  const currentSolar = Solar.fromYmdHms(now.getFullYear(), 6, 15, 12, 0, 0);
+  const currentYearGanZhi = translateGanZhi(currentSolar.getLunar().getYearInGanZhiExact());
+
   const prevJie = lunar.getPrevJie();
   const nextJie = lunar.getNextJie();
   const solarTermText = `Sau ${translateSolarTerm(prevJie.getName())} (${prevJie.getSolar().toYmd()}) · Trước ${translateSolarTerm(nextJie.getName())} (${nextJie.getSolar().toYmd()})`;
@@ -188,6 +230,8 @@ export function calculateBazi(input: BirthInput): BaziChart {
     dayMasterElement: STEM_ELEMENT[dayMasterStem] ?? "Thổ",
     pillars,
     elementCounts,
+    weightedElementCounts,
+    currentYearGanZhi,
     dayun,
     startAgeText,
   };

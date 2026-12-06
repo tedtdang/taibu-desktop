@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { calculateBazi } from "../bazi";
-import { calculateZiwei } from "../ziwei";
+import { buildChartFacts } from "../chartFacts";
 import { buildChartContext } from "../contextBuilder";
+import { lintAiOutput } from "../outputLinter";
+import { calculateZiwei } from "../ziwei";
 import type { BirthInput, Profile } from "../../types/chart";
 
 describe("Bát Tự & Tử Vi Engines", () => {
@@ -24,7 +26,13 @@ describe("Bát Tự & Tử Vi Engines", () => {
 
     const totalElements = Object.values(chart.elementCounts).reduce((a, b) => a + b, 0);
     expect(totalElements).toBe(8);
+    const totalWeighted = Object.values(chart.weightedElementCounts).reduce((a, b) => a + b, 0);
+    expect(totalWeighted).toBeGreaterThan(50);
     expect(chart.dayun.length).toBeGreaterThan(0);
+    expect([
+      "Tỷ Kiên", "Kiếp Tài", "Thực Thần", "Thương Quan", "Thiên Tài",
+      "Chính Tài", "Thất Sát", "Chính Quan", "Thiên Ấn", "Chính Ấn",
+    ]).toContain(chart.dayun[0].stemTenGod);
   });
 
   it("uses Tiết Khí for Bát Tự and Lunar calendar for Tử Vi on 2024-02-05 (between Lập Xuân and Tết)", () => {
@@ -147,10 +155,29 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(ctx).toContain("Thân");
     expect(ctx).toContain("Tuần:");
     expect(ctx).toContain("Triệt:");
-    expect(ctx).toContain("Tam Phương Tứ Chính của Mệnh");
-    expect(ctx).toContain("Tam Phương Tứ Chính của Phu Thê");
-    expect(ctx).toContain("Tam Phương Tứ Chính của Phúc Đức");
-    expect(ctx).toContain("Xung chiếu (Đối cung): Thiên Di");
+    expect(ctx).toContain("BẢNG TAM PHƯƠNG TỨ CHÍNH 12 CUNG");
+    expect(ctx).toContain("F.BZ.STRENGTH");
+    expect(ctx).toContain("F.ZW.TPTC.");
+  });
+
+  it("buildChartFacts computes all 12 palaces TPTC and lintAiOutput flags CJK + cleans LaTeX", () => {
+    const birth: BirthInput = {
+      year: 1993,
+      month: 8,
+      day: 11,
+      hour: 23,
+      minute: 30,
+      gender: "male",
+      isLunar: false,
+      isLeapMonth: false,
+    };
+    const facts = buildChartFacts(calculateBazi(birth), calculateZiwei(birth, 2026));
+    expect(facts.ziwei.tptcByPalace).toHaveLength(12);
+    expect(facts.bazi.strengthLabel).toMatch(/Vượng|Trung bình|Nhược/);
+
+    const linted = lintAiOutput("Mệnh $\\rightarrow$ Tài \\textbf{tốt} 命");
+    expect(linted.cleanText).toBe("Mệnh → Tài **tốt** 命");
+    expect(linted.warnings.length).toBe(2);
   });
 
   it("computes Vietnamese Tuần, Triệt (2 palaces each) and Vòng Thái Tuế 12 stars", () => {
