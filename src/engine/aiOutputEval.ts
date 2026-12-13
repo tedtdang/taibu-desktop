@@ -1,0 +1,244 @@
+import type { BaziChart, ZiweiChart } from "../types/chart";
+import type { ChartFacts } from "./chartFacts";
+
+export type AiEvalSeverity = "error" | "warning";
+
+export type AiEvalCode =
+  | "CJK"
+  | "LATEX"
+  | "HTML"
+  | "ENGLISH"
+  | "UNKNOWN_FACT_ID"
+  | "NO_FACT_CITATION"
+  | "WRONG_PILLAR"
+  | "WRONG_DAY_MASTER"
+  | "WRONG_CUC"
+  | "STRENGTH_CONTRADICTION"
+  | "TPTC_VIOLATION"
+  | "MISSING_SECTION";
+
+export interface AiEvalFinding {
+  code: AiEvalCode;
+  severity: AiEvalSeverity;
+  message: string;
+  excerpt?: string;
+}
+
+export interface AiOutputEvalResult {
+  passed: boolean;
+  errors: number;
+  warnings: number;
+  citedFactIds: string[];
+  findings: AiEvalFinding[];
+}
+
+export interface AiOutputEvalInput {
+  bazi: BaziChart;
+  ziwei: ZiweiChart;
+  facts: ChartFacts;
+}
+
+export interface AiOutputEvalOptions {
+  expectStructure?: boolean;
+}
+
+const STEMS = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+const BRANCHES = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+const CUCS = ["Thủy Nhị Cục", "Mộc Tam Cục", "Kim Tứ Cục", "Thổ Ngũ Cục", "Hỏa Lục Cục"];
+const PALACE_ALIASES: Record<string, string> = { "Giao Hữu": "Nô Bộc", "Sự Nghiệp": "Quan Lộc" };
+const REQUIRED_SECTIONS: string[][] = [
+  ["Tổng quan"],
+  ["Điểm mạnh", "Cát tinh"],
+  ["Thách thức", "Sát tinh"],
+  ["Vận hạn", "Lời khuyên"],
+];
+const STATIC_FACT_IDS = ["F.BZ.STRENGTH", "F.BZ.INTERACTIONS", "F.BZ.YEARLY", "F.ZW.TUAN_TRIET", "F.ZW.HOROSCOPE"];
+
+const CJK_RE = /[぀-ヿ㐀-䶿一-鿿가-힯豈-﫿]/u;
+const LATEX_RE = /\$[^$\n]*\\[a-zA-Z]+[^$\n]*\$|\\(?:rightarrow|Rightarrow|leftrightarrow|textbf|text|mathrm|frac)(?![a-zA-Z])/;
+const ENGLISH_RE = /(?<![\p{L}])(?:the|and|with|your|energy|career|wealth|element|strong|weak|however)(?![\p{L}])/iu;
+const FACT_ID_RE = /F\.(?:BZ|ZW)\.[A-Z_]+(?:\.[\p{L}]+)?/gu;
+const NEGATION_RE = /(?:không|chẳng|chưa|chả)(?:\s+(?:hề|được|có|trực tiếp))*\s+(?:(?:xung|hợp|hội|củng)\s+)?chiếu/iu;
+const WORD_END = "(?![\\p{L}])";
+
+const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const alt = (items: string[]) =>
+  [...items].sort((a, b) => b.length - a.length).map(escapeRe).join("|");
+
+const OLD_TONE_PAIRS: Array<[string, string]> = [
+  ["oà", "òa"], ["oá", "óa"], ["oả", "ỏa"], ["oã", "õa"], ["oạ", "ọa"],
+  ["oè", "òe"], ["oé", "óe"], ["oẻ", "ỏe"], ["oẽ", "õe"], ["oẹ", "ọe"],
+  ["uỳ", "ùy"], ["uý", "úy"], ["uỷ", "ủy"], ["uỹ", "ũy"], ["uỵ", "ụy"],
+];
+const capitalize = (s: string) => s[0].toUpperCase() + s.slice(1);
+const OLD_TONE = OLD_TONE_PAIRS.flatMap(([from, to]) => [
+  [new RegExp(`${from}(?![\\p{L}])`, "gu"), to] as const,
+  [new RegExp(`${capitalize(from)}(?![\\p{L}])`, "gu"), capitalize(to)] as const,
+]);
+
+export function normalizeVietnamese(text: string): string {
+  let out = text.normalize("NFC");
+  for (const [re, to] of OLD_TONE) out = out.replace(re, to);
+  return out.replace(/\*\*|__|`/g, "");
+}
+
+function excerptAround(text: string, index: number, length: number): string {
+  return text.slice(Math.max(0, index - 30), Math.min(text.length, index + length + 30)).replace(/\s+/g, " ").trim();
+}
+
+function splitClauses(text: string): string[] {
+  return text
+    .split(/[!?;\n]+|\.(?=\s|$)|,\s*(?=(?:còn|nhưng|trong khi|tuy nhiên|đồng thời)\s)/iu)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: AiEvalFinding) => void) {
+  const palaceNames = ziwei.palaces.map((p) => p.name).filter((n) => n !== "Thân");
+  const allNames = [...palaceNames, ...Object.keys(PALACE_ALIASES)];
+  const canonical = (n: string) => PALACE_ALIASES[n] ?? n;
+  const palaceRe = new RegExp(`(?<![\\p{L}])(${alt(allNames)})${WORD_END}`, "giu");
+  const targetAfterRe = new RegExp(
+    `chiếu\\s+(?:(?:về|vào|tới|đến|lên|thẳng)\\s+)*(?:(?:cung|bản cung)\\s+)?(${alt(allNames)})${WORD_END}`,
+    "iu"
+  );
+  const targetBeforeRe = new RegExp(`(${alt(allNames)})${WORD_END}[^]*?(?:được|nhận|có)[^]*?chiếu`, "iu");
+
+  const starPalace = new Map<string, string>();
+  for (const p of ziwei.palaces) {
+    for (const s of [...p.majorStars, ...p.minorStars]) starPalace.set(s.name, p.name);
+  }
+  const starRe = new RegExp(`(?<![\\p{L}])(${alt([...starPalace.keys()])})${WORD_END}`, "gu");
+  const tptcByName = new Map(
+    facts.ziwei.tptcByPalace.map((t) => [
+      t.palaceName,
+      new Set([t.palaceName, ...t.tamHop.map((p) => p.name), t.xungChieu?.name].filter(Boolean) as string[]),
+    ])
+  );
+
+  for (const clause of splitClauses(text)) {
+    if (!/chiếu/iu.test(clause) || NEGATION_RE.test(clause)) continue;
+    const target = canonical(
+      targetAfterRe.exec(clause)?.[1] ??
+        (/(?<![\p{L}])Mệnh(?![\p{L}])/u.test(clause) ? "Mệnh" : targetBeforeRe.exec(clause)?.[1] ?? "")
+    );
+    const allowed = tptcByName.get(target);
+    if (!allowed) continue;
+
+    const offenders = new Set<string>();
+    for (const m of clause.matchAll(palaceRe)) {
+      const name = canonical(m[1]);
+      if (!allowed.has(name)) offenders.add(`cung ${name}`);
+    }
+    for (const m of clause.matchAll(starRe)) {
+      const home = starPalace.get(m[1]);
+      if (home && !allowed.has(home)) offenders.add(`${m[1]} (ở ${home})`);
+    }
+    if (offenders.size > 0) {
+      add({
+        code: "TPTC_VIOLATION",
+        severity: "error",
+        message: `Nói ${[...offenders].join(", ")} chiếu ${target}, nhưng Tam Phương Tứ Chính của ${target} chỉ gồm: ${[
+          ...allowed,
+        ].join(", ")}.`,
+        excerpt: clause.slice(0, 200),
+      });
+    }
+  }
+}
+
+export function evaluateAiOutput(
+  rawText: string,
+  input: AiOutputEvalInput,
+  options: AiOutputEvalOptions = {}
+): AiOutputEvalResult {
+  const findings: AiEvalFinding[] = [];
+  const add = (f: AiEvalFinding) => findings.push(f);
+  const { bazi, ziwei, facts } = input;
+
+  const cjk = CJK_RE.exec(rawText);
+  if (cjk) add({ code: "CJK", severity: "error", message: "Có ký tự chữ Hán/Nhật/Hàn.", excerpt: excerptAround(rawText, cjk.index, 1) });
+  const latex = LATEX_RE.exec(rawText);
+  if (latex) add({ code: "LATEX", severity: "error", message: "Có cú pháp LaTeX thô.", excerpt: latex[0] });
+  if (/<br\s*\/?>/i.test(rawText)) add({ code: "HTML", severity: "warning", message: "Có thẻ HTML <br>." });
+
+  const text = normalizeVietnamese(rawText);
+  const english = ENGLISH_RE.exec(text.replace(FACT_ID_RE, ""));
+  if (english) add({ code: "ENGLISH", severity: "warning", message: `Có từ tiếng Anh "${english[0]}".`, excerpt: excerptAround(text, english.index, english[0].length) });
+
+  const validIds = new Set([...STATIC_FACT_IDS, ...facts.ziwei.tptcByPalace.map((t) => t.id)]);
+  const cited = [...new Set([...text.matchAll(FACT_ID_RE)].map((m) => m[0]))];
+  for (const id of cited) {
+    if (!validIds.has(id)) add({ code: "UNKNOWN_FACT_ID", severity: "error", message: `Trích dẫn Fact ID không tồn tại: ${id}.` });
+  }
+  if (options.expectStructure && cited.length === 0) {
+    add({ code: "NO_FACT_CITATION", severity: "warning", message: "Không trích dẫn Fact ID nào (F.BZ.*, F.ZW.*)." });
+  }
+
+  const stemAlt = alt(STEMS);
+  const branchAlt = alt(BRANCHES);
+  for (const pillar of bazi.pillars) {
+    const re = new RegExp(
+      `trụ\\s+${pillar.label}${WORD_END}\\s*(?:là\\s+|[:(—–-]\\s*)?(${stemAlt})\\s+(${branchAlt})${WORD_END}`,
+      "giu"
+    );
+    for (const m of text.matchAll(re)) {
+      const said = `${m[1]} ${m[2]}`;
+      if (said.toLowerCase() !== pillar.stemBranch.toLowerCase()) {
+        add({ code: "WRONG_PILLAR", severity: "error", message: `Trụ ${pillar.label} ghi ${said}, đúng là ${pillar.stemBranch}.`, excerpt: m[0] });
+      }
+    }
+  }
+  for (const m of text.matchAll(new RegExp(`nhật chủ\\s+(?:là\\s+)?(${stemAlt})${WORD_END}`, "giu"))) {
+    if (m[1].toLowerCase() !== bazi.dayMaster.toLowerCase()) {
+      add({ code: "WRONG_DAY_MASTER", severity: "error", message: `Nhật chủ ghi ${m[1]}, đúng là ${bazi.dayMaster}.`, excerpt: m[0] });
+    }
+  }
+
+  for (const m of text.matchAll(new RegExp(`(?<![\\p{L}])(${alt(CUCS)})${WORD_END}`, "giu"))) {
+    if (m[1].toLowerCase() !== ziwei.fiveElementsClass.toLowerCase()) {
+      add({ code: "WRONG_CUC", severity: "error", message: `Ghi ${m[1]}, đúng là ${ziwei.fiveElementsClass}.`, excerpt: m[0] });
+    }
+  }
+
+  const label = facts.bazi.strengthLabel;
+  if (label !== "Trung bình") {
+    const strengthRe = /(?:nhật chủ((?:\s+[\p{L}()]+){0,3}?)|(?<![\p{L}])thân)\s+(vượng|nhược|cường|yếu|mạnh)(?![\p{L}/])/giu;
+    for (const m of text.matchAll(strengthRe)) {
+      if (/(?:không|chẳng|chưa|bất|quá)/iu.test(m[1] ?? "")) continue;
+      const said = /vượng|cường|mạnh/iu.test(m[2]) ? "Vượng" : "Nhược";
+      if (said !== label) {
+        add({
+          code: "STRENGTH_CONTRADICTION",
+          severity: "error",
+          message: `Nói Nhật chủ ${said}, nhưng F.BZ.STRENGTH tính ra ${label}.`,
+          excerpt: m[0],
+        });
+      }
+    }
+  }
+
+  checkTptc(text, input, add);
+
+  if (options.expectStructure) {
+    const headings = text
+      .split("\n")
+      .filter((l) => /^\s*(?:#{1,6}\s|\d+[.)]\s|[-*]\s*\(?\d)/.test(l) || l.trim().length < 80)
+      .join("\n")
+      .toLowerCase();
+    for (const options of REQUIRED_SECTIONS) {
+      if (!options.some((o) => headings.includes(o.toLowerCase()))) {
+        add({ code: "MISSING_SECTION", severity: "warning", message: `Thiếu mục "${options.join(" / ")}" trong cấu trúc 4 phần.` });
+      }
+    }
+  }
+
+  const errors = findings.filter((f) => f.severity === "error").length;
+  return {
+    passed: errors === 0,
+    errors,
+    warnings: findings.length - errors,
+    citedFactIds: cited,
+    findings,
+  };
+}

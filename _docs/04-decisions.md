@@ -15,3 +15,7 @@
 ## ADR-004: Facts Layer tất định (`ChartFacts`)
 - **Quyết định:** Mọi số liệu suy luận cơ bản (điểm Ngũ Hành trọng số, Vượng/Nhược, Thập Thần Đại Vận, tương tác Địa Chi, TPTC cả 12 cung) phải do code tính và gắn Fact ID trước khi gửi AI.
 - **Lý do:** Loại bỏ ảo giác toán học và nhầm lẫn cung chiếu của LLM.
+
+## ADR-005: Bộ eval 3 tầng cho lá số & đầu ra AI
+- **Quyết định:** (1) 60 golden lá số dạng JSON (`src/eval/goldens/`, cập nhật bằng `npx vitest run -u` sau khi duyệt diff) + bất biến cấu trúc, đóng băng thời gian `2026-06-15` và năm xem `2026`; (2) đối chiếu độc lập bằng `sxtwl` (`npm run eval:crosscheck`, không chạy trong CI); (3) `evaluateAiOutput` chấm đầu ra AI theo `ChartFacts` — lỗi `error` làm trượt, `warning` chỉ báo. Golden output AI là văn bản mẫu viết tay đạt 0 lỗi; eval live chỉ chạy thủ công vì phụ thuộc mạng và model miễn phí không tất định.
+- **Lý do:** Golden sinh từ chính code chỉ khóa hồi quy; cần nguồn độc lập để xác nhận đúng. LLM không tất định nên không so khớp nguyên văn mà kiểm tra theo hợp đồng.

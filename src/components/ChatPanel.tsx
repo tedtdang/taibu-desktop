@@ -2,7 +2,7 @@ import { Send, Sparkles, Trash2, AlertCircle, Settings } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
-import { CLASSIC_KNOWLEDGE_PROMPT } from "../engine/knowledgeBase";
+import { buildSystemPrompt } from "../engine/promptBuilder";
 import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
 import type { AppSettings, ChatMessage } from "../types/chart";
@@ -77,17 +77,12 @@ export function ChatPanel({
     setInput("");
     setIsStreaming(true);
 
-    const extraKnowledge = [dynamicKnowledge, settings.customKnowledge]
-      .filter((s) => s && s.trim().length > 0)
-      .join("\n\n");
-    const fullSystemPrompt = [
-      settings.systemPrompt,
-      CLASSIC_KNOWLEDGE_PROMPT,
-      extraKnowledge ? `KIẾN THỨC CẬP NHẬT BỔ SUNG:\n${extraKnowledge}` : "",
-      `DỮ LIỆU LÁ SỐ ĐÃ TÍNH SẴN (KHÔNG TỰ TÍNH LẠI):\n${chartContext}`,
-    ]
-      .filter(Boolean)
-      .join("\n\n---\n");
+    const fullSystemPrompt = buildSystemPrompt({
+      systemPrompt: settings.systemPrompt,
+      dynamicKnowledge,
+      customKnowledge: settings.customKnowledge,
+      chartContext,
+    });
 
     let acc = "";
     await streamAiChat({

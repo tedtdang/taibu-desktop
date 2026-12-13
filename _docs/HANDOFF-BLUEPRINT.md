@@ -79,6 +79,10 @@ flowchart TD
 - `src/engine/knowledgeBase.ts` — Built-in `CLASSIC_KNOWLEDGE_PROMPT` (language rules, TPTC rule, conflict-handling rule, Nam Phái + Bắc Phái Tứ Hóa essentials).
 - `src/engine/outputLinter.ts` — `lintAiOutput(text)` stripping raw LaTeX arrows/commands/HTML `<br>` and flagging any CJK characters.
 - `src/lib/buildInfo.ts` — Build-time versions (`__APP_VERSION__`, `__IZTRO_VERSION__`, `__LUNAR_JS_VERSION__` via Vite `define` in `vite.config.ts`), FNV-1a knowledge fingerprint, and `formatPrintFooter()` for the PDF footer. Tests in `src/lib/__tests__/buildInfo.test.ts` (4).
+- `src/engine/promptBuilder.ts` — `buildSystemPrompt()` shared by `ChatPanel` and the live eval (identical prompts).
+- `src/engine/aiOutputEval.ts` — `evaluateAiOutput(text, {bazi, ziwei, facts})`: Gate 3 contract checker (CJK, LaTeX, unknown Fact IDs, wrong pillar/Nhật chủ/Cục, Vượng/Nhược contradicting `F.BZ.STRENGTH`, TPTC violations, 4-section structure).
+- `src/eval/` — 60-case eval suite: `cases.ts` (Lập Xuân, Tiết, Tết gap, Dạ Tý/Tảo Tý, leap months, hour edges, 1901–2099, gender pairs), `snapshot.ts`, `goldens/case-NNN.json`, `fixtures/*.golden.md` (golden AI outputs), tests in `__tests__/` (149).
+- `scripts/eval/crosscheck_sxtwl.py` — independent cross-check of goldens vs `sxtwl` (60/60). `scripts/eval/live-ai.eval.ts` + `vitest.live.config.ts` — live model eval (`npm run eval:ai`).
 - `src/engine/__tests__/engines.test.ts` — 9 Vitest tests (golden charts, Lập Xuân vs Tết boundary, 23:30 rollover, leap month validation, weighted elements, real Đại Vận Ten God, 12-palace TPTC, `outputLinter`).
 - `src/lib/tauriApi.ts` — Dual-mode API bridge (Tauri `invoke` vs Web `localStorage` + `fetch()` SSE). Handles `DEFAULT_PROXY_URL`, `isBuiltInProxy()`, `loadDynamicKnowledge()`, `fetchAvailableModels()` (sorts Gemini `flash`/`pro` first and OpenRouter `:free` first), `streamAiChat()`.
 - `src/components/Sidebar.tsx` — Profile list, search, edit/delete (`print:hidden`).
@@ -138,6 +142,11 @@ npm run build
 # Rust Gate 1 (ensure $env:USERPROFILE\.cargo\bin is on PATH)
 cargo test --manifest-path src-tauri/Cargo.toml
 
+# Eval suite (see _docs/05-knowledge-pipeline.md)
+npx vitest run -u               # only after reviewing an intentional golden diff
+pip install sxtwl; npm run eval:crosscheck
+npm run eval:ai                 # live model; EVAL_LIMIT=5, EVAL_MODEL, EVAL_BASE_URL, EVAL_API_KEY
+
 # Build Windows desktop installer (NSIS ~3.00 MiB)
 npx tauri build
 
@@ -146,7 +155,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **13/13 passed**
+- `npm test`: **162/162 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**
@@ -158,7 +167,9 @@ Current verified baseline (tip of `main`):
 1. **Verify live Cloudflare Worker deployment:** Confirm the locked-down `cloudflare-worker/worker.js` from commit `a8882ee` has been pasted and **Deployed** inside Cloudflare Dashboard → `taibu-proxy` → `</> Edit code`, and that `OPENROUTER_API_KEY` Secret is configured.
 2. **Verify Automation Enablement:** Confirm `Weekly Tử Vi & Bát Tự Knowledge Sync` is toggled **Enabled** in Antigravity Automations Dashboard.
 3. **Open Tasks in `_docs/02-tasks.md`:**
-   - `[K]` Build 60-case AI eval suite with golden outputs.
+   - `[K]` Run `npm run eval:ai` locally and record the baseline (proxy is unreachable from cloud agents).
+   - `[A]` Sync `F.BZ.YEARLY` with the selected target year; apply Dạ Tý to `BaziChart.lunarDateText` (see P6 in `02-tasks.md`).
+   - `[B]` Surface `evaluateAiOutput` findings in `ChatPanel`.
    - `[A]` Set up Windows `.exe` code signing via GitHub Actions.
 4. **Optional Improvements Identified in Audit:**
    - Split `src/engine/knowledgeBase.ts` / `public/knowledge.md` into structured YAML-front-matter rule files compiled into `knowledge.bundle.json` (with `ruleMatcher` filtering only relevant rules per chart to save tokens).

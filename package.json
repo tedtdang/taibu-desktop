@@ -8,7 +8,9 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "eval:ai": "vitest run --config vitest.live.config.ts",
+    "eval:crosscheck": "python -I scripts/eval/crosscheck_sxtwl.py"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",

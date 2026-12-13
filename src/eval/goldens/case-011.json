@@ -1,0 +1,110 @@
+{
+  "id": "case-011",
+  "label": "Trước Đại Tuyết 2010",
+  "tags": [
+    "tiet-khi"
+  ],
+  "input": {
+    "year": 2010,
+    "month": 12,
+    "day": 7,
+    "hour": 8,
+    "minute": 0,
+    "gender": "female",
+    "isLunar": false,
+    "isLeapMonth": false
+  },
+  "targetYear": 2026,
+  "bazi": {
+    "solar": "2010-12-07 08:00",
+    "lunar": "Ngày 2 tháng 11 năm Canh Dần",
+    "term": "Sau Lập Đông (2010-11-07) · Trước Đại Tuyết (2010-12-07)",
+    "dayMaster": "Tân (Kim)",
+    "pillars": [
+      "Năm: Canh Dần [Kiếp Tài] Kim/Mộc | Tàng: Giáp(Chính Tài) Bính(Chính Quan) Mậu(Chính Ấn) | Tùng Bách Mộc | Thai",
+      "Tháng: Đinh Hợi [Thất Sát] Hỏa/Thủy | Tàng: Nhâm(Thương Quan) Giáp(Chính Tài) | Ốc Thượng Thổ | Mộc Dục",
+      "Ngày: Tân Mão [Nhật Chủ] Kim/Mộc | Tàng: Ất(Thiên Tài) | Tùng Bách Mộc | Tuyệt",
+      "Giờ: Nhâm Thìn [Thương Quan] Thủy/Thổ | Tàng: Mậu(Chính Ấn) Ất(Thiên Tài) Quý(Thực Thần) | Trường Lưu Thủy | Mộ"
+    ],
+    "elementCounts": {
+      "Kim": 2,
+      "Mộc": 2,
+      "Thủy": 2,
+      "Hỏa": 1,
+      "Thổ": 1
+    },
+    "weightedElementCounts": {
+      "Kim": 20,
+      "Mộc": 31,
+      "Thủy": 33,
+      "Hỏa": 13,
+      "Thổ": 9
+    },
+    "startAge": "9 năm 10 tháng 0 ngày",
+    "dayun": [
+      "11t 2020–2029 Bính Tuất [Chính Tài]",
+      "21t 2030–2039 Ất Dậu [Thiên Tài]",
+      "31t 2040–2049 Giáp Thân [Thương Quan]",
+      "41t 2050–2059 Quý Mùi [Thực Thần]",
+      "51t 2060–2069 Nhâm Ngọ [Kiếp Tài]",
+      "61t 2070–2079 Tân Tỵ [Tỷ Kiên]",
+      "71t 2080–2089 Canh Thìn [Chính Ấn]",
+      "81t 2090–2099 Kỷ Mão [Thiên Ấn]",
+      "91t 2100–2109 Mậu Dần [Chính Quan]"
+    ],
+    "currentYearGanZhi": "Bính Ngọ"
+  },
+  "facts": {
+    "strength": "Nhược 29/106",
+    "interactions": [
+      "Lục hợp: Dần–Hợi (Mộc)",
+      "Bán hợp: Hợi–Mão (Mộc)"
+    ],
+    "tptc": [
+      "F.ZW.TPTC.Dần Thiên Di: Phu Thê + Phúc Đức / Mệnh",
+      "F.ZW.TPTC.Mão Tật Ách: Huynh Đệ + Điền Trạch / Phụ Mẫu",
+      "F.ZW.TPTC.Thìn Tài Bạch: Mệnh + Quan Lộc / Phúc Đức",
+      "F.ZW.TPTC.Tỵ Tử Tức: Phụ Mẫu + Nô Bộc / Điền Trạch",
+      "F.ZW.TPTC.Ngọ Phu Thê: Thiên Di + Phúc Đức / Quan Lộc",
+      "F.ZW.TPTC.Mùi Huynh Đệ: Tật Ách + Điền Trạch / Nô Bộc",
+      "F.ZW.TPTC.Thân Mệnh: Tài Bạch + Quan Lộc / Thiên Di",
+      "F.ZW.TPTC.Dậu Phụ Mẫu: Tử Tức + Nô Bộc / Tật Ách",
+      "F.ZW.TPTC.Tuất Phúc Đức: Thiên Di + Phu Thê / Tài Bạch",
+      "F.ZW.TPTC.Hợi Điền Trạch: Tật Ách + Huynh Đệ / Tử Tức",
+      "F.ZW.TPTC.Tý Quan Lộc: Tài Bạch + Mệnh / Phu Thê",
+      "F.ZW.TPTC.Sửu Nô Bộc: Tử Tức + Phụ Mẫu / Huynh Đệ"
+    ]
+  },
+  "ziwei": {
+    "solar": "2010-12-7",
+    "lunar": "Ngày 2 tháng 11 năm Canh Dần (2010)",
+    "time": "Thìn 07:00–08:59",
+    "cuc": "Thủy Nhị Cục",
+    "soulStar": "Liêm Trinh",
+    "bodyStar": "Thiên Lương",
+    "bodyPalace": "Tài Bạch",
+    "tuan": [
+      "Ngọ",
+      "Mùi"
+    ],
+    "triet": [
+      "Ngọ",
+      "Mùi"
+    ],
+    "horoscope": "2026 (17 tuổi) Lưu niên Bính Ngọ tại Phu Thê | Đại Hạn tại Huynh Đệ",
+    "palaces": [
+      "Thiên Di Mậu Dần | ĐH 62–71 | TS Bệnh | TT Thái Tuế | Chính: Tử Vi(Vượng), Thiên Phủ(Miếu) | Trợ: Tả Phụ | Phụ: Thiên Vu, Thiên Trù",
+      "Tật Ách Kỷ Mão | ĐH 52–61 | TS Suy | TT Thiếu Dương | Chính: Thái Âm(Hãm)[Khoa] | Trợ: Địa Kiếp | Phụ: Hàm Trì, Tam Thai, Thiên Không, Thiên Sứ",
+      "Tài Bạch+Thân Canh Thìn | ĐH 42–51 | TS Đế Vượng | TT Tang Môn | Chính: Tham Lang(Miếu) | Trợ: - | Phụ: Thiên Khốc",
+      "Tử Tức Tân Tỵ | ĐH 32–41 | TS Lâm Quan | TT Thiếu Âm | Chính: Cự Môn(Vượng) | Trợ: Hỏa Tinh(Đắc) | Phụ: Cô Thần",
+      "Phu Thê Nhâm Ngọ | ĐH 22–31 | TS Quan Đới | TT Quan Phù Tuần Triệt | Chính: Liêm Trinh(Bình), Thiên Tướng(Miếu) | Trợ: Văn Xương(Hãm) | Phụ: Giải Thần, Ân Quang, Long Trì, Thiên Thọ, Phong Cáo, Thiên Phúc, Âm Sát",
+      "Huynh Đệ Quý Mùi | ĐH 12–21 | TS Mộc Dục | TT Tử Phù Tuần Triệt | Chính: Thiên Lương(Vượng) | Trợ: Thiên Việt, Địa Không, Linh Tinh(Lợi), Đà La(Miếu) | Phụ: Thiên Hỷ, Nguyệt Đức, Không Vong, Thiên Hình",
+      "Mệnh Giáp Thân | ĐH 2–11 | TS Trường Sinh | TT Tuế Phá | Chính: Thất Sát(Miếu) | Trợ: Văn Khúc(Đắc), Lộc Tồn, Thiên Mã | Phụ: Thiên Quý, Phượng Các, Thiên Hư, Niên Giải",
+      "Phụ Mẫu Ất Dậu | ĐH 112–121 | TS Dưỡng | TT Long Đức | Chính: Thiên Đồng(Bình)[Kỵ] | Trợ: Kình Dương(Hãm) | Phụ: Phá Toái",
+      "Phúc Đức Bính Tuất | ĐH 102–111 | TS Thai | TT Bạch Hổ | Chính: Vũ Khúc(Miếu)[Quyền] | Trợ: - | Phụ: Thiên Tài, Thai Phụ, Hoa Cái, Thiên Nguyệt, Phi Liêm",
+      "Điền Trạch Đinh Hợi | ĐH 92–101 | TS Tuyệt | TT Phúc Đức | Chính: Thái Dương(Hãm)[Lộc] | Trợ: - | Phụ: Thiên Diêu, Bát Tọa, Thiên Quan, Thiên Đức",
+      "Quan Lộc Mậu Tý | ĐH 82–91 | TS Mộ | TT Điếu Khách | Chính: Phá Quân(Miếu) | Trợ: Hữu Bật | Phụ: -",
+      "Nô Bộc Kỷ Sửu | ĐH 72–81 | TS Tử | TT Trực Phù | Chính: Thiên Cơ(Hãm) | Trợ: Thiên Khôi | Phụ: Hồng Loan, Quả Tú, Thiên Thương"
+    ]
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "id": "case-053",
+  "label": "Năm Âm 1977 nữ",
+  "tags": [
+    "gioi-tinh"
+  ],
+  "input": {
+    "year": 1977,
+    "month": 5,
+    "day": 5,
+    "hour": 5,
+    "minute": 5,
+    "gender": "female",
+    "isLunar": false,
+    "isLeapMonth": false
+  },
+  "targetYear": 2026,
+  "bazi": {
+    "solar": "1977-05-05 05:05",
+    "lunar": "Ngày 18 tháng 3 năm Đinh Tỵ",
+    "term": "Sau Thanh Minh (1977-04-05) · Trước Lập Hạ (1977-05-05)",
+    "dayMaster": "Nhâm (Thủy)",
+    "pillars": [
+      "Năm: Đinh Tỵ [Chính Tài] Hỏa/Hỏa | Tàng: Bính(Thiên Tài) Canh(Thiên Ấn) Mậu(Thất Sát) | Sa Trung Thổ | Tuyệt",
+      "Tháng: Giáp Thìn [Thực Thần] Mộc/Thổ | Tàng: Mậu(Thất Sát) Ất(Thương Quan) Quý(Kiếp Tài) | Phúc Đăng Hỏa | Mộ",
+      "Ngày: Nhâm Tuất [Nhật Chủ] Thủy/Thổ | Tàng: Mậu(Thất Sát) Tân(Chính Ấn) Đinh(Chính Tài) | Đại Hải Thủy | Quan Đới",
+      "Giờ: Quý Mão [Kiếp Tài] Thủy/Mộc | Tàng: Ất(Thương Quan) | Kim Bạch Kim | Tử"
+    ],
+    "elementCounts": {
+      "Kim": 0,
+      "Mộc": 2,
+      "Thủy": 2,
+      "Hỏa": 2,
+      "Thổ": 2
+    },
+    "weightedElementCounts": {
+      "Kim": 6,
+      "Mộc": 30,
+      "Thủy": 25,
+      "Hỏa": 19,
+      "Thổ": 27
+    },
+    "startAge": "0 năm 2 tháng 20 ngày",
+    "dayun": [
+      "1t 1977–1986 Ất Tỵ [Thương Quan]",
+      "11t 1987–1996 Bính Ngọ [Thiên Tài]",
+      "21t 1997–2006 Đinh Mùi [Chính Tài]",
+      "31t 2007–2016 Mậu Thân [Thất Sát]",
+      "41t 2017–2026 Kỷ Dậu [Chính Quan]",
+      "51t 2027–2036 Canh Tuất [Thiên Ấn]",
+      "61t 2037–2046 Tân Hợi [Chính Ấn]",
+      "71t 2047–2056 Nhâm Tý [Tỷ Kiên]",
+      "81t 2057–2066 Quý Sửu [Kiếp Tài]"
+    ],
+    "currentYearGanZhi": "Bính Ngọ"
+  },
+  "facts": {
+    "strength": "Nhược 31/107",
+    "interactions": [
+      "Lục hợp: Mão–Tuất (Hỏa)",
+      "Lục xung: Thìn–Tuất"
+    ],
+    "tptc": [
+      "F.ZW.TPTC.Dần Phụ Mẫu: Nô Bộc + Tử Tức / Tật Ách",
+      "F.ZW.TPTC.Mão Phúc Đức: Thiên Di + Phu Thê / Tài Bạch",
+      "F.ZW.TPTC.Thìn Điền Trạch: Tật Ách + Huynh Đệ / Tử Tức",
+      "F.ZW.TPTC.Tỵ Quan Lộc: Tài Bạch + Mệnh / Phu Thê",
+      "F.ZW.TPTC.Ngọ Nô Bộc: Phụ Mẫu + Tử Tức / Huynh Đệ",
+      "F.ZW.TPTC.Mùi Thiên Di: Phúc Đức + Phu Thê / Mệnh",
+      "F.ZW.TPTC.Thân Tật Ách: Điền Trạch + Huynh Đệ / Phụ Mẫu",
+      "F.ZW.TPTC.Dậu Tài Bạch: Quan Lộc + Mệnh / Phúc Đức",
+      "F.ZW.TPTC.Tuất Tử Tức: Phụ Mẫu + Nô Bộc / Điền Trạch",
+      "F.ZW.TPTC.Hợi Phu Thê: Phúc Đức + Thiên Di / Quan Lộc",
+      "F.ZW.TPTC.Tý Huynh Đệ: Điền Trạch + Tật Ách / Nô Bộc",
+      "F.ZW.TPTC.Sửu Mệnh: Quan Lộc + Tài Bạch / Thiên Di"
+    ]
+  },
+  "ziwei": {
+    "solar": "1977-5-5",
+    "lunar": "Ngày 18 tháng 3 năm Đinh Tỵ (1977)",
+    "time": "Mão 05:00–06:59",
+    "cuc": "Mộc Tam Cục",
+    "soulStar": "Cự Môn",
+    "bodyStar": "Thiên Cơ",
+    "bodyPalace": "Thiên Di",
+    "tuan": [
+      "Tý",
+      "Sửu"
+    ],
+    "triet": [
+      "Dần",
+      "Mão"
+    ],
+    "horoscope": "2026 (50 tuổi) Lưu niên Bính Ngọ tại Nô Bộc | Đại Hạn tại Quan Lộc",
+    "palaces": [
+      "Phụ Mẫu Nhâm Dần | ĐH 13–22 | TS Lâm Quan | TT Phúc Đức Triệt | Chính: Thiên Đồng(Lợi)[Quyền], Thiên Lương(Miếu) | Trợ: Địa Kiếp | Phụ: Thiên Vu, Thiên Quan, Thiên Đức",
+      "Phúc Đức Quý Mão | ĐH 23–32 | TS Đế Vượng | TT Điếu Khách Triệt | Chính: Vũ Khúc(Lợi), Thất Sát(Vượng) | Trợ: - | Phụ: Thiên Diêu, Bát Tọa, Không Vong",
+      "Điền Trạch Giáp Thìn | ĐH 33–42 | TS Suy | TT Trực Phù | Chính: Thái Dương(Vượng) | Trợ: - | Phụ: Thiên Hỷ, Thiên Nguyệt, Quả Tú",
+      "Quan Lộc Ất Tỵ | ĐH 43–52 | TS Bệnh | TT Thái Tuế | Chính: VCD | Trợ: Đà La(Hãm) | Phụ: Phượng Các, Phong Cáo, Thiên Trù, Niên Giải",
+      "Nô Bộc Bính Ngọ | ĐH 53–62 | TS Tử | TT Thiếu Dương | Chính: Thiên Cơ(Miếu)[Khoa] | Trợ: Tả Phụ, Lộc Tồn, Hỏa Tinh(Miếu) | Phụ: Hàm Trì, Thiên Tài, Thiên Không, Thiên Thương",
+      "Thiên Di+Thân Đinh Mùi | ĐH 63–72 | TS Mộ | TT Tang Môn | Chính: Tử Vi(Miếu), Phá Quân(Vượng) | Trợ: Văn Xương(Lợi), Văn Khúc(Vượng), Kình Dương(Miếu) | Phụ: Phi Liêm",
+      "Tật Ách Mậu Thân | ĐH 73–82 | TS Tuyệt | TT Thiếu Âm | Chính: VCD | Trợ: Hữu Bật, Địa Không | Phụ: Cô Thần, Thiên Sứ",
+      "Tài Bạch Kỷ Dậu | ĐH 83–92 | TS Thai | TT Quan Phù | Chính: Thiên Phủ(Vượng) | Trợ: Thiên Việt | Phụ: Long Trì, Thai Phụ, Phá Toái",
+      "Tử Tức Canh Tuất | ĐH 93–102 | TS Dưỡng | TT Tử Phù | Chính: Thái Âm(Vượng)[Lộc] | Trợ: - | Phụ: Hồng Loan, Giải Thần, Nguyệt Đức, Âm Sát",
+      "Phu Thê Tân Hợi | ĐH 103–112 | TS Trường Sinh | TT Tuế Phá | Chính: Liêm Trinh(Hãm), Tham Lang(Hãm) | Trợ: Thiên Khôi, Thiên Mã | Phụ: Tam Thai, Ân Quang, Thiên Quý, Thiên Phúc, Thiên Hình, Thiên Hư",
+      "Huynh Đệ Nhâm Tý | ĐH 113–122 | TS Mộc Dục | TT Long Đức Tuần | Chính: Cự Môn(Vượng)[Kỵ] | Trợ: - | Phụ: Thiên Thọ",
+      "Mệnh Quý Sửu | ĐH 3–12 | TS Quan Đới | TT Bạch Hổ Tuần | Chính: Thiên Tướng(Miếu) | Trợ: Linh Tinh(Đắc) | Phụ: Hoa Cái, Thiên Khốc"
+    ]
+  }
+}

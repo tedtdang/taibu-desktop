@@ -12,5 +12,5 @@
 
 ## 3. Quality Gates (`07-quality-gates`)
 - **Gate 1:** `npm test` + `npm run typecheck` + `npm run build` + `cargo test` (bắt buộc qua CI).
-- **Gate 2:** Golden charts test trong `src/engine/__tests__/engines.test.ts` (khóa cứng output Bát Tự, Tử Vi, TPTC 12 cung, Vượng/Nhược).
-- **Gate 3:** Eval đầu ra AI với `outputLinter`.
+- **Gate 2:** Golden charts — `src/engine/__tests__/engines.test.ts` + 60 ca `src/eval/__tests__/goldenCharts.test.ts` (golden JSON `src/eval/goldens/`, bất biến, mốc độc lập). Khi engine đổi có chủ đích: duyệt diff rồi `npx vitest run -u`, sau đó `npm run eval:crosscheck` (cần `pip install sxtwl`) phải đạt 60/60.
+- **Gate 3:** Hợp đồng đầu ra AI — `src/engine/aiOutputEval.ts` (`evaluateAiOutput`), test offline `src/eval/__tests__/aiOutputEval.test.ts` với golden output `src/eval/fixtures/*.golden.md`; eval live `npm run eval:ai` (biến `EVAL_*`, báo cáo trong `eval-reports/`, ngưỡng đạt mặc định 90%).

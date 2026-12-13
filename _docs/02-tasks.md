@@ -19,8 +19,14 @@
 
 ## P4 — AI Orchestration & Output Linter
 - [x] `[A]` Tạo `src/engine/outputLinter.ts` kiểm tra chữ Hán, LaTeX thô và tích hợp vào `ChatPanel.tsx`.
-- [ ] `[K]` Xây dựng bộ eval tự động 60 ca với golden outputs.
+- [x] `[K]` Xây dựng bộ eval tự động 60 ca với golden outputs (`src/eval/`: 60 golden lá số + bất biến, đối chiếu độc lập `sxtwl` 60/60, `evaluateAiOutput` + 2 golden output AI, runner live `npm run eval:ai`).
+- [ ] `[K]` Chạy `npm run eval:ai` trên máy local (proxy bị chặn trong môi trường cloud), lưu báo cáo baseline và đưa output đạt chuẩn vào `src/eval/fixtures/`.
+- [ ] `[B]` Hiển thị cảnh báo `evaluateAiOutput` (sai trụ, sai TPTC, Vượng/Nhược ngược Facts) ngay dưới câu trả lời trong `ChatPanel`.
 
 ## P5 — UX & Phát hành
 - [x] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
 - [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions.
+
+## P6 — Phát hiện từ bộ eval (2026-12-12)
+- [ ] `[A]` `F.BZ.YEARLY` luôn lấy năm hiện tại trong khi `F.ZW.HOROSCOPE` theo năm xem do người dùng chọn → ngữ cảnh AI lệch năm khi đổi năm xem. Truyền `targetYear` vào `calculateBazi`.
+- [ ] `[A]` `BaziChart.lunarDateText` chưa áp dụng Dạ Tý (23:30 hiện "27 tháng 9", Tử Vi "28 tháng 9"); hiện chưa hiển thị/gửi AI nên mức độ thấp.

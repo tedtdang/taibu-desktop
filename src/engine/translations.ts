@@ -100,6 +100,10 @@ export const PALACE_VI: Record<string, string> = {
   福德: "Phúc Đức",
   父母: "Phụ Mẫu",
   身宫: "Thân",
+  大限: "Đại Hạn",
+  童限: "Đồng Hạn",
+  小限: "Tiểu Hạn",
+  流年: "Lưu Niên",
 };
 
 export const BRIGHTNESS_VI: Record<string, string> = {

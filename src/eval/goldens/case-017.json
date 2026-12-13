@@ -1,0 +1,111 @@
+{
+  "id": "case-017",
+  "label": "Dạ Tý ca chuẩn 1987-11-18 23:30",
+  "tags": [
+    "da-ty"
+  ],
+  "input": {
+    "year": 1987,
+    "month": 11,
+    "day": 18,
+    "hour": 23,
+    "minute": 30,
+    "gender": "male",
+    "isLunar": false,
+    "isLeapMonth": false
+  },
+  "targetYear": 2026,
+  "bazi": {
+    "solar": "1987-11-18 23:30",
+    "lunar": "Ngày 27 tháng 9 năm Đinh Mão",
+    "term": "Sau Lập Đông (1987-11-08) · Trước Đại Tuyết (1987-12-07)",
+    "dayMaster": "Nhâm (Thủy)",
+    "pillars": [
+      "Năm: Đinh Mão [Chính Tài] Hỏa/Mộc | Tàng: Ất(Thương Quan) | Lư Trung Hỏa | Tử",
+      "Tháng: Tân Hợi [Chính Ấn] Kim/Thủy | Tàng: Nhâm(Tỷ Kiên) Giáp(Thực Thần) | Thoa Xuyến Kim | Lâm Quan",
+      "Ngày: Nhâm Thân [Nhật Chủ] Thủy/Kim | Tàng: Canh(Thiên Ấn) Nhâm(Tỷ Kiên) Mậu(Thất Sát) | Kiếm Phong Kim | Trường Sinh",
+      "Giờ: Canh Tý [Thiên Ấn] Kim/Thủy | Tàng: Quý(Kiếp Tài) | Bích Thượng Thổ | Đế Vượng"
+    ],
+    "elementCounts": {
+      "Kim": 3,
+      "Mộc": 1,
+      "Thủy": 3,
+      "Hỏa": 1,
+      "Thổ": 0
+    },
+    "weightedElementCounts": {
+      "Kim": 27,
+      "Mộc": 21,
+      "Thủy": 46,
+      "Hỏa": 10,
+      "Thổ": 2
+    },
+    "startAge": "3 năm 6 tháng 10 ngày",
+    "dayun": [
+      "5t 1991–2000 Canh Tuất [Thiên Ấn]",
+      "15t 2001–2010 Kỷ Dậu [Chính Quan]",
+      "25t 2011–2020 Mậu Thân [Thất Sát]",
+      "35t 2021–2030 Đinh Mùi [Chính Tài]",
+      "45t 2031–2040 Bính Ngọ [Thiên Tài]",
+      "55t 2041–2050 Ất Tỵ [Thương Quan]",
+      "65t 2051–2060 Giáp Thìn [Thực Thần]",
+      "75t 2061–2070 Quý Mão [Kiếp Tài]",
+      "85t 2071–2080 Nhâm Dần [Tỷ Kiên]"
+    ],
+    "currentYearGanZhi": "Bính Ngọ"
+  },
+  "facts": {
+    "strength": "Vượng 73/106",
+    "interactions": [
+      "Bán hợp: Thân–Tý (Thủy)",
+      "Bán hợp: Hợi–Mão (Mộc)",
+      "Hình vô lễ: Tý–Mão"
+    ],
+    "tptc": [
+      "F.ZW.TPTC.Dần Quan Lộc: Tài Bạch + Mệnh / Phu Thê",
+      "F.ZW.TPTC.Mão Nô Bộc: Tử Tức + Phụ Mẫu / Huynh Đệ",
+      "F.ZW.TPTC.Thìn Thiên Di: Phu Thê + Phúc Đức / Mệnh",
+      "F.ZW.TPTC.Tỵ Tật Ách: Huynh Đệ + Điền Trạch / Phụ Mẫu",
+      "F.ZW.TPTC.Ngọ Tài Bạch: Quan Lộc + Mệnh / Phúc Đức",
+      "F.ZW.TPTC.Mùi Tử Tức: Nô Bộc + Phụ Mẫu / Điền Trạch",
+      "F.ZW.TPTC.Thân Phu Thê: Thiên Di + Phúc Đức / Quan Lộc",
+      "F.ZW.TPTC.Dậu Huynh Đệ: Tật Ách + Điền Trạch / Nô Bộc",
+      "F.ZW.TPTC.Tuất Mệnh: Quan Lộc + Tài Bạch / Thiên Di",
+      "F.ZW.TPTC.Hợi Phụ Mẫu: Nô Bộc + Tử Tức / Tật Ách",
+      "F.ZW.TPTC.Tý Phúc Đức: Thiên Di + Phu Thê / Tài Bạch",
+      "F.ZW.TPTC.Sửu Điền Trạch: Tật Ách + Huynh Đệ / Tử Tức"
+    ]
+  },
+  "ziwei": {
+    "solar": "1987-11-18",
+    "lunar": "Ngày 28 tháng 9 năm Đinh Mão (1987)",
+    "time": "Tý (Muộn) 23:00–23:59",
+    "cuc": "Kim Tứ Cục",
+    "soulStar": "Lộc Tồn",
+    "bodyStar": "Thiên Đồng",
+    "bodyPalace": "Mệnh",
+    "tuan": [
+      "Tuất",
+      "Hợi"
+    ],
+    "triet": [
+      "Dần",
+      "Mão"
+    ],
+    "horoscope": "2026 (40 tuổi) Lưu niên Bính Ngọ tại Tài Bạch | Đại Hạn tại Tử Tức",
+    "palaces": [
+      "Quan Lộc Nhâm Dần | ĐH 84–93 | TS Lâm Quan | TT Trực Phù Triệt | Chính: Thất Sát(Miếu) | Trợ: Hữu Bật | Phụ: Phong Cáo, Thiên Quan, Thiên Nguyệt",
+      "Nô Bộc Quý Mão | ĐH 74–83 | TS Quan Đới | TT Thái Tuế Triệt | Chính: Thiên Đồng(Bình)[Quyền] | Trợ: - | Phụ: Tam Thai, Không Vong, Thiên Khốc, Thiên Thương",
+      "Thiên Di Giáp Thìn | ĐH 64–73 | TS Mộc Dục | TT Thiếu Dương | Chính: Vũ Khúc(Miếu) | Trợ: Văn Khúc(Đắc) | Phụ: Giải Thần, Thiên Không",
+      "Tật Ách Ất Tỵ | ĐH 54–63 | TS Trường Sinh | TT Tang Môn | Chính: Thái Dương(Vượng) | Trợ: Thiên Mã, Đà La(Hãm) | Phụ: Thiên Vu, Thiên Trù, Cô Thần, Phi Liêm, Phá Toái, Thiên Hình, Thiên Sứ",
+      "Tài Bạch Bính Ngọ | ĐH 44–53 | TS Dưỡng | TT Thiếu Âm | Chính: Phá Quân(Miếu) | Trợ: Lộc Tồn | Phụ: Thiên Hỷ, Thiên Quý, Thai Phụ",
+      "Tử Tức Đinh Mùi | ĐH 34–43 | TS Thai | TT Quan Phù | Chính: Thiên Cơ(Hãm)[Khoa] | Trợ: Kình Dương(Miếu) | Phụ: Long Trì, Phượng Các, Hoa Cái, Niên Giải",
+      "Phu Thê Mậu Thân | ĐH 24–33 | TS Tuyệt | TT Tử Phù | Chính: Tử Vi(Vượng), Thiên Phủ(Đắc) | Trợ: - | Phụ: Nguyệt Đức",
+      "Huynh Đệ Kỷ Dậu | ĐH 14–23 | TS Mộ | TT Tuế Phá | Chính: Thái Âm(Vượng)[Lộc] | Trợ: Thiên Việt, Hỏa Tinh(Đắc) | Phụ: Thiên Diêu, Thiên Hư",
+      "Mệnh+Thân Canh Tuất | ĐH 4–13 | TS Tử | TT Long Đức Tuần | Chính: Tham Lang(Miếu) | Trợ: Văn Xương(Hãm), Linh Tinh(Miếu) | Phụ: Âm Sát",
+      "Phụ Mẫu Tân Hợi | ĐH 114–123 | TS Bệnh | TT Bạch Hổ Tuần | Chính: Cự Môn(Vượng)[Kỵ] | Trợ: Thiên Khôi, Địa Không, Địa Kiếp | Phụ: Bát Tọa, Thiên Phúc",
+      "Phúc Đức Nhâm Tý | ĐH 104–113 | TS Suy | TT Phúc Đức | Chính: Liêm Trinh(Bình), Thiên Tướng(Miếu) | Trợ: Tả Phụ | Phụ: Hồng Loan, Hàm Trì, Ân Quang, Thiên Đức",
+      "Điền Trạch Quý Sửu | ĐH 94–103 | TS Đế Vượng | TT Điếu Khách | Chính: Thiên Lương(Vượng) | Trợ: - | Phụ: Thiên Tài, Thiên Thọ, Quả Tú"
+    ]
+  }
+}

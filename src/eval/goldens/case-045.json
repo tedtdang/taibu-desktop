@@ -1,0 +1,111 @@
+{
+  "id": "case-045",
+  "label": "Năm 2049",
+  "tags": [
+    "bien-nam"
+  ],
+  "input": {
+    "year": 2049,
+    "month": 11,
+    "day": 30,
+    "hour": 4,
+    "minute": 0,
+    "gender": "female",
+    "isLunar": false,
+    "isLeapMonth": false
+  },
+  "targetYear": 2026,
+  "bazi": {
+    "solar": "2049-11-30 04:00",
+    "lunar": "Ngày 6 tháng 11 năm Kỷ Tỵ",
+    "term": "Sau Lập Đông (2049-11-07) · Trước Đại Tuyết (2049-12-07)",
+    "dayMaster": "Kỷ (Thổ)",
+    "pillars": [
+      "Năm: Kỷ Tỵ [Tỷ Kiên] Thổ/Hỏa | Tàng: Bính(Chính Ấn) Canh(Thương Quan) Mậu(Kiếp Tài) | Đại Lâm Mộc | Đế Vượng",
+      "Tháng: Ất Hợi [Thất Sát] Mộc/Thủy | Tàng: Nhâm(Chính Tài) Giáp(Chính Quan) | Sơn Đầu Hỏa | Thai",
+      "Ngày: Kỷ Dậu [Nhật Chủ] Thổ/Kim | Tàng: Tân(Thực Thần) | Đại Trạch Thổ | Trường Sinh",
+      "Giờ: Bính Dần [Chính Ấn] Hỏa/Mộc | Tàng: Giáp(Chính Quan) Bính(Chính Ấn) Mậu(Kiếp Tài) | Lư Trung Hỏa | Tử"
+    ],
+    "elementCounts": {
+      "Kim": 1,
+      "Mộc": 2,
+      "Thủy": 1,
+      "Hỏa": 2,
+      "Thổ": 2
+    },
+    "weightedElementCounts": {
+      "Kim": 15,
+      "Mộc": 26,
+      "Thủy": 21,
+      "Hỏa": 20,
+      "Thổ": 24
+    },
+    "startAge": "2 năm 3 tháng 10 ngày",
+    "dayun": [
+      "4t 2052–2061 Bính Tý [Chính Quan]",
+      "14t 2062–2071 Đinh Sửu [Thiên Ấn]",
+      "24t 2072–2081 Mậu Dần [Chính Ấn]",
+      "34t 2082–2091 Kỷ Mão [Tỷ Kiên]",
+      "44t 2092–2101 Canh Thìn [Kiếp Tài]",
+      "54t 2102–2111 Tân Tỵ [Thực Thần]",
+      "64t 2112–2121 Nhâm Ngọ [Thương Quan]",
+      "74t 2122–2131 Quý Mùi [Thiên Tài]",
+      "84t 2132–2141 Giáp Thân [Chính Tài]"
+    ],
+    "currentYearGanZhi": "Bính Ngọ"
+  },
+  "facts": {
+    "strength": "Nhược 44/106",
+    "interactions": [
+      "Lục hợp: Dần–Hợi (Mộc)",
+      "Lục xung: Tỵ–Hợi",
+      "Bán hợp: Tỵ–Dậu (Kim)"
+    ],
+    "tptc": [
+      "F.ZW.TPTC.Dần Quan Lộc: Tài Bạch + Mệnh / Phu Thê",
+      "F.ZW.TPTC.Mão Nô Bộc: Tử Tức + Phụ Mẫu / Huynh Đệ",
+      "F.ZW.TPTC.Thìn Thiên Di: Phu Thê + Phúc Đức / Mệnh",
+      "F.ZW.TPTC.Tỵ Tật Ách: Huynh Đệ + Điền Trạch / Phụ Mẫu",
+      "F.ZW.TPTC.Ngọ Tài Bạch: Quan Lộc + Mệnh / Phúc Đức",
+      "F.ZW.TPTC.Mùi Tử Tức: Nô Bộc + Phụ Mẫu / Điền Trạch",
+      "F.ZW.TPTC.Thân Phu Thê: Thiên Di + Phúc Đức / Quan Lộc",
+      "F.ZW.TPTC.Dậu Huynh Đệ: Tật Ách + Điền Trạch / Nô Bộc",
+      "F.ZW.TPTC.Tuất Mệnh: Quan Lộc + Tài Bạch / Thiên Di",
+      "F.ZW.TPTC.Hợi Phụ Mẫu: Nô Bộc + Tử Tức / Tật Ách",
+      "F.ZW.TPTC.Tý Phúc Đức: Thiên Di + Phu Thê / Tài Bạch",
+      "F.ZW.TPTC.Sửu Điền Trạch: Tật Ách + Huynh Đệ / Tử Tức"
+    ]
+  },
+  "ziwei": {
+    "solar": "2049-11-30",
+    "lunar": "Ngày 6 tháng 11 năm Kỷ Tỵ (2049)",
+    "time": "Dần 03:00–04:59",
+    "cuc": "Hỏa Lục Cục",
+    "soulStar": "Lộc Tồn",
+    "bodyStar": "Thiên Cơ",
+    "bodyPalace": "Quan Lộc",
+    "tuan": [
+      "Tuất",
+      "Hợi"
+    ],
+    "triet": [
+      "Thân",
+      "Dậu"
+    ],
+    "horoscope": "2026 (-22 tuổi) Lưu niên Bính Ngọ tại Tài Bạch | Đại Hạn tại ",
+    "palaces": [
+      "Quan Lộc+Thân Bính Dần | ĐH 46–55 | TS Trường Sinh | TT Phúc Đức | Chính: Tử Vi(Vượng), Thiên Phủ(Miếu) | Trợ: Tả Phụ | Phụ: Thiên Vu, Thiên Phúc, Thiên Đức",
+      "Nô Bộc Đinh Mão | ĐH 56–65 | TS Mộc Dục | TT Điếu Khách | Chính: Thái Âm(Hãm) | Trợ: - | Phụ: Thiên Tài, Thiên Thương",
+      "Thiên Di Mậu Thìn | ĐH 66–75 | TS Quan Đới | TT Trực Phù | Chính: Tham Lang(Miếu)[Quyền] | Trợ: - | Phụ: Thiên Hỷ, Phong Cáo, Quả Tú",
+      "Tật Ách Kỷ Tỵ | ĐH 76–85 | TS Lâm Quan | TT Thái Tuế | Chính: Cự Môn(Vượng) | Trợ: Hỏa Tinh(Đắc), Đà La(Hãm) | Phụ: Phượng Các, Thiên Sứ, Niên Giải",
+      "Tài Bạch Canh Ngọ | ĐH 86–95 | TS Đế Vượng | TT Thiếu Dương | Chính: Liêm Trinh(Bình), Thiên Tướng(Miếu) | Trợ: Văn Khúc(Hãm)[Kỵ], Lộc Tồn | Phụ: Hàm Trì, Giải Thần, Thiên Không, Âm Sát",
+      "Tử Tức Tân Mùi | ĐH 96–105 | TS Suy | TT Tang Môn | Chính: Thiên Lương(Vượng)[Khoa] | Trợ: Kình Dương(Miếu) | Phụ: Tam Thai, Bát Tọa, Thiên Thọ, Phi Liêm, Thiên Hình",
+      "Phu Thê Nhâm Thân | ĐH 106–115 | TS Bệnh | TT Thiếu Âm Triệt | Chính: Thất Sát(Miếu) | Trợ: Văn Xương(Đắc), Thiên Việt | Phụ: Thai Phụ, Thiên Trù, Cô Thần",
+      "Huynh Đệ Quý Dậu | ĐH 116–125 | TS Tử | TT Quan Phù Triệt | Chính: Thiên Đồng(Bình) | Trợ: Địa Không | Phụ: Long Trì, Thiên Quan, Không Vong, Phá Toái",
+      "Mệnh Giáp Tuất | ĐH 6–15 | TS Mộ | TT Tử Phù Tuần | Chính: Vũ Khúc(Miếu)[Lộc] | Trợ: - | Phụ: Hồng Loan, Thiên Quý, Thiên Nguyệt, Nguyệt Đức",
+      "Phụ Mẫu Ất Hợi | ĐH 16–25 | TS Tuyệt | TT Tuế Phá Tuần | Chính: Thái Dương(Hãm) | Trợ: Thiên Mã | Phụ: Thiên Diêu, Thiên Hư",
+      "Phúc Đức Bính Tý | ĐH 26–35 | TS Thai | TT Long Đức | Chính: Phá Quân(Miếu) | Trợ: Hữu Bật, Thiên Khôi, Linh Tinh(Hãm) | Phụ: Ân Quang",
+      "Điền Trạch Đinh Sửu | ĐH 36–45 | TS Dưỡng | TT Bạch Hổ | Chính: Thiên Cơ(Hãm) | Trợ: Địa Kiếp | Phụ: Hoa Cái, Thiên Khốc"
+    ]
+  }
+}

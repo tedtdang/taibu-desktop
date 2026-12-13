@@ -1,0 +1,111 @@
+{
+  "id": "case-033",
+  "label": "Âm lịch nhuận tháng 8/1995",
+  "tags": [
+    "am-lich",
+    "thang-nhuan"
+  ],
+  "input": {
+    "year": 1995,
+    "month": 8,
+    "day": 15,
+    "hour": 3,
+    "minute": 0,
+    "gender": "male",
+    "isLunar": true,
+    "isLeapMonth": true
+  },
+  "targetYear": 2026,
+  "bazi": {
+    "solar": "1995-10-09 03:00",
+    "lunar": "Ngày 15 tháng 8 (nhuận) năm Ất Hợi",
+    "term": "Sau Hàn Lộ (1995-10-09) · Trước Lập Đông (1995-11-08)",
+    "dayMaster": "Quý (Thủy)",
+    "pillars": [
+      "Năm: Ất Hợi [Thực Thần] Mộc/Thủy | Tàng: Nhâm(Kiếp Tài) Giáp(Thương Quan) | Sơn Đầu Hỏa | Đế Vượng",
+      "Tháng: Bính Tuất [Chính Tài] Hỏa/Thổ | Tàng: Mậu(Chính Quan) Tân(Thiên Ấn) Đinh(Thiên Tài) | Ốc Thượng Thổ | Suy",
+      "Ngày: Quý Dậu [Nhật Chủ] Thủy/Kim | Tàng: Tân(Thiên Ấn) | Kiếm Phong Kim | Bệnh",
+      "Giờ: Giáp Dần [Thương Quan] Mộc/Mộc | Tàng: Giáp(Thương Quan) Bính(Chính Tài) Mậu(Chính Quan) | Đại Khê Thủy | Mộc Dục"
+    ],
+    "elementCounts": {
+      "Kim": 1,
+      "Mộc": 3,
+      "Thủy": 2,
+      "Hỏa": 1,
+      "Thổ": 1
+    },
+    "weightedElementCounts": {
+      "Kim": 20,
+      "Mộc": 31,
+      "Thủy": 18,
+      "Hỏa": 18,
+      "Thổ": 20
+    },
+    "startAge": "0 năm 0 tháng 10 ngày",
+    "dayun": [
+      "1t 1995–2004 Ất Dậu [Thực Thần]",
+      "11t 2005–2014 Giáp Thân [Kiếp Tài]",
+      "21t 2015–2024 Quý Mùi [Tỷ Kiên]",
+      "31t 2025–2034 Nhâm Ngọ [Chính Ấn]",
+      "41t 2035–2044 Tân Tỵ [Thiên Ấn]",
+      "51t 2045–2054 Canh Thìn [Chính Quan]",
+      "61t 2055–2064 Kỷ Mão [Thất Sát]",
+      "71t 2065–2074 Mậu Dần [Chính Tài]",
+      "81t 2075–2084 Đinh Sửu [Thiên Tài]"
+    ],
+    "currentYearGanZhi": "Bính Ngọ"
+  },
+  "facts": {
+    "strength": "Nhược 38/107",
+    "interactions": [
+      "Lục hợp: Dần–Hợi (Mộc)",
+      "Bán hợp: Dần–Tuất (Hỏa)"
+    ],
+    "tptc": [
+      "F.ZW.TPTC.Dần Tật Ách: Huynh Đệ + Điền Trạch / Phụ Mẫu",
+      "F.ZW.TPTC.Mão Tài Bạch: Mệnh + Quan Lộc / Phúc Đức",
+      "F.ZW.TPTC.Thìn Tử Tức: Phụ Mẫu + Nô Bộc / Điền Trạch",
+      "F.ZW.TPTC.Tỵ Phu Thê: Phúc Đức + Thiên Di / Quan Lộc",
+      "F.ZW.TPTC.Ngọ Huynh Đệ: Tật Ách + Điền Trạch / Nô Bộc",
+      "F.ZW.TPTC.Mùi Mệnh: Tài Bạch + Quan Lộc / Thiên Di",
+      "F.ZW.TPTC.Thân Phụ Mẫu: Tử Tức + Nô Bộc / Tật Ách",
+      "F.ZW.TPTC.Dậu Phúc Đức: Phu Thê + Thiên Di / Tài Bạch",
+      "F.ZW.TPTC.Tuất Điền Trạch: Tật Ách + Huynh Đệ / Tử Tức",
+      "F.ZW.TPTC.Hợi Quan Lộc: Tài Bạch + Mệnh / Phu Thê",
+      "F.ZW.TPTC.Tý Nô Bộc: Tử Tức + Phụ Mẫu / Huynh Đệ",
+      "F.ZW.TPTC.Sửu Thiên Di: Phu Thê + Phúc Đức / Mệnh"
+    ]
+  },
+  "ziwei": {
+    "solar": "1995-10-9",
+    "lunar": "Ngày 15 tháng 8 (nhuận) năm Ất Hợi (1995)",
+    "time": "Dần 03:00–04:59",
+    "cuc": "Mộc Tam Cục",
+    "soulStar": "Vũ Khúc",
+    "bodyStar": "Thiên Cơ",
+    "bodyPalace": "Quan Lộc",
+    "tuan": [
+      "Thân",
+      "Dậu"
+    ],
+    "triet": [
+      "Ngọ",
+      "Mùi"
+    ],
+    "horoscope": "2026 (32 tuổi) Lưu niên Bính Ngọ tại Huynh Đệ | Đại Hạn tại Phu Thê",
+    "palaces": [
+      "Tật Ách Mậu Dần | ĐH 53–62 | TS Tuyệt | TT Thiếu Âm | Chính: Vũ Khúc(Đắc), Thiên Tướng(Miếu) | Trợ: Đà La(Hãm) | Phụ: Giải Thần, Cô Thần, Thiên Sứ",
+      "Tài Bạch Kỷ Mão | ĐH 43–52 | TS Mộ | TT Quan Phù | Chính: Thái Dương(Miếu), Thiên Lương(Miếu)[Quyền] | Trợ: Hữu Bật, Lộc Tồn | Phụ: Long Trì",
+      "Tử Tức Canh Thìn | ĐH 33–42 | TS Tử | TT Tử Phù | Chính: Thất Sát(Miếu) | Trợ: Kình Dương(Miếu) | Phụ: Hồng Loan, Phong Cáo, Thiên Quan, Nguyệt Đức, Thiên Hình",
+      "Phu Thê Tân Tỵ | ĐH 23–32 | TS Bệnh | TT Tuế Phá | Chính: Thiên Cơ(Bình)[Lộc] | Trợ: Thiên Mã | Phụ: Thiên Hư",
+      "Huynh Đệ Nhâm Ngọ | ĐH 13–22 | TS Suy | TT Long Đức Triệt | Chính: Tử Vi(Miếu)[Khoa] | Trợ: Văn Khúc(Hãm) | Phụ: Thiên Tài, Thiên Trù",
+      "Mệnh Quý Mùi | ĐH 3–12 | TS Đế Vượng | TT Bạch Hổ Triệt | Chính: VCD | Trợ: - | Phụ: Thiên Quý, Hoa Cái, Thiên Nguyệt, Không Vong, Thiên Khốc",
+      "Phụ Mẫu Giáp Thân | ĐH 113–122 | TS Lâm Quan | TT Phúc Đức Tuần | Chính: Phá Quân(Đắc) | Trợ: Văn Xương(Đắc), Thiên Việt | Phụ: Thiên Diêu, Thai Phụ, Thiên Phúc, Thiên Đức",
+      "Phúc Đức Ất Dậu | ĐH 103–112 | TS Quan Đới | TT Điếu Khách Tuần | Chính: VCD | Trợ: Địa Không | Phụ: Ân Quang, Phá Toái",
+      "Điền Trạch Bính Tuất | ĐH 93–102 | TS Mộc Dục | TT Trực Phù | Chính: Liêm Trinh(Lợi), Thiên Phủ(Miếu) | Trợ: - | Phụ: Thiên Hỷ, Thiên Thọ, Quả Tú",
+      "Quan Lộc+Thân Đinh Hợi | ĐH 83–92 | TS Trường Sinh | TT Thái Tuế | Chính: Thái Âm(Miếu)[Kỵ] | Trợ: Tả Phụ, Hỏa Tinh(Lợi) | Phụ: Phượng Các, Thiên Vu, Niên Giải",
+      "Nô Bộc Mậu Tý | ĐH 73–82 | TS Dưỡng | TT Thiếu Dương | Chính: Tham Lang(Vượng) | Trợ: Thiên Khôi, Linh Tinh(Hãm) | Phụ: Hàm Trì, Thiên Không, Âm Sát, Thiên Thương",
+      "Thiên Di Kỷ Sửu | ĐH 63–72 | TS Thai | TT Tang Môn | Chính: Thiên Đồng(Bất), Cự Môn(Bất) | Trợ: Địa Kiếp | Phụ: Tam Thai, Bát Tọa, Phi Liêm"
+    ]
+  }
+}
