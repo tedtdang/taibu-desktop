@@ -98,6 +98,13 @@ export function normalizeVietnamese(text: string): string {
   return out.replace(/\*\*|__|`/g, "");
 }
 
+function sentenceAround(text: string, index: number): string {
+  const start = Math.max(text.lastIndexOf("\n", index), text.lastIndexOf(". ", index) + 1, 0);
+  const endCandidates = [text.indexOf("\n", index), text.indexOf(". ", index)].filter((i) => i >= 0);
+  const end = endCandidates.length ? Math.min(...endCandidates) + 1 : text.length;
+  return text.slice(start, end).replace(/\s+/g, " ").trim().slice(0, 240);
+}
+
 function excerptAround(text: string, index: number, length: number): string {
   return text.slice(Math.max(0, index - 30), Math.min(text.length, index + length + 30)).replace(/\s+/g, " ").trim();
 }
@@ -257,16 +264,24 @@ export function evaluateAiOutput(
 
   const label = facts.bazi.strengthLabel;
   if (label !== "Trung bình") {
-    const strengthRe = /(?:nhật chủ((?:\s+[\p{L}()]+){0,3}?)|(?<![\p{L}])thân)\s+(vượng|nhược|cường|yếu|mạnh)(?![\p{L}/])/giu;
-    for (const m of text.matchAll(strengthRe)) {
-      if (/(?:không|chẳng|chưa|bất|quá)/iu.test(m[1] ?? "")) continue;
-      const said = /vượng|cường|mạnh/iu.test(m[2]) ? "Vượng" : "Nhược";
+    const claims: Array<{ index: number; length: number; word: string }> = [];
+    const dmRe = /nhật chủ((?:\s+[\p{L}()]+){0,3}?)\s+(vượng|nhược|cường|yếu|mạnh)(?![\p{L}/])/giu;
+    for (const m of text.matchAll(dmRe)) {
+      if (/(?:không|chẳng|chưa|bất|quá|khi|nếu)/iu.test(m[1] ?? "")) continue;
+      if (/^\s*(?:lên|hơn|thêm|dần|ra)(?![\p{L}])/iu.test(text.slice(m.index + m[0].length))) continue;
+      claims.push({ index: m.index, length: m[0].length, word: m[2] });
+    }
+    const thanRe = /(?<![\p{L}])(?<!(?:bản|thể|cơ)\s)thân\s+(vượng|nhược|cường)(?![\p{L}/])/giu;
+    for (const m of text.matchAll(thanRe)) claims.push({ index: m.index, length: m[0].length, word: m[1] });
+
+    for (const c of claims) {
+      const said = /vượng|cường|mạnh/iu.test(c.word) ? "Vượng" : "Nhược";
       if (said !== label) {
         add({
           code: "STRENGTH_CONTRADICTION",
           severity: "error",
           message: `Nói Nhật chủ ${said}, nhưng F.BZ.STRENGTH tính ra ${label}.`,
-          excerpt: m[0],
+          excerpt: sentenceAround(text, c.index),
         });
       }
     }

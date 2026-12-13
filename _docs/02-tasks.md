@@ -22,7 +22,8 @@
 - [x] `[K]` Xây dựng bộ eval tự động 60 ca với golden outputs (`src/eval/`: 60 golden lá số + bất biến, đối chiếu độc lập `sxtwl` 60/60, `evaluateAiOutput` + 2 golden output AI, runner live `npm run eval:ai`).
 - [ ] `[K]` Chạy `npm run eval:ai` trên máy local (proxy bị chặn trong môi trường cloud), lưu báo cáo baseline và đưa output đạt chuẩn vào `src/eval/fixtures/`.
 - [x] `[A]` Tự chuyển chữ Hán lọt vào đầu ra AI sang Hán-Việt (`hanVietSanitizer.ts` trong `lintAiOutput`), thêm `[F.BZ.TEN_GODS]`, `[F.ZW.MENH_THAN]` và khối "QUY TẮC ĐẦU RA BẮT BUỘC" ở cuối prompt.
-- [ ] `[K]` Chạy lại `eval:ai` 5 ca với prompt mới để đo cải thiện (baseline nemotron: 0/5, chữ Hán 5/5).
+- [x] `[K]` Chạy lại `eval:ai` 5 ca với prompt mới: 0/5 → 1/5, TPTC/Thập Thần/Fact ID về 0.
+- [ ] `[K]` Chạy `eval:ai` đủ 60 ca làm baseline chính thức.
 - [ ] `[B]` Hiển thị cảnh báo `evaluateAiOutput` (sai trụ, sai TPTC, Vượng/Nhược ngược Facts) ngay dưới câu trả lời trong `ChatPanel`.
 
 ## P5 — UX & Phát hành

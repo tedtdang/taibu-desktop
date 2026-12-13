@@ -39,6 +39,7 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
     ["sai Cục (chính tả cũ)", "case-017", "Kim Tứ Cục", "Thuỷ Nhị Cục", ["WRONG_CUC"]],
     ["Vượng/Nhược ngược Facts", "case-048", "cho thấy Nhật chủ nhược", "cho thấy Nhật chủ khá vượng", ["STRENGTH_CONTRADICTION"]],
     ["thân vượng ngược Facts", "case-048", "cho thấy Nhật chủ nhược", "cho thấy thân vượng", ["STRENGTH_CONTRADICTION"]],
+    ["Hán tự lạ đã có trong từ điển", "case-017", "dám nghĩ dám làm", "dám nghĩ dám làm, lòng孝", ["CJK"]],
     ["Fact ID bịa", "case-017", "[F.BZ.YEARLY]", "[F.BZ.DUNG_THAN]", ["UNKNOWN_FACT_ID"]],
     ["Fact ID TPTC sai chính tả chi", "case-017", "[F.ZW.TPTC.Tuất]", "[F.ZW.TPTC.Tí]", ["UNKNOWN_FACT_ID"]],
     [
@@ -93,6 +94,12 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
     expect(result.findings[0].message).toBe("Có 14 ký tự chữ Hán/Nhật/Hàn.");
   });
 
+  it("Vượng/Nhược: chỉ bắt nhận định trạng thái, không bắt bản thân/cơ thể hay thay đổi theo vận", () => {
+    expect(codes("Bản thân yếu đuối, cơ thân nhược sức. Nhật chủ mạnh lên khi gặp vận Hỏa.", "case-048")).toEqual([]);
+    expect(codes("Thân cường, ý chí mạnh.", "case-048")).toEqual(["STRENGTH_CONTRADICTION"]);
+    expect(codes("Bát Tự cho thấy Nhật chủ mạnh.", "case-048")).toEqual(["STRENGTH_CONTRADICTION"]);
+  });
+
   it("does not flag correct Ten Gods, Can Chi named Thân, or Thân cư the right palace", () => {
     expect(codes("Bính Hỏa (Thiên Ấn) và Quý Thủy (Chính Tài) đều thấu.", "case-001")).toEqual([]);
     expect(codes("Đại vận Canh Thân tại cung Huynh Đệ.", "case-001")).toEqual([]);
@@ -143,6 +150,10 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
     ])("case-005 vẫn bắt lỗi thật: %s", (line) => {
       expect(tptc(line, "case-005")).toHaveLength(1);
     });
+  });
+
+  it("cleanup covers the characters that leaked in the second live run", () => {
+    expect(lintAiOutput("lòng孝, sinh扶 Nhật chủ, giải厄").cleanText).toBe("lòng hiếu, sinh phù Nhật chủ, giải ách");
   });
 
   it("app-side Hán-Việt cleanup removes every leaked character from the real answer", () => {
