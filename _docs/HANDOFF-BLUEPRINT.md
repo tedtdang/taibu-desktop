@@ -84,7 +84,7 @@ flowchart TD
 - `src/engine/palacePrompt.ts` — per-palace 4-step analysis: `buildPalaceDigest()` (VCD borrowing, Lục Cát/Sát, natal Tứ Hóa, Phi Hóa out/in, Kỵ xung, TPTC) and `buildPalaceAnalysisPrompt()`; ChatPanel "Luận cung…" select sends it as hidden `ChatMessage.apiContent`.
 - `src/engine/elements.ts` — Ngũ hành sinh/khắc relation + Vietnamese description.
 - `src/engine/tenGods.ts` — element/polarity Ten God rule used for `F.BZ.TEN_GODS` and the evaluator.
-- `src/engine/aiOutputEval.ts` — `evaluateAiOutput(text, {bazi, ziwei, facts})`: Gate 3 contract checker (CJK, LaTeX, unknown Fact IDs, wrong pillar/Nhật chủ/Cục/Thập Thần/cung Thân, Vượng/Nhược contradicting `F.BZ.STRENGTH`, TPTC violations incl. "hội tụ", 4-section structure).
+- `src/engine/aiOutputEval.ts` — `evaluateAiOutput(text, {bazi, ziwei, facts})`: Gate 3 contract checker (CJK, LaTeX, unknown Fact IDs, wrong pillar/Nhật chủ/Cục/Thập Thần/cung Thân/Phi Hóa (`WRONG_PHI_HOA`), Vượng/Nhược contradicting `F.BZ.STRENGTH`, TPTC violations incl. "hội tụ", 4-section structure).
 - `src/eval/` — 60-case eval suite: `cases.ts` (Lập Xuân, Tiết, Tết gap, Dạ Tý/Tảo Tý, leap months, hour edges, 1901–2099, gender pairs), `snapshot.ts`, `goldens/case-NNN.json`, `fixtures/*.golden.md` (golden AI outputs), tests in `__tests__/` (149).
 - `scripts/eval/crosscheck_sxtwl.py` — independent cross-check of goldens vs `sxtwl` (60/60). `scripts/eval/live-ai.eval.ts` + `vitest.live.config.ts` — live model eval (`npm run eval:ai`).
 - `src/engine/__tests__/engines.test.ts` — 9 Vitest tests (golden charts, Lập Xuân vs Tết boundary, 23:30 rollover, leap month validation, weighted elements, real Đại Vận Ten God, 12-palace TPTC, `outputLinter`).
@@ -159,7 +159,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **194/194 passed**
+- `npm test`: **205/205 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**

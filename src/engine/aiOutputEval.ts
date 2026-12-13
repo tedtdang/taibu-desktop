@@ -20,6 +20,7 @@ export type AiEvalCode =
   | "WRONG_BODY_PALACE"
   | "STRENGTH_CONTRADICTION"
   | "TPTC_VIOLATION"
+  | "WRONG_PHI_HOA"
   | "MISSING_SECTION";
 
 export interface AiEvalFinding {
@@ -112,11 +113,93 @@ function excerptAround(text: string, index: number, length: number): string {
   return text.slice(Math.max(0, index - 30), Math.min(text.length, index + length + 30)).replace(/\s+/g, " ").trim();
 }
 
+function topLevelSegments(clause: string): string[] {
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < clause.length; i++) {
+    const ch = clause[i];
+    if (ch === "(" || ch === "[") depth++;
+    else if ((ch === ")" || ch === "]") && depth > 0) depth--;
+    else if (ch === "," && depth === 0) {
+      out.push(clause.slice(start, i));
+      start = i + 1;
+    }
+  }
+  out.push(clause.slice(start));
+  return out.map((s) => s.trim()).filter(Boolean);
+}
+
 function splitClauses(text: string): string[] {
   return text
-    .split(/[!?;\n]+|\.(?=\s|$)|,\s*(?=(?:còn|nhưng|trong khi|tuy nhiên|đồng thời)\s)/iu)
+    .split(/[!?;\n|]+|\.(?=\s|$)|,\s*(?=(?:còn|nhưng|trong khi|tuy nhiên|đồng thời)\s)/iu)
     .map((s) => s.trim())
     .filter(Boolean);
+}
+
+const MUTAGENS = ["Lộc", "Quyền", "Khoa", "Kỵ"];
+const MUTAGEN_AFTER_STAR = `\\s+(?:Hóa\\s+)?(${MUTAGENS.join("|")})(?!\\s*Tồn)${WORD_END}`;
+
+interface PhiHoaClaim {
+  source?: string;
+  pairs: Array<{ star: string; mutagen: string; index: number }>;
+}
+
+function parsePhiHoa(clause: string, palaceAlt: string, starAlt: string): PhiHoaClaim {
+  const sourceRe = new RegExp(
+    `(?:từ\\s+(?:cung\\s+)?(${palaceAlt})${WORD_END})|(?:(${palaceAlt})\\s*\\(\\s*(?:Can\\s+)?(?:${alt(STEMS)})\\s*\\))|(?:(${palaceAlt})\\s+Can\\s+(?:${alt(STEMS)}))`,
+    "u"
+  );
+  const m = sourceRe.exec(clause);
+  const source = m ? m[1] ?? m[2] ?? m[3] : undefined;
+  const pairs: PhiHoaClaim["pairs"] = [];
+  for (const p of clause.matchAll(new RegExp(`(?<![\\p{L}])(${starAlt})${MUTAGEN_AFTER_STAR}`, "gu"))) {
+    pairs.push({ star: p[1], mutagen: p[2], index: p.index });
+  }
+  for (const p of clause.matchAll(new RegExp(`Hóa\\s+(${MUTAGENS.join("|")})\\s+(?:vào\\s+)?(${starAlt})${WORD_END}`, "gu"))) {
+    pairs.push({ star: p[2], mutagen: p[1], index: p.index });
+  }
+  return { source, pairs };
+}
+
+function checkPhiHoa(clause: string, claim: PhiHoaClaim, ziwei: ZiweiChart, palaceAlt: string, add: (f: AiEvalFinding) => void) {
+  if (!claim.source || claim.pairs.length === 0) return;
+  const src = ziwei.palaces.find((p) => p.name === claim.source);
+  if (!src) return;
+  const stemMatch = new RegExp(`${escapeRe(claim.source)}\\s*(?:\\(\\s*)?(?:Can\\s+)?(${alt(STEMS)})`, "u").exec(clause);
+  if (stemMatch && stemMatch[1] !== src.heavenlyStem) {
+    add({
+      code: "WRONG_PHI_HOA",
+      severity: "error",
+      message: `Can cung ${src.name} là ${src.heavenlyStem}, không phải ${stemMatch[1]}.`,
+      excerpt: clause.slice(0, 200),
+    });
+    return;
+  }
+  for (const pair of claim.pairs) {
+    const fly = src.phiHoa.find((f) => f.mutagen === pair.mutagen);
+    if (!fly) continue;
+    if (fly.star !== pair.star) {
+      add({
+        code: "WRONG_PHI_HOA",
+        severity: "error",
+        message: `Can ${src.heavenlyStem} của cung ${src.name} hóa ${pair.mutagen} vào ${fly.star} (→ ${fly.isSelf ? "Tự Hóa" : fly.toPalace}), không phải ${pair.star}.`,
+        excerpt: clause.slice(0, 200),
+      });
+      continue;
+    }
+    const target = new RegExp(`(?:→|vào|nhập|chiếu(?:\\s+(?:về|sang|vào))?)\\s*(?:cung\\s+)?(${palaceAlt})${WORD_END}`, "u").exec(
+      clause.slice(pair.index)
+    )?.[1];
+    if (target && target !== fly.toPalace) {
+      add({
+        code: "WRONG_PHI_HOA",
+        severity: "error",
+        message: `${src.name} hóa ${pair.mutagen} ${pair.star} → ${fly.isSelf ? "Tự Hóa tại bản cung" : fly.toPalace}, không phải ${target}.`,
+        excerpt: clause.slice(0, 200),
+      });
+    }
+  }
 }
 
 function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: AiEvalFinding) => void) {
@@ -152,22 +235,49 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
     return /(?<![\p{L}])Mệnh(?![\p{L}])/u.test(clause) ? "Mệnh" : "";
   };
 
-  for (const clause of splitClauses(text)) {
+  const palaceAlt = alt(allNames);
+  const starAlt = alt([...starPalace.keys()]);
+
+  const listLeftoverRe = new RegExp(`\\([^)]*\\)|\\[[^\\]]*\\]|(?<![\\p{L}])(?:${palaceAlt}|${starAlt}|và|có|cùng|Hóa|${MUTAGENS.join("|")})${WORD_END}|[+–\\-:→\\s*]`, "gu");
+  const isList = (seg: string) => seg.replace(listLeftoverRe, "").trim() === "";
+
+  for (const rawClause of splitClauses(text)) {
+    const segments = topLevelSegments(rawClause);
+    const phiBySeg = segments.map((seg) => parsePhiHoa(seg, palaceAlt, starAlt));
+    segments.forEach((seg, i) => checkPhiHoa(seg, phiBySeg[i], ziwei, palaceAlt, add));
+
+    const clause = rawClause.replace(new RegExp(`(?:Mệnh|Thân)\\s+chủ\\s*:?\\s*(?:${starAlt})`, "gu"), " ");
     const claim = CLAIM_RE.exec(clause);
     if (!claim || NEGATION_RE.test(clause.slice(0, claim.index))) continue;
     const target = findTarget(clause);
     const allowed = tptcByName.get(target);
     if (!allowed) continue;
 
+    const picked = new Set<number>();
+    segments.forEach((seg, i) => {
+      if (!CLAIM_RE.test(seg)) return;
+      picked.add(i);
+      for (let j = i - 1; j >= 0 && isList(segments[j]); j--) picked.add(j);
+      for (let j = i + 1; j < segments.length && isList(segments[j]); j++) picked.add(j);
+    });
+    if (picked.size === 0) segments.forEach((_, i) => picked.add(i));
+
     const offenders = new Set<string>();
-    for (const m of clause.matchAll(palaceRe)) {
-      const name = canonical(m[1]);
-      if (!allowed.has(name)) offenders.add(`cung ${name}`);
-    }
-    for (const m of clause.matchAll(starRe)) {
-      if (m[1] === "Tử Vi" && !STAR_CONTEXT_AFTER_TU_VI.test(clause.slice(m.index + m[0].length))) continue;
-      const home = starPalace.get(m[1]);
-      if (home && !allowed.has(home)) offenders.add(`${m[1]} (ở ${home})`);
+    for (const i of [...picked].sort((a, b) => a - b)) {
+      const seg = segments[i].replace(new RegExp(`(?:Mệnh|Thân)\\s+chủ\\s*:?\\s*(?:${starAlt})`, "gu"), " ");
+      const phi = phiBySeg[i];
+      const mutagenStars = new Set(phi.pairs.map((p) => p.star));
+      for (const m of seg.matchAll(palaceRe)) {
+        const name = canonical(m[1]);
+        if (phi.pairs.length > 0 && name === phi.source) continue;
+        if (!allowed.has(name)) offenders.add(`cung ${name}`);
+      }
+      for (const m of seg.matchAll(starRe)) {
+        if (m[1] === "Tử Vi" && !STAR_CONTEXT_AFTER_TU_VI.test(seg.slice(m.index + m[0].length))) continue;
+        const home = starPalace.get(m[1]);
+        if (phi.source && mutagenStars.has(m[1]) && home === target) continue;
+        if (home && !allowed.has(home)) offenders.add(`${m[1]} (ở ${home})`);
+      }
     }
     if (offenders.size > 0) {
       add({

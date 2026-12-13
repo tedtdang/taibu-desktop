@@ -11,7 +11,7 @@ const charts: Record<string, EvalChart> = {};
 
 beforeAll(() => {
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
-  for (const id of ["case-001", "case-002", "case-003", "case-005", "case-017", "case-048"]) {
+  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-048"]) {
     charts[id] = computeEvalChart(EVAL_CASES.find((c) => c.id === id)!);
   }
   vi.useRealTimers();
@@ -167,11 +167,53 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
     expect(lintAiOutput("| a 鬼 | b |\n  - thụt lề").cleanText).toBe("| a | b |\n  - thụt lề");
   });
 
+  it("cleanup covers characters removed in the 60-case baseline", () => {
+    expect(lintAiOutput("cần 조심, 跌倒 khi 争取 cơ hội, kiện 訴訟").cleanText).toBe("cần cẩn thận, vấp ngã khi tranh thủ cơ hội, kiện tố tụng");
+    expect(lintAiOutput("重来 重 来 去 快 機 坐 顾 承 亨 住 续 型 行 达 当 令 甘 坡 书 援 美 双 执").removedChars).toEqual([]);
+  });
+
   it("app-side Hán-Việt cleanup removes every leaked character from the real answer", () => {
     const shown = lintAiOutput(live001).cleanText;
     const codesShown = evaluateAiOutput(shown, charts["case-001"], { expectStructure: true }).findings.map((f) => f.code);
     expect(codesShown).not.toContain("CJK");
     expect(codesShown).toContain("WRONG_TEN_GOD");
+  });
+
+  describe("baseline 60 ca (2026-12-13): Phi Hóa không bị bắt nhầm là TPTC", () => {
+    const run = (text: string, id: string) => evaluateAiOutput(text, charts[id]).findings.map((f) => f.code);
+
+    it.each([
+      "- Đại hạn 25–34 (Phu Thê – Ất Dậu): Kình Dương tọa thủ, Thái Âm Hóa Kỵ từ Phu Thê chiếu Mệnh [F.ZW.PHI_HOA], Đại hạn tại Phu Thê, Lưu niên 2026 Bính Ngọ tại Tật Ách [F.ZW.HOROSCOPE] → Giai đoạn quan trọng",
+      "| Tử Vi: Thái Âm Hóa Kỵ từ Phu Thê chiếu Mệnh | Phu Thê Can Ất → Thái Âm Hóa Kỵ chiếu Mệnh [F.ZW.PHI_HOA] → Hôn nhân, cảm xúc dễ khổ đau",
+      "| Tử Vi: Lưu niên 2026 Bính Ngọ tại Tật Ách, Đại hạn tại Phu Thê | Bính Ngọ (Hỏa/Thổ) vào Tật Ách (Ngọ – Hỏa) – Hỏa khắc Kim (Bản mệnh), Tự Hóa Kỵ của Vũ Khúc [F.ZW.PHI_HOA] chiếu Điền Trạch",
+      "- Rủi ro: Kình Dương tại Phu Thê, Thái Âm Hóa Kỵ chiếu Mệnh, Triệt/Tuần active, Lưu niên 2026 Bính Ngọ tại Tật Ách → Cãi vã",
+    ])("case-004 (Phu Thê Can Ất hóa Kỵ Thái Âm → Mệnh là đúng): %s", (line) => {
+      expect(run(line, "case-004")).toEqual([]);
+    });
+
+    it("case-018: tên Mệnh chủ/Thân chủ không phải sao chiếu", () => {
+      expect(run("- Cục: Thổ Ngũ Cục (Mệnh chủ Vũ Khúc, Thân chủ Thiên Lương) – Cục trung hòa, cần sao cát hội tụ mới phát huy", "case-018")).toEqual([]);
+    });
+
+    it("case-013: bắt Phi Hóa sai (Can Canh hóa Kỵ Thiên Đồng, không phải Tham Lang)", () => {
+      const f = evaluateAiOutput("| Phi Hóa Kỵ chiếu Mệnh từ nhiều cung | - Phụ Mẫu (Canh): Tham Lang Hóa Kỵ → Phụ Mẫu [F.ZW.PHI_HOA]", charts["case-013"]).findings;
+      expect(f.map((x) => x.code)).toEqual(["WRONG_PHI_HOA"]);
+      expect(f[0].message).toBe("Can Canh của cung Phụ Mẫu hóa Kỵ vào Thiên Đồng (→ Phu Thê), không phải Tham Lang.");
+    });
+
+    it("Phi Hóa sai cung đích hoặc sai Can cung", () => {
+      expect(run("Phu Thê (Ất): Thái Âm Hóa Kỵ → Quan Lộc [F.ZW.PHI_HOA]", "case-004")).toEqual(["WRONG_PHI_HOA"]);
+      expect(run("Phu Thê (Can Giáp): Thái Âm Hóa Kỵ → Mệnh", "case-004")).toEqual(["WRONG_PHI_HOA"]);
+      expect(run("Phu Thê (Ất): Thái Âm Hóa Kỵ → Mệnh", "case-004")).toEqual([]);
+    });
+
+    it.each([
+      ["case-007", "Thái Dương Quyền chiếu Quan Lộc (Mão) hỗ trợ sự nghiệp [F.ZW.TPTC.Thân][F.ZW.PHI_HOA]", "TPTC_VIOLATION"],
+      ["case-022", "Thái Dương Hóa Lộc chiếu sang Mệnh (Tam hợp) [F.ZW.TPTC.Mão], [F.ZW.TPTC.Dần]", "TPTC_VIOLATION"],
+      ["case-020", "Bính Hỏa (Tỷ Kiên) trợ thân", "WRONG_TEN_GOD"],
+    ])("%s vẫn bắt lỗi thật", (id, line, code) => {
+      expect(run(line, id)).toContain(code);
+    });
   });
 
   it("errors fail the run, warnings do not", () => {
