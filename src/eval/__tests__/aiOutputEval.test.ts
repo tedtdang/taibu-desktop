@@ -10,7 +10,7 @@ const charts: Record<string, EvalChart> = {};
 
 beforeAll(() => {
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
-  for (const id of ["case-001", "case-017", "case-048"]) {
+  for (const id of ["case-001", "case-002", "case-003", "case-005", "case-017", "case-048"]) {
     charts[id] = computeEvalChart(EVAL_CASES.find((c) => c.id === id)!);
   }
   vi.useRealTimers();
@@ -96,6 +96,52 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
     expect(codes("Bính Hỏa (Thiên Ấn) và Quý Thủy (Chính Tài) đều thấu.", "case-001")).toEqual([]);
     expect(codes("Đại vận Canh Thân tại cung Huynh Đệ.", "case-001")).toEqual([]);
     expect(codes("Thân cư Tài Bạch, Mệnh tại Dậu.", "case-001")).toEqual([]);
+  });
+
+  describe("real nemotron lines from the 2026-12-12 live run", () => {
+    const tptc = (text: string, id: string) =>
+      evaluateAiOutput(text, charts[id]).findings.filter((f) => f.code === "TPTC_VIOLATION");
+
+    it.each([
+      [
+        "case-001",
+        "Tử Vi = tên môn, không phải sao",
+        "- Hai hệ thống đồng thuận: Nhật Chủ/Thổ cần Hỏa (Ấn/Thực Thần) để điều hòa – Tử Vi Mệnh có Thái Dương (Hỏa) + Thiên Lương (Hóa Khoa/Ấn) chiếu Mệnh",
+      ],
+      [
+        "case-001",
+        "'sự nghiệp' là từ thường",
+        "| Hỏa Tinh, Kình Dương | Quan Lộc (Sửu) – Triệt, Đại hạn 83–92 (và chiếu Mệnh) | Sự nghiệp gay gắt, áp lực lớn",
+      ],
+      [
+        "case-003",
+        "phủ định 'Không có … chiếu'",
+        "Không có chính tinh Tử Vi, Liêm Trinh, Thiên Phủ, Tham Lang, Cự Môn, Thiên Cơ, Phá Quân, Vũ Khúc, Thiên Đồng, Thất Sát chiếu hội Mệnh",
+      ],
+      [
+        "case-005",
+        "'phúc đức' là từ thường",
+        "- Tử Vi – Thất Sát tại Phúc Đức (Tỵ – Đối chiếu Tài Bạch) → Phúc đức sâu, biết biến khó thành dễ",
+      ],
+    ])("%s không báo sai: %s", (id, _why, line) => {
+      expect(tptc(line, id)).toEqual([]);
+    });
+
+    it("case-002: xác định đúng cung đích Điền Trạch khi câu bị động", () => {
+      const found = tptc(
+        "Tử Vi xác nhận Điền Trạch (Ngọ) Cự Môn Hóa Quyền – chính là cửa tài chính động, được Tam hợp từ Mệnh (Thiên Phủ) và Tật Ách (Thái Dương) chiếu trợ",
+        "case-002"
+      );
+      expect(found).toHaveLength(1);
+      expect(found[0].message).toMatch(/^Nói cung Mệnh, Thiên Phủ \(ở Mệnh\) chiếu\/hội về Điền Trạch/);
+    });
+
+    it.each([
+      "Tử Vi thấy Thổ Cục gặp Hỏa tinh (Thân chủ) tại Phu Thê và Thái Dương Hóa Lộc tại Huynh Đệ (Tam hợp Mệnh) là sự chiếu trợ Hỏa",
+      "- Văn Khúc (Mệnh chủ) + Văn Xương (Tài Bạch) + Thiên Khôi (Phu Thê) + Tả Phụ (Phụ Mẫu) → Tứ Văn hội tụ → Người có uy tín",
+    ])("case-005 vẫn bắt lỗi thật: %s", (line) => {
+      expect(tptc(line, "case-005")).toHaveLength(1);
+    });
   });
 
   it("errors fail the run, warnings do not", () => {

@@ -65,7 +65,7 @@ export function tenGodOf(dayMaster: string, stem: string): string | undefined {
 }
 
 const CUCS = ["Thủy Nhị Cục", "Mộc Tam Cục", "Kim Tứ Cục", "Thổ Ngũ Cục", "Hỏa Lục Cục"];
-const PALACE_ALIASES: Record<string, string> = { "Giao Hữu": "Nô Bộc", "Sự Nghiệp": "Quan Lộc" };
+const PALACE_ALIASES: Record<string, string> = { "Giao Hữu": "Nô Bộc" };
 const REQUIRED_SECTIONS: string[][] = [
   ["Tổng quan"],
   ["Điểm mạnh", "Cát tinh"],
@@ -78,7 +78,8 @@ const CJK_RE = /[぀-ヿ㐀-䶿一-鿿가-힯豈-﫿]/u;
 const LATEX_RE = /\$[^$\n]*\\[a-zA-Z]+[^$\n]*\$|\\(?:rightarrow|Rightarrow|leftrightarrow|textbf|text|mathrm|frac)(?![a-zA-Z])/;
 const ENGLISH_RE = /(?<![\p{L}])(?:the|and|with|your|energy|career|wealth|element|strong|weak|however)(?![\p{L}])/iu;
 const FACT_ID_RE = /F\.(?:BZ|ZW)\.[A-Z_]+(?:\.[\p{L}]+)?/gu;
-const NEGATION_RE = /(?:không|chẳng|chưa|chả)(?:\s+(?:hề|được|có|trực tiếp))*\s+(?:(?:xung|hợp|hội|củng)\s+)?chiếu/iu;
+const NEGATION_RE = /(?<!(?:Địa|Thiên|địa|thiên)\s)(?<![\p{L}])(?:không|chẳng|chưa|chả)(?![\p{L}])(?!\s+(?:Vong|vong|gian))/iu;
+const STAR_CONTEXT_AFTER_TU_VI = /^\s*(?:\(|[–\-,+&/]|và\s|Hóa|tọa|tại|ở|cư|đóng|thủ|đồng|chiếu|hội|xung|củng|$)/u;
 const WORD_END = "(?![\\p{L}])";
 const CLAIM_RE = /chiếu|hội tụ|quy tụ|hội về/iu;
 
@@ -118,16 +119,15 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
   const palaceNames = ziwei.palaces.map((p) => p.name).filter((n) => n !== "Thân");
   const allNames = [...palaceNames, ...Object.keys(PALACE_ALIASES)];
   const canonical = (n: string) => PALACE_ALIASES[n] ?? n;
-  const palaceRe = new RegExp(`(?<![\\p{L}])(${alt(allNames)})${WORD_END}`, "giu");
+  const palaceRe = new RegExp(`(?<![\\p{L}])(${alt(allNames)})${WORD_END}`, "gu");
   const targetAfterRe = new RegExp(
     `(?:chiếu|hội tụ|quy tụ|hội)\\s+(?:(?:về|vào|tới|đến|lên|thẳng)\\s+)*(?:(?:cung|bản cung)\\s+)?(${alt(allNames)})${WORD_END}`,
-    "iu"
+    "u"
   );
-  const targetBeforeRe = new RegExp(`(${alt(allNames)})${WORD_END}[^]*?(?:được|nhận|có)[^]*?(?:chiếu|hội tụ|quy tụ)`, "iu");
 
   const starPalace = new Map<string, string>();
   for (const p of ziwei.palaces) {
-    for (const s of [...p.majorStars, ...p.minorStars]) starPalace.set(s.name, p.name);
+    for (const st of [...p.majorStars, ...p.minorStars]) starPalace.set(st.name, p.name);
   }
   const starRe = new RegExp(`(?<![\\p{L}])(${alt([...starPalace.keys()])})${WORD_END}`, "gu");
   const tptcByName = new Map(
@@ -137,12 +137,21 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
     ])
   );
 
+  const findTarget = (clause: string): string => {
+    const after = targetAfterRe.exec(clause)?.[1];
+    if (after) return canonical(after);
+    const passive = /(?<![\p{L}])(?:được|(?<!(?:xác|thừa|công|ghi)\s)nhận)(?![\p{L}])/iu.exec(clause);
+    if (passive) {
+      const before = [...clause.slice(0, passive.index).matchAll(palaceRe)].at(-1)?.[1];
+      if (before) return canonical(before);
+    }
+    return /(?<![\p{L}])Mệnh(?![\p{L}])/u.test(clause) ? "Mệnh" : "";
+  };
+
   for (const clause of splitClauses(text)) {
-    if (!CLAIM_RE.test(clause) || NEGATION_RE.test(clause)) continue;
-    const target = canonical(
-      targetAfterRe.exec(clause)?.[1] ??
-        (/(?<![\p{L}])Mệnh(?![\p{L}])/u.test(clause) ? "Mệnh" : targetBeforeRe.exec(clause)?.[1] ?? "")
-    );
+    const claim = CLAIM_RE.exec(clause);
+    if (!claim || NEGATION_RE.test(clause.slice(0, claim.index))) continue;
+    const target = findTarget(clause);
     const allowed = tptcByName.get(target);
     if (!allowed) continue;
 
@@ -152,6 +161,7 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
       if (!allowed.has(name)) offenders.add(`cung ${name}`);
     }
     for (const m of clause.matchAll(starRe)) {
+      if (m[1] === "Tử Vi" && !STAR_CONTEXT_AFTER_TU_VI.test(clause.slice(m.index + m[0].length))) continue;
       const home = starPalace.get(m[1]);
       if (home && !allowed.has(home)) offenders.add(`${m[1]} (ở ${home})`);
     }
