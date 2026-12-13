@@ -3,9 +3,9 @@ import { sanitizeHanViet } from "./hanVietSanitizer";
 export interface OutputLintResult {
   cleanText: string;
   warnings: string[];
+  removedChars: string[];
 }
 
-const CJK_RE = /[぀-ヿ㐀-䶿一-鿿가-힯豈-﫿]/u;
 
 export function lintAiOutput(text: string): OutputLintResult {
   const warnings: string[] = [];
@@ -14,12 +14,12 @@ export function lintAiOutput(text: string): OutputLintResult {
     warnings.push("Đầu ra chứa LaTeX thô (đã tự động chuyển sang Unicode).");
   }
 
-  const { text: sanitized, replaced } = sanitizeHanViet(text);
+  const { text: sanitized, replaced, removed } = sanitizeHanViet(text);
   if (replaced > 0) {
     warnings.push(`Đã chuyển ${replaced} cụm chữ Hán sang Hán-Việt.`);
   }
-  if (CJK_RE.test(sanitized)) {
-    warnings.push("Đầu ra có chứa ký tự chữ Hán chưa chuyển được.");
+  if (removed.length > 0) {
+    warnings.push(`Đã lược bỏ ${removed.length} ký tự Hán/Nhật/Hàn không chuyển được: ${[...new Set(removed)].join(" ")}`);
   }
 
   const cleanText = sanitized
@@ -35,5 +35,5 @@ export function lintAiOutput(text: string): OutputLintResult {
     .replace(/\\mathrm\{([^}]*)\}/g, "$1")
     .replace(/<br\s*\/?>/gi, "\n");
 
-  return { cleanText, warnings };
+  return { cleanText, warnings, removedChars: removed };
 }

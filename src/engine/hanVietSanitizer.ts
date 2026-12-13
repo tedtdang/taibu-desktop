@@ -86,6 +86,8 @@ const GENERAL_TERMS: Record<string, string> = {
   水: "Thủy",
   火: "Hỏa",
   土: "Thổ",
+  秀: "tú",
+  관계: "quan hệ",
   孝: "hiếu",
   扶: "phù",
   厄: "ách",
@@ -392,7 +394,7 @@ const DICTIONARY: Record<string, string> = {
 };
 
 const KEYS = Object.keys(DICTIONARY)
-  .filter((k) => /[㐀-鿿]/u.test(k))
+  .filter((k) => /[\u3400-\u9fff\uac00-\ud7af]/u.test(k))
   .sort((a, b) => b.length - a.length);
 const TERM_RE = new RegExp(KEYS.map((k) => k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|"), "gu");
 const WORDISH = /[\p{L}\p{N})\]]/u;
@@ -401,7 +403,10 @@ const CJK_CHAR = /[\u3400-\u9fff]/u;
 export interface SanitizeResult {
   text: string;
   replaced: number;
+  removed: string[];
 }
+
+const LEFTOVER_RE = /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uac00-\ud7af\uf900-\ufaff]+/gu;
 
 export function sanitizeHanViet(input: string): SanitizeResult {
   let replaced = 0;
@@ -414,5 +419,18 @@ export function sanitizeHanViet(input: string): SanitizeResult {
     const trail = /[\p{L}\p{N}(]/u.test(after) ? " " : "";
     return `${lead}${vi}${trail}`;
   });
-  return { text, replaced };
+  const removed: string[] = [];
+  const cleaned = text
+    .replace(LEFTOVER_RE, (match) => {
+      removed.push(...match);
+      return "";
+    })
+    .replace(/[ \t]{2,}/g, (spaces, offset: number, whole: string) =>
+      offset === 0 || whole[offset - 1] === "\n" ? spaces : " "
+    )
+    .replace(/ +([,.;:!?)])/g, "$1")
+    .replace(/\( +/g, "(")
+    .replace(/\(\)/g, "")
+    .replace(/[ \t]+$/gm, "");
+  return { text: cleaned, replaced, removed };
 }

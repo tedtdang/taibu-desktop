@@ -80,7 +80,7 @@ flowchart TD
 - `src/engine/outputLinter.ts` — `lintAiOutput(text)` stripping raw LaTeX arrows/commands/HTML `<br>` and flagging any CJK characters.
 - `src/lib/buildInfo.ts` — Build-time versions (`__APP_VERSION__`, `__IZTRO_VERSION__`, `__LUNAR_JS_VERSION__` via Vite `define` in `vite.config.ts`), FNV-1a knowledge fingerprint, and `formatPrintFooter()` for the PDF footer. Tests in `src/lib/__tests__/buildInfo.test.ts` (4).
 - `src/engine/promptBuilder.ts` — `buildSystemPrompt()` shared by `ChatPanel` and the live eval (identical prompts); ends with `OUTPUT_CONTRACT_PROMPT` (strict output rules, placed last on purpose).
-- `src/engine/hanVietSanitizer.ts` — converts leaked Chinese terms to Hán-Việt using all `translations.ts` maps + general terms; run inside `lintAiOutput`.
+- `src/engine/hanVietSanitizer.ts` — converts leaked Chinese terms to Hán-Việt using all `translations.ts` maps + general terms, then strips any remaining Han/Kana/Hangul from displayed text (reported as `removedChars`); run inside `lintAiOutput`.
 - `src/engine/tenGods.ts` — element/polarity Ten God rule used for `F.BZ.TEN_GODS` and the evaluator.
 - `src/engine/aiOutputEval.ts` — `evaluateAiOutput(text, {bazi, ziwei, facts})`: Gate 3 contract checker (CJK, LaTeX, unknown Fact IDs, wrong pillar/Nhật chủ/Cục/Thập Thần/cung Thân, Vượng/Nhược contradicting `F.BZ.STRENGTH`, TPTC violations incl. "hội tụ", 4-section structure).
 - `src/eval/` — 60-case eval suite: `cases.ts` (Lập Xuân, Tiết, Tết gap, Dạ Tý/Tảo Tý, leap months, hour edges, 1901–2099, gender pairs), `snapshot.ts`, `goldens/case-NNN.json`, `fixtures/*.golden.md` (golden AI outputs), tests in `__tests__/` (149).
@@ -157,7 +157,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **180/180 passed**
+- `npm test`: **181/181 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**

@@ -160,6 +160,13 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
     expect(lintAiOutput("lòng孝, sinh扶 Nhật chủ, giải厄").cleanText).toBe("lòng hiếu, sinh phù Nhật chủ, giải ách");
   });
 
+  it("third live run: Korean and unmapped characters never reach the user", () => {
+    expect(lintAiOutput("Linh hoạt thích nghi; 즐 cuộc sống; từ thiện").cleanText).toBe("Linh hoạt thích nghi; cuộc sống; từ thiện");
+    expect(lintAiOutput("hoặc 관계 cha con không quá thân mật.").cleanText).toBe("hoặc quan hệ cha con không quá thân mật.");
+    expect(lintAiOutput("Hóa Khoa (Khí秀) chứ không phải").cleanText).toBe("Hóa Khoa (Khí tú) chứ không phải");
+    expect(lintAiOutput("| a 鬼 | b |\n  - thụt lề").cleanText).toBe("| a | b |\n  - thụt lề");
+  });
+
   it("app-side Hán-Việt cleanup removes every leaked character from the real answer", () => {
     const shown = lintAiOutput(live001).cleanText;
     const codesShown = evaluateAiOutput(shown, charts["case-001"], { expectStructure: true }).findings.map((f) => f.code);

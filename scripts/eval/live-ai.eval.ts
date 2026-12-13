@@ -131,6 +131,7 @@ interface CaseReport {
   label: string;
   model?: string;
   rawCjk?: number;
+  removedChars?: string[];
   error?: string;
   result?: AiOutputEvalResult;
 }
@@ -161,10 +162,10 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
         : await complete(systemPrompt);
       writeFileSync(join(outDir, "outputs", `${c.id}.md`), `${content}\n`);
       const rawCjk = content.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/gu)?.length ?? 0;
-      const shown = lintAiOutput(content).cleanText;
+      const { cleanText: shown, removedChars } = lintAiOutput(content);
       writeFileSync(join(outDir, "outputs", `${c.id}.shown.md`), `${shown}\n`);
       const result = evaluateAiOutput(shown, chart, { expectStructure: true });
-      reports.push({ id: c.id, label: c.label, model, rawCjk, result });
+      reports.push({ id: c.id, label: c.label, model, rawCjk, removedChars, result });
       consecutiveApiFails = 0;
       console.log(`${result.passed ? "✓" : "✗"} ${c.id} [${model}] lỗi=${result.errors} cảnh báo=${result.warnings} chữ Hán thô=${rawCjk}`);
     } catch (err) {
@@ -194,6 +195,9 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
     `- Lỗi gọi API: ${reports.length - scored.length}`,
     `- Chữ Hán trong output thô (trước khi app tự chuyển Hán-Việt): ${scored.reduce((n, r) => n + (r.rawCjk ?? 0), 0)} ký tự ở ${scored.filter((r) => (r.rawCjk ?? 0) > 0).length}/${scored.length} ca`,
     "- Điểm chấm trên văn bản người dùng thấy (sau `lintAiOutput`).",
+    `- Ký tự bị lược bỏ vì chưa có trong từ điển Hán-Việt: ${
+      [...new Set(scored.flatMap((r) => r.removedChars ?? []))].join(" ") || "không có"
+    }`,
     "",
     "| Mã | Số lần |",
     "|---|---|",
@@ -202,6 +206,7 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
     "## Chi tiết",
     ...reports.flatMap((r) => [
       `### ${r.id} — ${r.label} ${r.error ? "⚠️" : r.result!.passed ? "✅" : "❌"}${r.model ? ` (\`${r.model}\`)` : ""}${r.rawCjk ? ` · chữ Hán thô: ${r.rawCjk}` : ""}`,
+      ...(r.removedChars?.length ? [`- [info] Lược bỏ: ${r.removedChars.join(" ")}`] : []),
       ...(r.error ? [`- Lỗi gọi API: ${r.error}`] : r.result!.findings.map((f) => `- [${f.severity}] ${f.code}: ${f.message}${f.excerpt ? ` — "${f.excerpt}"` : ""}`)),
       "",
     ]),

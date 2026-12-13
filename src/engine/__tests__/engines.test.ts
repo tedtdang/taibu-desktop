@@ -188,8 +188,9 @@ describe("Bát Tự & Tử Vi Engines", () => {
     ]);
 
     const leaked = lintAiOutput("Nhâm (壬水) sinh, Mộc (Ất)透 ra, tài庫, 鬼");
-    expect(leaked.cleanText).toBe("Nhâm (Nhâm Thủy) sinh, Mộc (Ất) thấu ra, tài khố, 鬼");
-    expect(leaked.warnings).toContain("Đầu ra có chứa ký tự chữ Hán chưa chuyển được.");
+    expect(leaked.cleanText).toBe("Nhâm (Nhâm Thủy) sinh, Mộc (Ất) thấu ra, tài khố,");
+    expect(leaked.removedChars).toEqual(["鬼"]);
+    expect(leaked.warnings).toContain("Đã lược bỏ 1 ký tự Hán/Nhật/Hàn không chuyển được: 鬼");
   });
 
   it("computes Vietnamese Tuần, Triệt (2 palaces each) and Vòng Thái Tuế 12 stars", () => {
