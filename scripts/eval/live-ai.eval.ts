@@ -61,6 +61,7 @@ const palace = env.EVAL_PALACE;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class RetryableError extends Error {}
+class FatalError extends Error {}
 
 async function callModel(model: string, systemPrompt: string, userContent: string): Promise<{ content: string; model: string }> {
   for (let attempt = 1; ; attempt++) {
@@ -111,7 +112,9 @@ async function callModel(model: string, systemPrompt: string, userContent: strin
       continue;
     }
     const detail = `${model}: HTTP ${resp.status} ${(await resp.text()).slice(0, 200)}`;
-    if ([401, 403].includes(resp.status)) throw new Error(detail);
+    if ([401, 403].includes(resp.status) || /api key|authorization header|PERMISSION_DENIED|UNAUTHENTICATED/i.test(detail)) {
+      throw new FatalError(`Lỗi xác thực — kiểm tra EVAL_API_KEY. ${detail}`);
+    }
     if (resp.status !== 429 && resp.status < 500) throw new RetryableError(detail);
     if (attempt >= retries) throw new RetryableError(detail);
     await sleep(Number(resp.headers.get("retry-after")) * 1000 || 10_000 * attempt);
@@ -153,6 +156,10 @@ interface CaseReport {
 }
 
 it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () => {
+  if (!rescoreDir && !apiKey && !baseUrl.includes("workers.dev")) {
+    throw new Error(`EVAL_API_KEY đang rỗng nhưng EVAL_BASE_URL=${baseUrl} cần khóa. Đặt khóa ở một lệnh riêng rồi chạy lại.`);
+  }
+  if (!rescoreDir) console.log(`Endpoint: ${baseUrl} | khóa: ${apiKey ? `${apiKey.slice(0, 4)}…(${apiKey.length} ký tự)` : "không có"}`);
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
   const charts = new Map<string, EvalChart>(cases.map((c) => [c.id, computeEvalChart(c)]));
   vi.useRealTimers();
@@ -185,6 +192,7 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
       consecutiveApiFails = 0;
       console.log(`${result.passed ? "✓" : "✗"} ${c.id} [${model}] lỗi=${result.errors} cảnh báo=${result.warnings} chữ Hán thô=${rawCjk}`);
     } catch (err) {
+      if (err instanceof FatalError) throw err;
       reports.push({ id: c.id, label: c.label, error: err instanceof Error ? err.message : String(err) });
       console.log(`! ${c.id} ${reports.at(-1)!.error}`);
       if (++consecutiveApiFails >= maxApiFails) {
