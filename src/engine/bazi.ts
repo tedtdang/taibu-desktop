@@ -59,7 +59,7 @@ function getSolarAndLunar(input: BirthInput) {
   return { solar, lunar: solar.getLunar() };
 }
 
-export function calculateBazi(input: BirthInput): BaziChart {
+export function calculateBazi(input: BirthInput, targetYear?: number): BaziChart {
   const { solar, lunar } = getSolarAndLunar(input);
   const eightChar = lunar.getEightChar();
   // Roll over day pillar at 23:00-23:59 (sect=1) to stay synchronized with Tử Vi
@@ -211,9 +211,10 @@ export function calculateBazi(input: BirthInput): BaziChart {
     }
   });
 
-  const now = new Date();
-  const currentSolar = Solar.fromYmdHms(now.getFullYear(), 6, 15, 12, 0, 0);
-  const currentYearGanZhi = translateGanZhi(currentSolar.getLunar().getYearInGanZhiExact());
+  const yearlyYear = targetYear ?? new Date().getFullYear();
+  const yearlyGanZhi = translateGanZhi(
+    Solar.fromYmdHms(yearlyYear, 6, 15, 12, 0, 0).getLunar().getYearInGanZhiExact()
+  );
 
   const prevJie = lunar.getPrevJie();
   const nextJie = lunar.getNextJie();
@@ -231,7 +232,8 @@ export function calculateBazi(input: BirthInput): BaziChart {
     pillars,
     elementCounts,
     weightedElementCounts,
-    currentYearGanZhi,
+    yearlyYear,
+    yearlyGanZhi,
     dayun,
     startAgeText,
   };

@@ -52,7 +52,8 @@ export interface BaziChart {
   pillars: [BaziPillar, BaziPillar, BaziPillar, BaziPillar];
   elementCounts: Record<ElementName, number>;
   weightedElementCounts: Record<ElementName, number>;
-  currentYearGanZhi: string;
+  yearlyYear: number;
+  yearlyGanZhi: string;
   dayun: BaziDayunItem[];
   startAgeText: string;
 }

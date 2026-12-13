@@ -204,4 +204,19 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(tuanPalaces.map((p) => p.earthlyBranch).sort()).toEqual(["Dậu", "Thân"]);
     expect(trietPalaces.map((p) => p.earthlyBranch).sort()).toEqual(["Mùi", "Ngọ"]);
   });
+
+  it("syncs F.BZ.YEARLY with the selected target year used by F.ZW.HOROSCOPE", () => {
+    const profile: Profile = {
+      id: "p2",
+      name: "Năm xem 2030",
+      birth: { year: 1995, month: 8, day: 15, hour: 10, minute: 30, gender: "male", isLunar: false, isLeapMonth: false },
+      createdAt: "2026-11-26T00:00:00Z",
+    };
+    const ctx = buildChartContext(profile, calculateBazi(profile.birth, 2030), calculateZiwei(profile.birth, 2030));
+    expect(ctx).toContain("[F.BZ.YEARLY] **Lưu Niên năm 2030:** Canh Tuất");
+    expect(ctx).toMatch(/\[F\.ZW\.HOROSCOPE\] \*\*Vận hạn năm 2030 .*Lưu niên Canh Tuất/);
+
+    const thisYear = new Date().getFullYear();
+    expect(calculateBazi(profile.birth).yearlyYear).toBe(thisYear);
+  });
 });

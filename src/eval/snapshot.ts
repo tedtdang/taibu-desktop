@@ -11,7 +11,7 @@ export interface EvalChart {
 }
 
 export function computeEvalChart(evalCase: EvalCase): EvalChart {
-  const bazi = calculateBazi(evalCase.input);
+  const bazi = calculateBazi(evalCase.input, EVAL_TARGET_YEAR);
   const ziwei = calculateZiwei(evalCase.input, EVAL_TARGET_YEAR);
   return { bazi, ziwei, facts: buildChartFacts(bazi, ziwei) };
 }
@@ -52,7 +52,7 @@ export function snapshotEvalChart(evalCase: EvalCase, { bazi, ziwei, facts }: Ev
       weightedElementCounts: bazi.weightedElementCounts,
       startAge: bazi.startAgeText,
       dayun: bazi.dayun.map((d) => `${d.startAge}t ${d.startYear}–${d.endYear} ${d.stemBranch} [${d.stemTenGod}]`),
-      currentYearGanZhi: bazi.currentYearGanZhi,
+      yearly: `${bazi.yearlyYear} ${bazi.yearlyGanZhi}`,
     },
     facts: {
       strength: `${facts.bazi.strengthLabel} ${facts.bazi.supportScore}/${facts.bazi.supportScore + facts.bazi.drainScore}`,

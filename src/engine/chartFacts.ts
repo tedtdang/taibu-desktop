@@ -57,7 +57,8 @@ export interface ChartFacts {
     interactionsId: "F.BZ.INTERACTIONS";
     interactions: string[];
     yearlyId: "F.BZ.YEARLY";
-    currentYearGanZhi: string;
+    yearlyYear: number;
+    yearlyGanZhi: string;
   };
   ziwei: {
     tptcByPalace: Array<{
@@ -146,7 +147,8 @@ export function buildChartFacts(bazi: BaziChart, ziwei: ZiweiChart): ChartFacts 
       interactionsId: "F.BZ.INTERACTIONS",
       interactions,
       yearlyId: "F.BZ.YEARLY",
-      currentYearGanZhi: bazi.currentYearGanZhi,
+      yearlyYear: bazi.yearlyYear,
+      yearlyGanZhi: bazi.yearlyGanZhi,
     },
     ziwei: {
       tptcByPalace,

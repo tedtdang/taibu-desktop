@@ -72,9 +72,9 @@ flowchart TD
 - `src/types/chart.ts` — Core TypeScript interfaces (`BirthInput`, `Profile`, `BaziChart`, `ZiweiChart`, `AppSettings`, `ChatMessage`, `AiProvider`).
 - `src/types/lunar-javascript.d.ts` — Module declaration for `lunar-javascript`.
 - `src/engine/translations.ts` — Full Vietnamese mappings (Can, Chi, Ngũ Hành, Thập Thần, 12 Trường Sinh, 12 Cung, Chính/Phụ Tinh including `空亡`, 24 Tiết Khí, 30 Nạp Âm).
-- `src/engine/bazi.ts` — `calculateBazi(input: BirthInput): BaziChart` using `lunar-javascript`. Validates lunar leap months via `LunarYear.fromYear(y).getLeapMonth()`, uses `setSect(1)`, computes real `stemTenGod` for Đại Vận, `elementCounts` (8 exposed), `weightedElementCounts` (Thiên Can + Nguyệt Lệnh + Tàng Can), and `currentYearGanZhi`.
+- `src/engine/bazi.ts` — `calculateBazi(input: BirthInput, targetYear?: number): BaziChart` using `lunar-javascript`. Validates lunar leap months via `LunarYear.fromYear(y).getLeapMonth()`, uses `setSect(1)`, computes real `stemTenGod` for Đại Vận, `elementCounts` (8 exposed), `weightedElementCounts` (Thiên Can + Nguyệt Lệnh + Tàng Can), and `yearlyYear`/`yearlyGanZhi` (Lưu Niên of the selected target year, same as Tử Vi).
 - `src/engine/ziwei.ts` — `calculateZiwei(input: BirthInput, targetYear?: number): ZiweiChart` using `iztro` (`yearDivide: 'normal'`, `horoscopeDivide: 'normal'`, `fixLeap: true`). Computes Vietnamese **Tuần** (2 adjacent palaces), **Triệt** (2 adjacent palaces), and **Vòng Thái Tuế** (12 fixed stars).
-- `src/engine/chartFacts.ts` — `buildChartFacts(bazi, ziwei): ChartFacts` producing `F.BZ.STRENGTH` (Vượng/Trung bình/Nhược + score), `F.BZ.INTERACTIONS` (Lục hợp, Lục xung, Tam hợp, Bán hợp, Tam hình), `F.BZ.YEARLY`, and `F.ZW.TPTC.<Chi>` for **all 12 palaces**.
+- `src/engine/chartFacts.ts` — `buildChartFacts(bazi, ziwei): ChartFacts` producing `F.BZ.STRENGTH` (Vượng/Trung bình/Nhược + score), `F.BZ.INTERACTIONS` (Lục hợp, Lục xung, Tam hợp, Bán hợp, Tam hình), `F.BZ.YEARLY` (target year), and `F.ZW.TPTC.<Chi>` for **all 12 palaces**.
 - `src/engine/contextBuilder.ts` — `buildChartContext(profile, bazi, ziwei): string` serializing `ChartFacts` + both charts into structured Vietnamese Markdown for AI prompts.
 - `src/engine/knowledgeBase.ts` — Built-in `CLASSIC_KNOWLEDGE_PROMPT` (language rules, TPTC rule, conflict-handling rule, Nam Phái + Bắc Phái Tứ Hóa essentials).
 - `src/engine/outputLinter.ts` — `lintAiOutput(text)` stripping raw LaTeX arrows/commands/HTML `<br>` and flagging any CJK characters.
@@ -155,7 +155,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **162/162 passed**
+- `npm test`: **163/163 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**
@@ -168,7 +168,7 @@ Current verified baseline (tip of `main`):
 2. **Verify Automation Enablement:** Confirm `Weekly Tử Vi & Bát Tự Knowledge Sync` is toggled **Enabled** in Antigravity Automations Dashboard.
 3. **Open Tasks in `_docs/02-tasks.md`:**
    - `[K]` Run `npm run eval:ai` locally and record the baseline (proxy is unreachable from cloud agents).
-   - `[A]` Sync `F.BZ.YEARLY` with the selected target year; apply Dạ Tý to `BaziChart.lunarDateText` (see P6 in `02-tasks.md`).
+   - `[A]` Apply Dạ Tý to `BaziChart.lunarDateText` (see P6 in `02-tasks.md`).
    - `[B]` Surface `evaluateAiOutput` findings in `ChatPanel`.
    - `[A]` Set up Windows `.exe` code signing via GitHub Actions.
 4. **Optional Improvements Identified in Audit:**

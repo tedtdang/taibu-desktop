@@ -28,5 +28,5 @@
 - [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions.
 
 ## P6 — Phát hiện từ bộ eval (2026-12-12)
-- [ ] `[A]` `F.BZ.YEARLY` luôn lấy năm hiện tại trong khi `F.ZW.HOROSCOPE` theo năm xem do người dùng chọn → ngữ cảnh AI lệch năm khi đổi năm xem. Truyền `targetYear` vào `calculateBazi`.
+- [x] `[A]` `F.BZ.YEARLY` luôn lấy năm hiện tại trong khi `F.ZW.HOROSCOPE` theo năm xem do người dùng chọn → ngữ cảnh AI lệch năm khi đổi năm xem. Truyền `targetYear` vào `calculateBazi`.
 - [ ] `[A]` `BaziChart.lunarDateText` chưa áp dụng Dạ Tý (23:30 hiện "27 tháng 9", Tử Vi "28 tháng 9"); hiện chưa hiển thị/gửi AI nên mức độ thấp.

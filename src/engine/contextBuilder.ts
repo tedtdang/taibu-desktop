@@ -74,7 +74,7 @@ export function buildChartContext(
     `- **Ngũ hành (có trọng số Nguyệt Lệnh + Tàng Can):** ${weightedElementsLine}`,
     `- [${facts.bazi.strengthId}] **Vượng/Nhược ước tính:** ${facts.bazi.strengthLabel} (${facts.bazi.strengthReason})`,
     `- [${facts.bazi.interactionsId}] **Tương tác Địa Chi:** ${facts.bazi.interactions.length > 0 ? facts.bazi.interactions.join("; ") : "Không có xung/hợp/hình nổi bật"}`,
-    `- [${facts.bazi.yearlyId}] **Lưu Niên hiện tại:** ${facts.bazi.currentYearGanZhi}`,
+    `- [${facts.bazi.yearlyId}] **Lưu Niên năm ${facts.bazi.yearlyYear}:** ${facts.bazi.yearlyGanZhi}`,
     `- **Đại vận:** ${dayunLine}`,
     "",
     `### 2. TỬ VI ĐẨU SỐ (Lịch Âm - Tuần/Triệt & Vòng Thái Tuế Việt Nam)`,

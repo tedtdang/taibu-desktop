@@ -90,7 +90,7 @@ describe("Gate 2 — 60 golden charts", () => {
       }
 
       expect(ziwei.horoscope?.yearlyYear).toBe(2026);
-      expect(bazi.currentYearGanZhi).toBe("Bính Ngọ");
+      expect(`${bazi.yearlyYear} ${bazi.yearlyGanZhi}`).toBe("2026 Bính Ngọ");
     });
   });
 });

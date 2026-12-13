@@ -107,14 +107,14 @@ export default function App() {
   const baziResult = useMemo(() => {
     if (!activeProfile) return { chart: null, error: null as string | null };
     try {
-      return { chart: calculateBazi(activeProfile.birth), error: null as string | null };
+      return { chart: calculateBazi(activeProfile.birth, targetYear), error: null as string | null };
     } catch (err) {
       return {
         chart: null,
         error: err instanceof Error ? err.message : "Không thể lập lá số Bát Tự.",
       };
     }
-  }, [activeProfile]);
+  }, [activeProfile, targetYear]);
 
   const ziweiResult = useMemo(() => {
     if (!activeProfile) return { chart: null, error: null as string | null };
