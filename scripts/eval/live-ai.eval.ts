@@ -5,8 +5,9 @@
  *   EVAL_LIMIT=5 EVAL_MODEL=openrouter/free npm run eval:ai
  *   EVAL_BASE_URL=https://openrouter.ai/api/v1 EVAL_API_KEY=sk-... npm run eval:ai
  *
- * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL, EVAL_CASES (case-001,case-017),
- * EVAL_LIMIT, EVAL_DELAY_MS (mặc định 4000), EVAL_MIN_PASS (mặc định 0.9), EVAL_PROMPT.
+ * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL (danh sách dự phòng, cách nhau bởi dấu phẩy;
+ * mặc định "<model app>,openrouter/free"), EVAL_CASES (case-001,case-017), EVAL_LIMIT, EVAL_DELAY_MS (4000),
+ * EVAL_RETRIES (2 lần/model), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
  * Kết quả: eval-reports/<thời điểm>/report.md, report.json và output thô từng ca.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -23,7 +24,12 @@ import { DEFAULT_SETTINGS } from "../../src/lib/tauriApi";
 const env = process.env;
 const baseUrl = (env.EVAL_BASE_URL ?? DEFAULT_SETTINGS.baseUrl).replace(/\/+$/, "");
 const apiKey = env.EVAL_API_KEY ?? "";
-const model = env.EVAL_MODEL ?? DEFAULT_SETTINGS.model;
+const models = (env.EVAL_MODEL ?? `${DEFAULT_SETTINGS.model},openrouter/free`)
+  .split(",")
+  .map((s) => s.trim())
+  .filter(Boolean);
+const retries = Math.max(1, Number(env.EVAL_RETRIES ?? 2));
+const maxApiFails = Math.max(1, Number(env.EVAL_MAX_API_FAILS ?? 3));
 const delayMs = Number(env.EVAL_DELAY_MS ?? 4000);
 const minPass = Number(env.EVAL_MIN_PASS ?? 0.9);
 const userPrompt = env.EVAL_PROMPT ?? "Luận giải tổng quan lá số này theo đúng cấu trúc 4 phần.";
@@ -32,7 +38,9 @@ const cases = EVAL_CASES.filter((c) => !wanted || wanted.includes(c.id)).slice(0
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-async function complete(systemPrompt: string): Promise<string> {
+class RetryableError extends Error {}
+
+async function callModel(model: string, systemPrompt: string): Promise<{ content: string; model: string }> {
   for (let attempt = 1; ; attempt++) {
     const resp = await fetch(`${baseUrl}/chat/completions`, {
       method: "POST",
@@ -50,25 +58,45 @@ async function complete(systemPrompt: string): Promise<string> {
       signal: AbortSignal.timeout(180_000),
     });
     if (resp.ok) {
-      const data = (await resp.json()) as { choices?: Array<{ message?: { content?: string } }> };
+      const data = (await resp.json()) as { model?: string; choices?: Array<{ message?: { content?: string } }> };
       const content = data.choices?.[0]?.message?.content?.trim();
-      if (!content) throw new Error("Phản hồi rỗng từ model.");
-      return content;
+      if (!content) throw new RetryableError(`${model}: phản hồi rỗng`);
+      return { content, model: data.model ?? model };
     }
-    const retryable = resp.status === 429 || resp.status >= 500;
-    if (!retryable || attempt >= 3) throw new Error(`HTTP ${resp.status}: ${(await resp.text()).slice(0, 300)}`);
-    await sleep(Number(resp.headers.get("retry-after")) * 1000 || 15_000 * attempt);
+    const detail = `${model}: HTTP ${resp.status} ${(await resp.text()).slice(0, 200)}`;
+    if (resp.status !== 429 && resp.status < 500) throw new Error(detail);
+    if (attempt >= retries) throw new RetryableError(detail);
+    await sleep(Number(resp.headers.get("retry-after")) * 1000 || 10_000 * attempt);
   }
+}
+
+let activeModel = 0;
+
+async function complete(systemPrompt: string): Promise<{ content: string; model: string }> {
+  let lastError: unknown;
+  for (let i = activeModel; i < models.length; i++) {
+    try {
+      const result = await callModel(models[i], systemPrompt);
+      if (i !== activeModel) console.log(`→ chuyển sang model dự phòng ${models[i]}`);
+      activeModel = i;
+      return result;
+    } catch (err) {
+      lastError = err;
+      if (!(err instanceof RetryableError)) throw err;
+    }
+  }
+  throw lastError;
 }
 
 interface CaseReport {
   id: string;
   label: string;
+  model?: string;
   error?: string;
   result?: AiOutputEvalResult;
 }
 
-it(`live AI eval: ${cases.length} ca, model ${model}`, async () => {
+it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () => {
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
   const charts = new Map<string, EvalChart>(cases.map((c) => [c.id, computeEvalChart(c)]));
   vi.useRealTimers();
@@ -78,6 +106,8 @@ it(`live AI eval: ${cases.length} ca, model ${model}`, async () => {
   mkdirSync(join(outDir, "outputs"), { recursive: true });
 
   const reports: CaseReport[] = [];
+  let consecutiveApiFails = 0;
+  let aborted = false;
   for (const [i, c] of cases.entries()) {
     const chart = charts.get(c.id)!;
     const profile = { id: c.id, name: c.label, birth: c.input, createdAt: EVAL_FROZEN_NOW.toISOString() };
@@ -87,14 +117,20 @@ it(`live AI eval: ${cases.length} ca, model ${model}`, async () => {
       chartContext: buildChartContext(profile, chart.bazi, chart.ziwei),
     });
     try {
-      const output = await complete(systemPrompt);
-      writeFileSync(join(outDir, "outputs", `${c.id}.md`), `${output}\n`);
-      const result = evaluateAiOutput(output, chart, { expectStructure: true });
-      reports.push({ id: c.id, label: c.label, result });
-      console.log(`${result.passed ? "✓" : "✗"} ${c.id} lỗi=${result.errors} cảnh báo=${result.warnings}`);
+      const { content, model } = await complete(systemPrompt);
+      writeFileSync(join(outDir, "outputs", `${c.id}.md`), `${content}\n`);
+      const result = evaluateAiOutput(content, chart, { expectStructure: true });
+      reports.push({ id: c.id, label: c.label, model, result });
+      consecutiveApiFails = 0;
+      console.log(`${result.passed ? "✓" : "✗"} ${c.id} [${model}] lỗi=${result.errors} cảnh báo=${result.warnings}`);
     } catch (err) {
       reports.push({ id: c.id, label: c.label, error: err instanceof Error ? err.message : String(err) });
       console.log(`! ${c.id} ${reports.at(-1)!.error}`);
+      if (++consecutiveApiFails >= maxApiFails) {
+        aborted = true;
+        console.log(`\nDừng sớm: ${maxApiFails} ca liên tiếp lỗi API (model đang bị giới hạn?). Thử lại sau hoặc đổi EVAL_MODEL.`);
+        break;
+      }
     }
     if (i < cases.length - 1) await sleep(delayMs);
   }
@@ -108,7 +144,8 @@ it(`live AI eval: ${cases.length} ca, model ${model}`, async () => {
   const md = [
     `# Báo cáo eval AI — ${stamp}`,
     "",
-    `- Model: \`${model}\` qua \`${baseUrl}\``,
+    `- Model: \`${models.join(" → ")}\` qua \`${baseUrl}\`; đã dùng: ${[...new Set(scored.map((r) => r.model))].map((m) => `\`${m}\``).join(", ") || "-"}`,
+    ...(aborted ? [`- ⚠️ Dừng sớm sau ${maxApiFails} ca lỗi API liên tiếp (${reports.length}/${cases.length} ca đã chạy)`] : []),
     `- Đạt: **${passed}/${scored.length}** (${Math.round(passRate * 100)}%), ngưỡng ${Math.round(minPass * 100)}%`,
     `- Lỗi gọi API: ${reports.length - scored.length}`,
     "",
@@ -118,13 +155,13 @@ it(`live AI eval: ${cases.length} ca, model ${model}`, async () => {
     "",
     "## Chi tiết",
     ...reports.flatMap((r) => [
-      `### ${r.id} — ${r.label} ${r.error ? "⚠️" : r.result!.passed ? "✅" : "❌"}`,
+      `### ${r.id} — ${r.label} ${r.error ? "⚠️" : r.result!.passed ? "✅" : "❌"}${r.model ? ` (\`${r.model}\`)` : ""}`,
       ...(r.error ? [`- Lỗi gọi API: ${r.error}`] : r.result!.findings.map((f) => `- [${f.severity}] ${f.code}: ${f.message}${f.excerpt ? ` — "${f.excerpt}"` : ""}`)),
       "",
     ]),
   ].join("\n");
   writeFileSync(join(outDir, "report.md"), md);
-  writeFileSync(join(outDir, "report.json"), JSON.stringify({ model, baseUrl, passRate, reports }, null, 2));
+  writeFileSync(join(outDir, "report.json"), JSON.stringify({ models, baseUrl, passRate, aborted, reports }, null, 2));
   console.log(`\nĐạt ${passed}/${scored.length}. Báo cáo: ${join(outDir, "report.md")}`);
 
   expect(scored.length, "Không chấm được ca nào (lỗi mạng/API?)").toBeGreaterThan(0);
