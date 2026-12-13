@@ -8,6 +8,8 @@
  * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL (danh sách dự phòng, cách nhau bởi dấu phẩy;
  * mặc định "<model app>,openrouter/free"), EVAL_CASES (case-001,case-017), EVAL_LIMIT, EVAL_DELAY_MS (4000),
  * EVAL_RETRIES (2 lần/model), EVAL_REASONING (none = effort none [mặc định], off = enabled:false, omit = không gửi, hoặc low|medium|high), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
+ * Gemini: EVAL_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai (tự gửi reasoning_effort; "none" → "minimal").
+ * EVAL_MAX_TOKENS (mặc định 4096, Gemini 8192).
  * EVAL_FROM=case-025: bỏ qua các ca trước (chạy tiếp sau khi bị dừng). EVAL_TIMEOUT_MS (mặc định 300000).
  * EVAL_PALACE="Quan Lộc": dùng prompt luận cung 4 bước thay cho prompt tổng quan.
  * EVAL_RESCORE=eval-reports/<thư mục cũ>: chấm lại output đã lưu bằng bộ chấm mới, không gọi model.
@@ -35,8 +37,14 @@ const models = (env.EVAL_MODEL ?? `${DEFAULT_SETTINGS.model},openrouter/free`)
   .filter(Boolean);
 const retries = Math.max(1, Number(env.EVAL_RETRIES ?? 2));
 const reasoningMode = env.EVAL_REASONING ?? "none";
-const reasoningParam =
-  reasoningMode === "omit" ? undefined : reasoningMode === "off" ? { enabled: false } : { effort: reasoningMode };
+const isGemini = baseUrl.includes("generativelanguage.googleapis.com");
+const maxTokens = Number(env.EVAL_MAX_TOKENS ?? (isGemini ? 8192 : 4096));
+const reasoningFields: Record<string, unknown> =
+  reasoningMode === "omit"
+    ? {}
+    : isGemini
+      ? { reasoning_effort: reasoningMode === "none" || reasoningMode === "off" ? "minimal" : reasoningMode }
+      : { reasoning: reasoningMode === "off" ? { enabled: false } : { effort: reasoningMode } };
 const maxApiFails = Math.max(1, Number(env.EVAL_MAX_API_FAILS ?? 3));
 const delayMs = Number(env.EVAL_DELAY_MS ?? 4000);
 const minPass = Number(env.EVAL_MIN_PASS ?? 0.9);
@@ -65,8 +73,8 @@ async function callModel(model: string, systemPrompt: string, userContent: strin
           model,
           stream: false,
           temperature: 0.3,
-          max_tokens: 4096,
-          ...(reasoningParam ? { reasoning: reasoningParam } : {}),
+          max_tokens: maxTokens,
+          ...reasoningFields,
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userContent },
