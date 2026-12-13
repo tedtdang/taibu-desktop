@@ -13,6 +13,8 @@ export type AiEvalCode =
   | "WRONG_PILLAR"
   | "WRONG_DAY_MASTER"
   | "WRONG_CUC"
+  | "WRONG_TEN_GOD"
+  | "WRONG_BODY_PALACE"
   | "STRENGTH_CONTRADICTION"
   | "TPTC_VIOLATION"
   | "MISSING_SECTION";
@@ -44,6 +46,24 @@ export interface AiOutputEvalOptions {
 
 const STEMS = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
 const BRANCHES = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
+const ELEMENTS = ["Mộc", "Hỏa", "Thổ", "Kim", "Thủy"];
+const TEN_GOD_PAIRS = [
+  ["Tỷ Kiên", "Kiếp Tài"],
+  ["Thực Thần", "Thương Quan"],
+  ["Thiên Tài", "Chính Tài"],
+  ["Thất Sát", "Chính Quan"],
+  ["Thiên Ấn", "Chính Ấn"],
+];
+const TEN_GODS = TEN_GOD_PAIRS.flat();
+
+export function tenGodOf(dayMaster: string, stem: string): string | undefined {
+  const dm = STEMS.indexOf(dayMaster);
+  const st = STEMS.indexOf(stem);
+  if (dm < 0 || st < 0) return undefined;
+  const rel = (Math.floor(st / 2) - Math.floor(dm / 2) + 5) % 5;
+  return TEN_GOD_PAIRS[rel][dm % 2 === st % 2 ? 0 : 1];
+}
+
 const CUCS = ["Thủy Nhị Cục", "Mộc Tam Cục", "Kim Tứ Cục", "Thổ Ngũ Cục", "Hỏa Lục Cục"];
 const PALACE_ALIASES: Record<string, string> = { "Giao Hữu": "Nô Bộc", "Sự Nghiệp": "Quan Lộc" };
 const REQUIRED_SECTIONS: string[][] = [
@@ -60,6 +80,7 @@ const ENGLISH_RE = /(?<![\p{L}])(?:the|and|with|your|energy|career|wealth|elemen
 const FACT_ID_RE = /F\.(?:BZ|ZW)\.[A-Z_]+(?:\.[\p{L}]+)?/gu;
 const NEGATION_RE = /(?:không|chẳng|chưa|chả)(?:\s+(?:hề|được|có|trực tiếp))*\s+(?:(?:xung|hợp|hội|củng)\s+)?chiếu/iu;
 const WORD_END = "(?![\\p{L}])";
+const CLAIM_RE = /chiếu|hội tụ|quy tụ|hội về/iu;
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const alt = (items: string[]) =>
@@ -99,10 +120,10 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
   const canonical = (n: string) => PALACE_ALIASES[n] ?? n;
   const palaceRe = new RegExp(`(?<![\\p{L}])(${alt(allNames)})${WORD_END}`, "giu");
   const targetAfterRe = new RegExp(
-    `chiếu\\s+(?:(?:về|vào|tới|đến|lên|thẳng)\\s+)*(?:(?:cung|bản cung)\\s+)?(${alt(allNames)})${WORD_END}`,
+    `(?:chiếu|hội tụ|quy tụ|hội)\\s+(?:(?:về|vào|tới|đến|lên|thẳng)\\s+)*(?:(?:cung|bản cung)\\s+)?(${alt(allNames)})${WORD_END}`,
     "iu"
   );
-  const targetBeforeRe = new RegExp(`(${alt(allNames)})${WORD_END}[^]*?(?:được|nhận|có)[^]*?chiếu`, "iu");
+  const targetBeforeRe = new RegExp(`(${alt(allNames)})${WORD_END}[^]*?(?:được|nhận|có)[^]*?(?:chiếu|hội tụ|quy tụ)`, "iu");
 
   const starPalace = new Map<string, string>();
   for (const p of ziwei.palaces) {
@@ -117,7 +138,7 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
   );
 
   for (const clause of splitClauses(text)) {
-    if (!/chiếu/iu.test(clause) || NEGATION_RE.test(clause)) continue;
+    if (!CLAIM_RE.test(clause) || NEGATION_RE.test(clause)) continue;
     const target = canonical(
       targetAfterRe.exec(clause)?.[1] ??
         (/(?<![\p{L}])Mệnh(?![\p{L}])/u.test(clause) ? "Mệnh" : targetBeforeRe.exec(clause)?.[1] ?? "")
@@ -138,7 +159,7 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
       add({
         code: "TPTC_VIOLATION",
         severity: "error",
-        message: `Nói ${[...offenders].join(", ")} chiếu ${target}, nhưng Tam Phương Tứ Chính của ${target} chỉ gồm: ${[
+        message: `Nói ${[...offenders].join(", ")} chiếu/hội về ${target}, nhưng Tam Phương Tứ Chính của ${target} chỉ gồm: ${[
           ...allowed,
         ].join(", ")}.`,
         excerpt: clause.slice(0, 200),
@@ -157,7 +178,10 @@ export function evaluateAiOutput(
   const { bazi, ziwei, facts } = input;
 
   const cjk = CJK_RE.exec(rawText);
-  if (cjk) add({ code: "CJK", severity: "error", message: "Có ký tự chữ Hán/Nhật/Hàn.", excerpt: excerptAround(rawText, cjk.index, 1) });
+  if (cjk) {
+    const count = rawText.match(new RegExp(CJK_RE.source, "gu"))?.length ?? 1;
+    add({ code: "CJK", severity: "error", message: `Có ${count} ký tự chữ Hán/Nhật/Hàn.`, excerpt: excerptAround(rawText, cjk.index, 1) });
+  }
   const latex = LATEX_RE.exec(rawText);
   if (latex) add({ code: "LATEX", severity: "error", message: "Có cú pháp LaTeX thô.", excerpt: latex[0] });
   if (/<br\s*\/?>/i.test(rawText)) add({ code: "HTML", severity: "warning", message: "Có thẻ HTML <br>." });
@@ -192,6 +216,32 @@ export function evaluateAiOutput(
   for (const m of text.matchAll(new RegExp(`nhật chủ\\s+(?:là\\s+)?(${stemAlt})${WORD_END}`, "giu"))) {
     if (m[1].toLowerCase() !== bazi.dayMaster.toLowerCase()) {
       add({ code: "WRONG_DAY_MASTER", severity: "error", message: `Nhật chủ ghi ${m[1]}, đúng là ${bazi.dayMaster}.`, excerpt: m[0] });
+    }
+  }
+
+  const tenGodRe = new RegExp(
+    `(?<![\\p{L}])(${stemAlt})(?:\\s+(?:${alt(ELEMENTS)}))?\\s*\\(\\s*(${alt(TEN_GODS)})\\s*\\)`,
+    "gu"
+  );
+  for (const m of text.matchAll(tenGodRe)) {
+    const expected = tenGodOf(bazi.dayMaster, m[1]);
+    if (expected && m[2] !== expected) {
+      add({ code: "WRONG_TEN_GOD", severity: "error", message: `${m[1]} là ${expected} với Nhật chủ ${bazi.dayMaster}, không phải ${m[2]}.`, excerpt: m[0] });
+    }
+  }
+
+  const body = ziwei.bodyPalaceName;
+  const sameRe = /Mệnh\s*(?:và|[–\-/&])?\s*Thân\s+đồng\s+cung/giu;
+  for (const m of text.matchAll(sameRe)) {
+    if (body !== "Mệnh") {
+      add({ code: "WRONG_BODY_PALACE", severity: "error", message: `Nói Mệnh Thân đồng cung, nhưng Thân cư ${body}.`, excerpt: m[0] });
+    }
+  }
+  const palaceNames = ziwei.palaces.map((p) => p.name).filter((n) => n !== "Thân");
+  const bodyAtRe = new RegExp(`(?<![\\p{L}])(?<!(?:${stemAlt})\\s)Thân\\s+(?:cư|tại|ở|nằm ở)\\s+(?:cung\\s+)?(${alt(palaceNames)})${WORD_END}`, "gu");
+  for (const m of text.matchAll(bodyAtRe)) {
+    if (m[1] !== body) {
+      add({ code: "WRONG_BODY_PALACE", severity: "error", message: `Nói Thân cư ${m[1]}, đúng là ${body}.`, excerpt: m[0] });
     }
   }
 

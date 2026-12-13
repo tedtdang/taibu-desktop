@@ -13,6 +13,23 @@ const TEN_GODS = [
   "Chính Tài", "Thất Sát", "Chính Quan", "Thiên Ấn", "Chính Ấn",
 ];
 
+const STEMS = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
+
+function expectedTenGod(dayMaster: string, stem: string): string {
+  const dm = STEMS.indexOf(dayMaster);
+  const st = STEMS.indexOf(stem);
+  const rel = (Math.floor(st / 2) - Math.floor(dm / 2) + 5) % 5;
+  const samePolarity = dm % 2 === st % 2;
+  const pairs = [
+    ["Tỷ Kiên", "Kiếp Tài"],
+    ["Thực Thần", "Thương Quan"],
+    ["Thiên Tài", "Chính Tài"],
+    ["Thất Sát", "Chính Quan"],
+    ["Thiên Ấn", "Chính Ấn"],
+  ];
+  return pairs[rel][samePolarity ? 0 : 1];
+}
+
 const charts = new Map<string, EvalChart>();
 const byId = (id: string) => {
   const chart = charts.get(id);
@@ -45,8 +62,14 @@ describe("Gate 2 — 60 golden charts", () => {
 
       expect(Object.values(bazi.elementCounts).reduce((a, b) => a + b, 0)).toBe(8);
       expect(bazi.dayun.length).toBeGreaterThan(0);
+      const dm = bazi.dayMaster;
+      bazi.pillars.forEach((p, i) => {
+        if (i !== 2) expect(p.stemTenGod, `Thập Thần trụ ${p.label}`).toBe(expectedTenGod(dm, p.stem));
+        p.hiddenStems.forEach((h) => expect(h.tenGod, `Tàng Can ${h.stem}`).toBe(expectedTenGod(dm, h.stem)));
+      });
       bazi.dayun.forEach((d, i) => {
         expect(TEN_GODS).toContain(d.stemTenGod);
+        expect(d.stemTenGod, `Thập Thần Đại Vận ${d.stemBranch}`).toBe(expectedTenGod(dm, d.stemBranch.split(" ")[0]));
         if (i > 0) expect(d.startYear).toBe(bazi.dayun[i - 1].startYear + 10);
       });
       expect(ziwei.timeName.startsWith(bazi.pillars[3].branch)).toBe(true);

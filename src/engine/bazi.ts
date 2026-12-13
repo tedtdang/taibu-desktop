@@ -1,4 +1,4 @@
-import { Lunar, LunarYear, Solar } from "lunar-javascript";
+import { Lunar, LunarUtil, LunarYear, Solar } from "lunar-javascript";
 import type {
   BaziChart,
   BaziDayunItem,
@@ -148,19 +148,10 @@ export function calculateBazi(input: BirthInput, targetYear?: number): BaziChart
   const yun = eightChar.getYun(genderCode);
   const startAgeText = `${yun.getStartYear()} năm ${yun.getStartMonth()} tháng ${yun.getStartDay()} ngày`;
 
-  const STEMS_ZH = ["甲", "乙", "丙", "丁", "戊", "己", "庚", "辛", "壬", "癸"];
-  const TEN_GOD_KEYS = [
-    "比肩", "劫财", "食神", "伤官", "偏财",
-    "正财", "七杀", "正官", "偏印", "正印",
-  ];
   const dayMasterStem = eightChar.getDayGan();
-  const dayMasterIdx = STEMS_ZH.indexOf(dayMasterStem);
-
   const computeTenGodFromStem = (stemZh: string): string => {
-    const idx = STEMS_ZH.indexOf(stemZh);
-    if (dayMasterIdx < 0 || idx < 0) return STEM_VI[stemZh] ?? stemZh;
-    const diff = (idx - dayMasterIdx + 10) % 10;
-    return translateTenGod(TEN_GOD_KEYS[diff] ?? "");
+    const key = (LunarUtil.SHI_SHEN as Record<string, string>)[`${dayMasterStem}${stemZh}`];
+    return key ? translateTenGod(key) : STEM_VI[stemZh] ?? stemZh;
   };
 
   interface RawDayun {
