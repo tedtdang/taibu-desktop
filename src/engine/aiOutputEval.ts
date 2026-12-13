@@ -45,6 +45,7 @@ export interface AiOutputEvalInput {
 
 export interface AiOutputEvalOptions {
   expectStructure?: boolean;
+  expectSteps?: boolean;
 }
 
 const STEMS = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
@@ -302,6 +303,17 @@ export function evaluateAiOutput(
       if (!options.some((o) => headings.includes(o.toLowerCase()))) {
         add({ code: "MISSING_SECTION", severity: "warning", message: `Thiếu mục "${options.join(" / ")}" trong cấu trúc 4 phần.` });
       }
+    }
+  }
+
+  if (options.expectSteps) {
+    for (const n of [1, 2, 3, 4]) {
+      if (!new RegExp(`^\\s*#{1,6}\\s*Bước\\s*${n}(?![0-9])`, "imu").test(text)) {
+        add({ code: "MISSING_SECTION", severity: "warning", message: `Thiếu mục "Bước ${n}".` });
+      }
+    }
+    if (cited.length === 0) {
+      add({ code: "NO_FACT_CITATION", severity: "warning", message: "Không trích dẫn Fact ID nào (F.BZ.*, F.ZW.*)." });
     }
   }
 

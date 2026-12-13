@@ -10,7 +10,9 @@ import { SettingsModal } from "./components/SettingsModal";
 import { Sidebar } from "./components/Sidebar";
 import { ZiweiBoard } from "./components/ZiweiBoard";
 import { calculateBazi } from "./engine/bazi";
+import { buildChartFacts } from "./engine/chartFacts";
 import { buildChartContext } from "./engine/contextBuilder";
+import { buildPalaceAnalysisPrompt } from "./engine/palacePrompt";
 import { CLASSIC_KNOWLEDGE_PROMPT } from "./engine/knowledgeBase";
 import { calculateZiwei } from "./engine/ziwei";
 import {
@@ -139,6 +141,12 @@ export default function App() {
     if (!activeProfile || !baziChart || !ziweiChart) return "";
     return buildChartContext(activeProfile, baziChart, ziweiChart);
   }, [activeProfile, baziChart, ziweiChart]);
+
+  const buildPalacePrompt = useMemo(() => {
+    if (!baziChart || !ziweiChart) return undefined;
+    const facts = buildChartFacts(baziChart, ziweiChart);
+    return (palaceName: string) => buildPalaceAnalysisPrompt(ziweiChart, facts, palaceName);
+  }, [baziChart, ziweiChart]);
 
   const handleSaveProfile = async (profile: Profile) => {
     const exists = profiles.some((p) => p.id === profile.id);
@@ -361,6 +369,7 @@ export default function App() {
           messages={chatMessages}
           onMessagesChange={handleMessagesChange}
           onOpenSettings={() => setShowSettingsModal(true)}
+          buildPalacePrompt={buildPalacePrompt}
         />
       )}
 

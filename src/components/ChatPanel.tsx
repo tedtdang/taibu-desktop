@@ -2,6 +2,7 @@ import { Send, Sparkles, Trash2, AlertCircle, Settings } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { PALACE_NAMES, palaceDisplayPrompt } from "../engine/palacePrompt";
 import { buildSystemPrompt } from "../engine/promptBuilder";
 import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
@@ -15,6 +16,7 @@ interface ChatPanelProps {
   messages: ChatMessage[];
   onMessagesChange: (next: ChatMessage[]) => void;
   onOpenSettings: () => void;
+  buildPalacePrompt?: (palaceName: string) => string;
 }
 
 const QUICK_PROMPTS = [
@@ -37,6 +39,7 @@ export function ChatPanel({
   messages,
   onMessagesChange,
   onOpenSettings,
+  buildPalacePrompt,
 }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -47,7 +50,7 @@ export function ChatPanel({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isStreaming]);
 
-  const sendPrompt = async (text: string) => {
+  const sendPrompt = async (text: string, apiText?: string) => {
     const trimmed = text.trim();
     if (!trimmed || isStreaming) return;
 
@@ -61,6 +64,7 @@ export function ChatPanel({
       id: crypto.randomUUID(),
       role: "user",
       content: trimmed,
+      ...(apiText ? { apiContent: apiText } : {}),
       createdAt: new Date().toISOString(),
     };
 
@@ -90,7 +94,7 @@ export function ChatPanel({
       systemPrompt: fullSystemPrompt,
       messages: historyWithUser.map((m) => ({
         role: m.role,
-        content: m.content,
+        content: m.apiContent ?? m.content,
       })),
       onChunk: (chunk) => {
         acc += chunk;
@@ -164,6 +168,25 @@ export function ChatPanel({
             {q}
           </button>
         ))}
+        {buildPalacePrompt && (
+          <select
+            aria-label="Luận cung theo 4 bước"
+            disabled={isStreaming}
+            value=""
+            onChange={(e) => {
+              const name = e.target.value;
+              if (name) void sendPrompt(palaceDisplayPrompt(name), buildPalacePrompt(name));
+            }}
+            className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 transition"
+          >
+            <option value="">Luận cung…</option>
+            {PALACE_NAMES.map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {error && (

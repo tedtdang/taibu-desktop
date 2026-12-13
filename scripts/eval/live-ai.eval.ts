@@ -8,6 +8,7 @@
  * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL (danh sách dự phòng, cách nhau bởi dấu phẩy;
  * mặc định "<model app>,openrouter/free"), EVAL_CASES (case-001,case-017), EVAL_LIMIT, EVAL_DELAY_MS (4000),
  * EVAL_RETRIES (2 lần/model), EVAL_REASONING (none = effort none [mặc định], off = enabled:false, omit = không gửi, hoặc low|medium|high), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
+ * EVAL_PALACE="Quan Lộc": dùng prompt luận cung 4 bước thay cho prompt tổng quan.
  * EVAL_RESCORE=eval-reports/<thư mục cũ>: chấm lại output đã lưu bằng bộ chấm mới, không gọi model.
  * Kết quả: eval-reports/<thời điểm>/report.md, report.json và output thô từng ca.
  */
@@ -18,6 +19,7 @@ import knowledgeMd from "../../public/knowledge.md?raw";
 import { evaluateAiOutput, type AiOutputEvalResult } from "../../src/engine/aiOutputEval";
 import { buildChartContext } from "../../src/engine/contextBuilder";
 import { lintAiOutput } from "../../src/engine/outputLinter";
+import { buildPalaceAnalysisPrompt } from "../../src/engine/palacePrompt";
 import { buildSystemPrompt } from "../../src/engine/promptBuilder";
 import { EVAL_CASES, EVAL_FROZEN_NOW } from "../../src/eval/cases";
 import { computeEvalChart, type EvalChart } from "../../src/eval/snapshot";
@@ -42,11 +44,12 @@ const wanted = env.EVAL_CASES?.split(",").map((s) => s.trim()).filter(Boolean);
 const cases = EVAL_CASES.filter((c) => !wanted || wanted.includes(c.id)).slice(0, Number(env.EVAL_LIMIT ?? EVAL_CASES.length));
 
 const rescoreDir = env.EVAL_RESCORE;
+const palace = env.EVAL_PALACE;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class RetryableError extends Error {}
 
-async function callModel(model: string, systemPrompt: string): Promise<{ content: string; model: string }> {
+async function callModel(model: string, systemPrompt: string, userContent: string): Promise<{ content: string; model: string }> {
   for (let attempt = 1; ; attempt++) {
     let resp: Response;
     try {
@@ -61,7 +64,7 @@ async function callModel(model: string, systemPrompt: string): Promise<{ content
           ...(reasoningParam ? { reasoning: reasoningParam } : {}),
           messages: [
             { role: "system", content: systemPrompt },
-            { role: "user", content: userPrompt },
+            { role: "user", content: userContent },
           ],
         }),
         signal: AbortSignal.timeout(180_000),
@@ -104,11 +107,11 @@ async function callModel(model: string, systemPrompt: string): Promise<{ content
 
 let activeModel = 0;
 
-async function complete(systemPrompt: string): Promise<{ content: string; model: string }> {
+async function complete(systemPrompt: string, userContent: string): Promise<{ content: string; model: string }> {
   let lastError: unknown;
   for (let i = activeModel; i < models.length; i++) {
     try {
-      const result = await callModel(models[i], systemPrompt);
+      const result = await callModel(models[i], systemPrompt, userContent);
       if (i !== activeModel) console.log(`→ chuyển sang model dự phòng ${models[i]}`);
       activeModel = i;
       return result;
@@ -159,12 +162,12 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
     try {
       const { content, model } = rescoreDir
         ? { content: readSaved(c.id), model: `chấm lại: ${rescoreDir}` }
-        : await complete(systemPrompt);
+        : await complete(systemPrompt, palace ? buildPalaceAnalysisPrompt(chart.ziwei, chart.facts, palace) : userPrompt);
       writeFileSync(join(outDir, "outputs", `${c.id}.md`), `${content}\n`);
       const rawCjk = content.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/gu)?.length ?? 0;
       const { cleanText: shown, removedChars } = lintAiOutput(content);
       writeFileSync(join(outDir, "outputs", `${c.id}.shown.md`), `${shown}\n`);
-      const result = evaluateAiOutput(shown, chart, { expectStructure: true });
+      const result = evaluateAiOutput(shown, chart, palace ? { expectSteps: true } : { expectStructure: true });
       reports.push({ id: c.id, label: c.label, model, rawCjk, removedChars, result });
       consecutiveApiFails = 0;
       console.log(`${result.passed ? "✓" : "✗"} ${c.id} [${model}] lỗi=${result.errors} cảnh báo=${result.warnings} chữ Hán thô=${rawCjk}`);

@@ -25,7 +25,7 @@
 - [x] `[K]` Chạy lại `eval:ai` 5 ca với prompt mới: 0/5 → 1/5, TPTC/Thập Thần/Fact ID về 0.
 - [ ] `[K]` Chạy `eval:ai` đủ 60 ca làm baseline chính thức.
 - [x] `[A]` Tính bằng code: Phi Hóa theo Can 12 cung `[F.ZW.PHI_HOA]` (cả Tự Hóa) và Ngũ hành Bản mệnh ↔ Cục ↔ 12 cung `[F.ZW.NGU_HANH]`.
-- [ ] `[K]` Mẫu luận từng cung theo 4 bước (Chính tinh đắc hãm + Ngũ hành → Phụ tinh → Tứ Hóa/Phi Hóa → Tam Phương Tứ Chính), chỉ dùng Facts; thêm gợi ý nhanh "Luận cung…".
+- [x] `[K]` Mẫu luận từng cung theo 4 bước (Chính tinh đắc hãm + Ngũ hành → Phụ tinh → Tứ Hóa/Phi Hóa → Tam Phương Tứ Chính), chỉ dùng Facts; thêm gợi ý nhanh "Luận cung…".
 - [ ] `[K]` Tri thức có cấu trúc (JSON chính tinh/phụ tinh/cách cục/12 cung) lọc theo sao có trên lá số — làm sau baseline 60 ca để đo trước/sau. Kiểm tra giấy phép nguồn trước khi gộp.
 - [ ] `[B]` Hiển thị cảnh báo `evaluateAiOutput` (sai trụ, sai TPTC, Vượng/Nhược ngược Facts) ngay dưới câu trả lời trong `ChatPanel`.
 

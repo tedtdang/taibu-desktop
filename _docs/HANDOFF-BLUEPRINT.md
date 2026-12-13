@@ -81,6 +81,7 @@ flowchart TD
 - `src/lib/buildInfo.ts` — Build-time versions (`__APP_VERSION__`, `__IZTRO_VERSION__`, `__LUNAR_JS_VERSION__` via Vite `define` in `vite.config.ts`), FNV-1a knowledge fingerprint, and `formatPrintFooter()` for the PDF footer. Tests in `src/lib/__tests__/buildInfo.test.ts` (4).
 - `src/engine/promptBuilder.ts` — `buildSystemPrompt()` shared by `ChatPanel` and the live eval (identical prompts); ends with `OUTPUT_CONTRACT_PROMPT` (strict output rules, placed last on purpose).
 - `src/engine/hanVietSanitizer.ts` — converts leaked Chinese terms to Hán-Việt using all `translations.ts` maps + general terms, then strips any remaining Han/Kana/Hangul from displayed text (reported as `removedChars`); run inside `lintAiOutput`.
+- `src/engine/palacePrompt.ts` — per-palace 4-step analysis: `buildPalaceDigest()` (VCD borrowing, Lục Cát/Sát, natal Tứ Hóa, Phi Hóa out/in, Kỵ xung, TPTC) and `buildPalaceAnalysisPrompt()`; ChatPanel "Luận cung…" select sends it as hidden `ChatMessage.apiContent`.
 - `src/engine/elements.ts` — Ngũ hành sinh/khắc relation + Vietnamese description.
 - `src/engine/tenGods.ts` — element/polarity Ten God rule used for `F.BZ.TEN_GODS` and the evaluator.
 - `src/engine/aiOutputEval.ts` — `evaluateAiOutput(text, {bazi, ziwei, facts})`: Gate 3 contract checker (CJK, LaTeX, unknown Fact IDs, wrong pillar/Nhật chủ/Cục/Thập Thần/cung Thân, Vượng/Nhược contradicting `F.BZ.STRENGTH`, TPTC violations incl. "hội tụ", 4-section structure).
@@ -148,7 +149,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 # Eval suite (see _docs/05-knowledge-pipeline.md)
 npx vitest run -u               # only after reviewing an intentional golden diff
 pip install sxtwl; npm run eval:crosscheck
-npm run eval:ai                 # live model; EVAL_LIMIT=5, EVAL_MODEL="a,b" (fallback list), EVAL_BASE_URL, EVAL_API_KEY; EVAL_RESCORE=eval-reports/<dir> re-checks saved outputs offline
+npm run eval:ai                 # live model; EVAL_LIMIT=5, EVAL_MODEL="a,b" (fallback list), EVAL_BASE_URL, EVAL_API_KEY; EVAL_RESCORE=eval-reports/<dir> re-checks saved outputs offline; EVAL_PALACE="Quan Lộc" uses the 4-step palace prompt
 
 # Build Windows desktop installer (NSIS ~3.00 MiB)
 npx tauri build
@@ -158,7 +159,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **191/191 passed**
+- `npm test`: **194/194 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**
