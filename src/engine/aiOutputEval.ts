@@ -269,6 +269,7 @@ export function evaluateAiOutput(
     for (const m of text.matchAll(dmRe)) {
       if (/(?:không|chẳng|chưa|bất|quá|khi|nếu)/iu.test(m[1] ?? "")) continue;
       if (/^\s*(?:lên|hơn|thêm|dần|ra)(?![\p{L}])/iu.test(text.slice(m.index + m[0].length))) continue;
+      if (/(?:khắc|chế|hao|tổn|tiết|sinh|trợ|phù|giúp|kìm|làm|đè|ép)\s*$/iu.test(text.slice(Math.max(0, m.index - 12), m.index))) continue;
       claims.push({ index: m.index, length: m[0].length, word: m[2] });
     }
     const thanRe = /(?<![\p{L}])(?<!(?:bản|thể|cơ)\s)thân\s+(vượng|nhược|cường)(?![\p{L}/])/giu;

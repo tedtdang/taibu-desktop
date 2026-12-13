@@ -8,9 +8,10 @@
  * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL (danh sách dự phòng, cách nhau bởi dấu phẩy;
  * mặc định "<model app>,openrouter/free"), EVAL_CASES (case-001,case-017), EVAL_LIMIT, EVAL_DELAY_MS (4000),
  * EVAL_RETRIES (2 lần/model), EVAL_REASONING (none = effort none [mặc định], off = enabled:false, omit = không gửi, hoặc low|medium|high), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
+ * EVAL_RESCORE=eval-reports/<thư mục cũ>: chấm lại output đã lưu bằng bộ chấm mới, không gọi model.
  * Kết quả: eval-reports/<thời điểm>/report.md, report.json và output thô từng ca.
  */
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 import knowledgeMd from "../../public/knowledge.md?raw";
@@ -40,6 +41,7 @@ const userPrompt = env.EVAL_PROMPT ?? "Luận giải tổng quan lá số này t
 const wanted = env.EVAL_CASES?.split(",").map((s) => s.trim()).filter(Boolean);
 const cases = EVAL_CASES.filter((c) => !wanted || wanted.includes(c.id)).slice(0, Number(env.EVAL_LIMIT ?? EVAL_CASES.length));
 
+const rescoreDir = env.EVAL_RESCORE;
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 class RetryableError extends Error {}
@@ -118,6 +120,12 @@ async function complete(systemPrompt: string): Promise<{ content: string; model:
   throw lastError;
 }
 
+function readSaved(id: string): string {
+  const file = join(rescoreDir!, "outputs", `${id}.md`);
+  if (!existsSync(file)) throw new Error(`Không có output đã lưu: ${file}`);
+  return readFileSync(file, "utf8");
+}
+
 interface CaseReport {
   id: string;
   label: string;
@@ -148,7 +156,9 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
       chartContext: buildChartContext(profile, chart.bazi, chart.ziwei),
     });
     try {
-      const { content, model } = await complete(systemPrompt);
+      const { content, model } = rescoreDir
+        ? { content: readSaved(c.id), model: `chấm lại: ${rescoreDir}` }
+        : await complete(systemPrompt);
       writeFileSync(join(outDir, "outputs", `${c.id}.md`), `${content}\n`);
       const rawCjk = content.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/gu)?.length ?? 0;
       const shown = lintAiOutput(content).cleanText;
@@ -166,7 +176,7 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
         break;
       }
     }
-    if (i < cases.length - 1) await sleep(delayMs);
+    if (!rescoreDir && i < cases.length - 1) await sleep(delayMs);
   }
 
   const scored = reports.filter((r) => r.result);

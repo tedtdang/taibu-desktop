@@ -147,7 +147,7 @@ cargo test --manifest-path src-tauri/Cargo.toml
 # Eval suite (see _docs/05-knowledge-pipeline.md)
 npx vitest run -u               # only after reviewing an intentional golden diff
 pip install sxtwl; npm run eval:crosscheck
-npm run eval:ai                 # live model; EVAL_LIMIT=5, EVAL_MODEL="a,b" (fallback list), EVAL_BASE_URL, EVAL_API_KEY
+npm run eval:ai                 # live model; EVAL_LIMIT=5, EVAL_MODEL="a,b" (fallback list), EVAL_BASE_URL, EVAL_API_KEY; EVAL_RESCORE=eval-reports/<dir> re-checks saved outputs offline
 
 # Build Windows desktop installer (NSIS ~3.00 MiB)
 npx tauri build

@@ -96,6 +96,10 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
 
   it("Vượng/Nhược: chỉ bắt nhận định trạng thái, không bắt bản thân/cơ thể hay thay đổi theo vận", () => {
     expect(codes("Bản thân yếu đuối, cơ thân nhược sức. Nhật chủ mạnh lên khi gặp vận Hỏa.", "case-048")).toEqual([]);
+    expect(
+      codes("Thổ Hỏa tràn lan trong 4 trụ làm khắc chế và hao tổn Nhật chủ mạnh. Do đó Nhật chủ Nhược rõ rệt.", "case-048")
+    ).toEqual([]);
+    expect(codes("Học tập tốt, nhưng thân yếu, hay ốm.", "case-017")).toEqual([]);
     expect(codes("Thân cường, ý chí mạnh.", "case-048")).toEqual(["STRENGTH_CONTRADICTION"]);
     expect(codes("Bát Tự cho thấy Nhật chủ mạnh.", "case-048")).toEqual(["STRENGTH_CONTRADICTION"]);
   });
