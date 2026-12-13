@@ -7,7 +7,7 @@
  *
  * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL (danh sách dự phòng, cách nhau bởi dấu phẩy;
  * mặc định "<model app>,openrouter/free"), EVAL_CASES (case-001,case-017), EVAL_LIMIT, EVAL_DELAY_MS (4000),
- * EVAL_RETRIES (2 lần/model), EVAL_REASONING (low|medium|high|none, mặc định low), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
+ * EVAL_RETRIES (2 lần/model), EVAL_REASONING (none = effort none [mặc định], off = enabled:false, omit = không gửi, hoặc low|medium|high), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
  * Kết quả: eval-reports/<thời điểm>/report.md, report.json và output thô từng ca.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -29,7 +29,9 @@ const models = (env.EVAL_MODEL ?? `${DEFAULT_SETTINGS.model},openrouter/free`)
   .map((s) => s.trim())
   .filter(Boolean);
 const retries = Math.max(1, Number(env.EVAL_RETRIES ?? 2));
-const reasoning = env.EVAL_REASONING ?? "low";
+const reasoningMode = env.EVAL_REASONING ?? "none";
+const reasoningParam =
+  reasoningMode === "omit" ? undefined : reasoningMode === "off" ? { enabled: false } : { effort: reasoningMode };
 const maxApiFails = Math.max(1, Number(env.EVAL_MAX_API_FAILS ?? 3));
 const delayMs = Number(env.EVAL_DELAY_MS ?? 4000);
 const minPass = Number(env.EVAL_MIN_PASS ?? 0.9);
@@ -43,22 +45,27 @@ class RetryableError extends Error {}
 
 async function callModel(model: string, systemPrompt: string): Promise<{ content: string; model: string }> {
   for (let attempt = 1; ; attempt++) {
-    const resp = await fetch(`${baseUrl}/chat/completions`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
-      body: JSON.stringify({
-        model,
-        stream: false,
-        temperature: 0.3,
-        max_tokens: 4096,
-        ...(reasoning !== "none" ? { reasoning: { effort: reasoning } } : {}),
-        messages: [
-          { role: "system", content: systemPrompt },
-          { role: "user", content: userPrompt },
-        ],
-      }),
-      signal: AbortSignal.timeout(180_000),
-    });
+    let resp: Response;
+    try {
+      resp = await fetch(`${baseUrl}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+        body: JSON.stringify({
+          model,
+          stream: false,
+          temperature: 0.3,
+          max_tokens: 4096,
+          ...(reasoningParam ? { reasoning: reasoningParam } : {}),
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userPrompt },
+          ],
+        }),
+        signal: AbortSignal.timeout(180_000),
+      });
+    } catch (err) {
+      throw new RetryableError(`${model}: ${err instanceof Error ? err.message : String(err)}`);
+    }
     if (resp.ok) {
       const data = (await resp.json()) as {
         model?: string;
@@ -85,7 +92,8 @@ async function callModel(model: string, systemPrompt: string): Promise<{ content
       continue;
     }
     const detail = `${model}: HTTP ${resp.status} ${(await resp.text()).slice(0, 200)}`;
-    if (resp.status !== 429 && resp.status < 500) throw new Error(detail);
+    if ([401, 403].includes(resp.status)) throw new Error(detail);
+    if (resp.status !== 429 && resp.status < 500) throw new RetryableError(detail);
     if (attempt >= retries) throw new RetryableError(detail);
     await sleep(Number(resp.headers.get("retry-after")) * 1000 || 10_000 * attempt);
   }
