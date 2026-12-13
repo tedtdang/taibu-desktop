@@ -115,6 +115,35 @@ describe("Gate 2 — 60 golden charts", () => {
         expect(t.xungChieu?.earthlyBranch).toBe(BRANCHES[(idx + 6) % 12]);
       }
 
+      const BRANCH_EL: Record<string, string> = {
+        Tý: "Thủy", Sửu: "Thổ", Dần: "Mộc", Mão: "Mộc", Thìn: "Thổ", Tỵ: "Hỏa",
+        Ngọ: "Hỏa", Mùi: "Thổ", Thân: "Kim", Dậu: "Kim", Tuất: "Thổ", Hợi: "Thủy",
+      };
+      const yearStem = ziwei.yearGanZhi.split(" ")[0];
+      const danStem = { Giáp: "Bính", Kỷ: "Bính", Ất: "Mậu", Canh: "Mậu", Bính: "Canh", Tân: "Canh", Đinh: "Nhâm", Nhâm: "Nhâm", Mậu: "Giáp", Quý: "Giáp" }[yearStem];
+      expect(palaces.find((p) => p.earthlyBranch === "Dần")?.heavenlyStem, "Ngũ Hổ Độn: Can cung Dần").toBe(danStem);
+      expect(ziwei.lunarDateText).toContain(`năm ${ziwei.yearGanZhi}`);
+      expect(ziwei.menhNaYin.endsWith(ziwei.menhElement)).toBe(true);
+      if (bazi.pillars[0].stemBranch === ziwei.yearGanZhi) expect(ziwei.menhNaYin).toBe(bazi.pillars[0].naYin);
+      expect(ziwei.fiveElementsClass.startsWith(ziwei.cucElement)).toBe(true);
+
+      const natal = palaces
+        .flatMap((p) => [...p.majorStars, ...p.minorStars].filter((s) => s.mutagen).map((s) => `${s.mutagen}:${s.name}`))
+        .sort();
+      for (const p of palaces) {
+        expect(p.element, `Ngũ hành cung ${p.earthlyBranch}`).toBe(BRANCH_EL[p.earthlyBranch]);
+        expect(p.phiHoa.map((f) => f.mutagen)).toEqual(["Lộc", "Quyền", "Khoa", "Kỵ"]);
+        for (const f of p.phiHoa) {
+          const home = palaces.find((q) => q.name === f.toPalace);
+          expect(home, `Phi Hóa ${f.star} phải rơi vào một cung`).toBeDefined();
+          expect([...home!.majorStars, ...home!.minorStars].map((s) => s.name)).toContain(f.star);
+          expect(f.isSelf).toBe(f.toPalace === p.name);
+        }
+        if (p.heavenlyStem === yearStem) {
+          expect(p.phiHoa.map((f) => `${f.mutagen}:${f.star}`).sort(), "Phi Hóa Can năm = Tứ Hóa gốc").toEqual(natal);
+        }
+      }
+
       expect(ziwei.horoscope?.yearlyYear).toBe(2026);
       expect(`${bazi.yearlyYear} ${bazi.yearlyGanZhi}`).toBe("2026 Bính Ngọ");
     });

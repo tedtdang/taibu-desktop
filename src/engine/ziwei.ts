@@ -1,13 +1,19 @@
 import { astro } from "iztro";
+import { getMutagensByHeavenlyStem } from "iztro/lib/utils";
+import { LunarUtil } from "lunar-javascript";
 import type {
   BirthInput,
+  ElementName,
+  ZiweiFlyingMutagen,
   ZiweiChart,
   ZiweiHoroscopeInfo,
   ZiweiPalace,
   ZiweiStar,
 } from "../types/chart";
 import {
+  BRANCH_ELEMENT,
   BRANCH_VI,
+  NA_YIN_VI,
   BRIGHTNESS_VI,
   MUTAGEN_VI,
   STEM_VI,
@@ -23,6 +29,16 @@ const FIVE_ELEMENTS_CLASS_VI: Record<string, string> = {
   土五局: "Thổ Ngũ Cục",
   火六局: "Hỏa Lục Cục",
 };
+
+const CUC_ELEMENT: Record<string, ElementName> = {
+  水二局: "Thủy",
+  木三局: "Mộc",
+  金四局: "Kim",
+  土五局: "Thổ",
+  火六局: "Hỏa",
+};
+const NAYIN_ELEMENT: Record<string, ElementName> = { 金: "Kim", 木: "Mộc", 水: "Thủy", 火: "Hỏa", 土: "Thổ" };
+const MUTAGEN_ORDER: ZiweiFlyingMutagen["mutagen"][] = ["Lộc", "Quyền", "Khoa", "Kỵ"];
 
 const TIME_LABELS: Array<{ name: string; range: string }> = [
   { name: "Tý (Sớm)", range: "00:00–00:59" },
@@ -154,8 +170,25 @@ export function calculateZiwei(input: BirthInput, targetYear?: number): ZiweiCha
       hasTuan: tuanBranches.includes(branchVi),
       hasTriet: trietBranches.includes(branchVi),
       thaiTueStar: computeThaiTueStar(yearBranchVi, branchVi),
+      element: BRANCH_ELEMENT[p.earthlyBranch] ?? "Thổ",
+      phiHoa: [] as ZiweiFlyingMutagen[],
     };
   });
+
+  const starHome = new Map<string, string>();
+  for (const p of palaces) {
+    for (const s of [...p.majorStars, ...p.minorStars]) starHome.set(s.name, p.name);
+  }
+  astrolabe.palaces.forEach((raw, i) => {
+    const stars = getMutagensByHeavenlyStem(raw.heavenlyStem) as string[];
+    palaces[i].phiHoa = stars.map((zh, k) => {
+      const star = translateStar(zh);
+      const toPalace = starHome.get(star) ?? "";
+      return { mutagen: MUTAGEN_ORDER[k], star, toPalace, isSelf: toPalace === palaces[i].name };
+    });
+  });
+
+  const naYinZh = (LunarUtil.NAYIN as Record<string, string>)[yearGz] ?? "";
 
   const bodyPalace = palaces.find((p) => p.isBodyPalace);
   const soulPalace = palaces.find((p) => p.name === "Mệnh");
@@ -188,6 +221,10 @@ export function calculateZiwei(input: BirthInput, targetYear?: number): ZiweiCha
     timeRange: timeMeta.range,
     fiveElementsClass:
       FIVE_ELEMENTS_CLASS_VI[astrolabe.fiveElementsClass] ?? astrolabe.fiveElementsClass,
+    cucElement: CUC_ELEMENT[astrolabe.fiveElementsClass] ?? "Thổ",
+    yearGanZhi: `${yearStemVi} ${yearBranchVi}`,
+    menhNaYin: NA_YIN_VI[naYinZh] ?? naYinZh,
+    menhElement: NAYIN_ELEMENT[naYinZh.slice(-1)] ?? "Thổ",
     soulStar: translateStar(astrolabe.soul),
     bodyStar: translateStar(astrolabe.body),
     soulPalaceName: soulPalace?.name ?? "Mệnh",

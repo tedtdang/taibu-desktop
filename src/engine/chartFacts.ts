@@ -1,4 +1,20 @@
 import type { BaziChart, ElementName, ZiweiChart, ZiweiPalace } from "../types/chart";
+import { describeRelation } from "./elements";
+
+const PALACE_ORDER = [
+  "Mệnh",
+  "Huynh Đệ",
+  "Phu Thê",
+  "Tử Tức",
+  "Tài Bạch",
+  "Tật Ách",
+  "Thiên Di",
+  "Nô Bộc",
+  "Quan Lộc",
+  "Điền Trạch",
+  "Phúc Đức",
+  "Phụ Mẫu",
+];
 import { STEMS_VI, tenGodOf } from "./tenGods";
 
 const BRANCHES = [
@@ -64,6 +80,11 @@ export interface ChartFacts {
     yearlyGanZhi: string;
   };
   ziwei: {
+    nguHanhId: "F.ZW.NGU_HANH";
+    menhCuc: string;
+    palaceElements: Array<{ palaceName: string; earthlyBranch: string; relation: string }>;
+    phiHoaId: "F.ZW.PHI_HOA";
+    phiHoa: Array<{ palaceName: string; heavenlyStem: string; text: string }>;
     menhThanId: "F.ZW.MENH_THAN";
     menhBranch: string;
     bodyPalaceName: string;
@@ -80,6 +101,9 @@ export interface ChartFacts {
 }
 
 export function buildChartFacts(bazi: BaziChart, ziwei: ZiweiChart): ChartFacts {
+  const orderedPalaces = [...ziwei.palaces].sort(
+    (a, b) => PALACE_ORDER.indexOf(a.name) - PALACE_ORDER.indexOf(b.name)
+  );
   const dmEl = bazi.dayMasterElement;
   const resourceEl = GENERATED_BY[dmEl];
   const w = bazi.weightedElementCounts;
@@ -160,6 +184,26 @@ export function buildChartFacts(bazi: BaziChart, ziwei: ZiweiChart): ChartFacts 
       yearlyGanZhi: bazi.yearlyGanZhi,
     },
     ziwei: {
+      nguHanhId: "F.ZW.NGU_HANH",
+      menhCuc: describeRelation(
+        `Bản mệnh ${ziwei.menhNaYin}`,
+        ziwei.menhElement,
+        ziwei.fiveElementsClass,
+        ziwei.cucElement
+      ),
+      palaceElements: orderedPalaces.map((p) => ({
+        palaceName: p.name,
+        earthlyBranch: p.earthlyBranch,
+        relation: describeRelation("Bản mệnh", ziwei.menhElement, `cung ${p.name}`, p.element),
+      })),
+      phiHoaId: "F.ZW.PHI_HOA",
+      phiHoa: orderedPalaces.map((p) => ({
+        palaceName: p.name,
+        heavenlyStem: p.heavenlyStem,
+        text: p.phiHoa
+          .map((f) => `Hóa ${f.mutagen} ${f.star} → ${f.isSelf ? "Tự Hóa tại bản cung" : f.toPalace}`)
+          .join("; "),
+      })),
       menhThanId: "F.ZW.MENH_THAN",
       menhBranch: ziwei.palaces.find((p) => p.name === "Mệnh")?.earthlyBranch ?? "",
       bodyPalaceName: ziwei.bodyPalaceName,

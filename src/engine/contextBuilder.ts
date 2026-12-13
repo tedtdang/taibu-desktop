@@ -93,6 +93,17 @@ export function buildChartContext(
     "",
     `### 3. BẢNG TAM PHƯƠNG TỨ CHÍNH 12 CUNG (ĐÃ TÍNH SẴN — CHỈ TRÍCH DẪN THEO BẢNG NÀY)`,
     ...tptcLines,
+    "",
+    `### 4. NGŨ HÀNH BẢN MỆNH & 12 CUNG (ĐÃ TÍNH SẴN)`,
+    `- [${facts.ziwei.nguHanhId}] **Năm ${ziwei.yearGanZhi} — ${facts.ziwei.menhCuc}.**`,
+    ...facts.ziwei.palaceElements.map(
+      (p) => `- [${facts.ziwei.nguHanhId}] ${p.palaceName} (${p.earthlyBranch}): ${p.relation}`
+    ),
+    "",
+    `### 5. PHI HÓA THEO CAN CUNG (ĐÃ TÍNH SẴN — CHỈ DÙNG BẢNG NÀY KHI LUẬN PHI HÓA/TỰ HÓA)`,
+    ...facts.ziwei.phiHoa.map(
+      (p) => `- [${facts.ziwei.phiHoaId}] ${p.palaceName} (Can ${p.heavenlyStem}): ${p.text}`
+    ),
   ]
     .filter(Boolean)
     .join("\n");

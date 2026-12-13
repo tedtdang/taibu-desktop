@@ -104,6 +104,35 @@
       "Thiên Di Tân Hợi | ĐH 66–75 | TS Tuyệt | TT Phúc Đức | Chính: Vũ Khúc(Bình)[Kỵ], Phá Quân(Bình) | Trợ: Tả Phụ[Khoa], Lộc Tồn | Phụ: Thiên Vu, Thiên Đức",
       "Tật Ách Nhâm Tý | ĐH 76–85 | TS Thai | TT Điếu Khách | Chính: Thái Dương(Hãm) | Trợ: Kình Dương(Hãm) | Phụ: Âm Sát, Thiên Sứ",
       "Tài Bạch+Thân Quý Sửu | ĐH 86–95 | TS Dưỡng | TT Trực Phù | Chính: Thiên Phủ(Miếu) | Trợ: - | Phụ: Hồng Loan, Tam Thai, Bát Tọa, Quả Tú"
+    ],
+    "nguHanh": [
+      "Hỏa Lục Cục (Hỏa) khắc Bản mệnh Kim Bạch Kim (Kim)",
+      "Mệnh: cung Mệnh (Hỏa) khắc Bản mệnh (Kim)",
+      "Huynh Đệ: cung Huynh Đệ (Thổ) sinh Bản mệnh (Kim)",
+      "Phu Thê: Bản mệnh (Kim) khắc cung Phu Thê (Mộc)",
+      "Tử Tức: Bản mệnh (Kim) khắc cung Tử Tức (Mộc)",
+      "Tài Bạch: cung Tài Bạch (Thổ) sinh Bản mệnh (Kim)",
+      "Tật Ách: Bản mệnh (Kim) sinh cung Tật Ách (Thủy)",
+      "Thiên Di: Bản mệnh (Kim) sinh cung Thiên Di (Thủy)",
+      "Nô Bộc: cung Nô Bộc (Thổ) sinh Bản mệnh (Kim)",
+      "Quan Lộc: Bản mệnh và cung Quan Lộc đồng hành (Kim)",
+      "Điền Trạch: Bản mệnh và cung Điền Trạch đồng hành (Kim)",
+      "Phúc Đức: cung Phúc Đức (Thổ) sinh Bản mệnh (Kim)",
+      "Phụ Mẫu: cung Phụ Mẫu (Hỏa) khắc Bản mệnh (Kim)"
+    ],
+    "phiHoa": [
+      "Mệnh (Ất): Hóa Lộc Thiên Cơ → Tử Tức; Hóa Quyền Thiên Lương → Phụ Mẫu; Hóa Khoa Tử Vi → Phu Thê; Hóa Kỵ Thái Âm → Tử Tức",
+      "Huynh Đệ (Giáp): Hóa Lộc Liêm Trinh → Phúc Đức; Hóa Quyền Phá Quân → Thiên Di; Hóa Khoa Vũ Khúc → Thiên Di; Hóa Kỵ Thái Dương → Tật Ách",
+      "Phu Thê (Quý): Hóa Lộc Phá Quân → Thiên Di; Hóa Quyền Cự Môn → Huynh Đệ; Hóa Khoa Thái Âm → Tử Tức; Hóa Kỵ Tham Lang → Tự Hóa tại bản cung",
+      "Tử Tức (Nhâm): Hóa Lộc Thiên Lương → Phụ Mẫu; Hóa Quyền Tử Vi → Phu Thê; Hóa Khoa Tả Phụ → Thiên Di; Hóa Kỵ Vũ Khúc → Thiên Di",
+      "Tài Bạch (Quý): Hóa Lộc Phá Quân → Thiên Di; Hóa Quyền Cự Môn → Huynh Đệ; Hóa Khoa Thái Âm → Tử Tức; Hóa Kỵ Tham Lang → Phu Thê",
+      "Tật Ách (Nhâm): Hóa Lộc Thiên Lương → Phụ Mẫu; Hóa Quyền Tử Vi → Phu Thê; Hóa Khoa Tả Phụ → Thiên Di; Hóa Kỵ Vũ Khúc → Thiên Di",
+      "Thiên Di (Tân): Hóa Lộc Cự Môn → Huynh Đệ; Hóa Quyền Thái Dương → Tật Ách; Hóa Khoa Văn Khúc → Điền Trạch; Hóa Kỵ Văn Xương → Phụ Mẫu",
+      "Nô Bộc (Canh): Hóa Lộc Thái Dương → Tật Ách; Hóa Quyền Vũ Khúc → Thiên Di; Hóa Khoa Thái Âm → Tử Tức; Hóa Kỵ Thiên Đồng → Tự Hóa tại bản cung",
+      "Quan Lộc (Kỷ): Hóa Lộc Vũ Khúc → Thiên Di; Hóa Quyền Tham Lang → Phu Thê; Hóa Khoa Thiên Lương → Phụ Mẫu; Hóa Kỵ Văn Khúc → Điền Trạch",
+      "Điền Trạch (Mậu): Hóa Lộc Tham Lang → Phu Thê; Hóa Quyền Thái Âm → Tử Tức; Hóa Khoa Hữu Bật → Phu Thê; Hóa Kỵ Thiên Cơ → Tử Tức",
+      "Phúc Đức (Đinh): Hóa Lộc Thái Âm → Tử Tức; Hóa Quyền Thiên Đồng → Nô Bộc; Hóa Khoa Thiên Cơ → Tử Tức; Hóa Kỵ Cự Môn → Huynh Đệ",
+      "Phụ Mẫu (Bính): Hóa Lộc Thiên Đồng → Nô Bộc; Hóa Quyền Thiên Cơ → Tử Tức; Hóa Khoa Văn Xương → Tự Hóa tại bản cung; Hóa Kỵ Liêm Trinh → Phúc Đức"
     ]
   }
 }

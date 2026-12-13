@@ -6,6 +6,7 @@ export const OUTPUT_CONTRACT_PROMPT = `QUY TẮC ĐẦU RA BẮT BUỘC (KIỂM 
 3. Sao chiếu, hội chiếu, hội tụ về một cung: chỉ được nêu sao nằm trong bảng [F.ZW.TPTC.<Chi>] của đúng cung đó (Bản cung, 2 cung Tam hợp, Đối cung). Sao ở cung khác tuyệt đối không được gọi là chiếu, hội hay hội tụ về cung đó.
 4. Vị trí Mệnh và Thân: chép đúng [F.ZW.MENH_THAN]. Chỉ nói "Mệnh Thân đồng cung" khi dữ liệu ghi như vậy.
 5. Vượng/Nhược của Nhật chủ: theo đúng [F.BZ.STRENGTH].
+5b. Ngũ hành bản mệnh với Cục và với từng cung: chép [F.ZW.NGU_HANH]. Phi Hóa, Tự Hóa, Hóa nhập/xung cung: chỉ theo bảng [F.ZW.PHI_HOA]; không tự suy Tứ Hóa theo Can.
 6. Khi dùng một dữ kiện đã tính sẵn, ghi Fact ID trong ngoặc vuông ngay sau, ví dụ [F.BZ.STRENGTH], [F.ZW.TPTC.Dậu].
 7. Chỉ dùng Markdown. Không dùng thẻ HTML (như <br>) và không dùng LaTeX.`;
 

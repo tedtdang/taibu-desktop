@@ -76,6 +76,8 @@ export function snapshotEvalChart(evalCase: EvalCase, { bazi, ziwei, facts }: Ev
         ? `${ziwei.horoscope.yearlyYear} (${ziwei.horoscope.yearlyAge} tuổi) Lưu niên ${ziwei.horoscope.yearlyHeavenlyStem} ${ziwei.horoscope.yearlyEarthlyBranch} tại ${ziwei.horoscope.yearlyPalaceName} | ${ziwei.horoscope.decadalName} tại ${ziwei.horoscope.decadalPalaceName}`
         : null,
       palaces: ziwei.palaces.map(palaceLine),
+      nguHanh: [facts.ziwei.menhCuc, ...facts.ziwei.palaceElements.map((p) => `${p.palaceName}: ${p.relation}`)],
+      phiHoa: facts.ziwei.phiHoa.map((p) => `${p.palaceName} (${p.heavenlyStem}): ${p.text}`),
     },
   };
 }

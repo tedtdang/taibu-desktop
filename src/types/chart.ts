@@ -80,6 +80,15 @@ export interface ZiweiPalace {
   hasTuan: boolean;
   hasTriet: boolean;
   thaiTueStar: string;
+  element: ElementName;
+  phiHoa: ZiweiFlyingMutagen[];
+}
+
+export interface ZiweiFlyingMutagen {
+  mutagen: "Lộc" | "Quyền" | "Khoa" | "Kỵ";
+  star: string;
+  toPalace: string;
+  isSelf: boolean;
 }
 
 export interface ZiweiHoroscopeInfo {
@@ -98,6 +107,10 @@ export interface ZiweiChart {
   timeName: string;
   timeRange: string;
   fiveElementsClass: string;
+  cucElement: ElementName;
+  yearGanZhi: string;
+  menhNaYin: string;
+  menhElement: ElementName;
   soulStar: string;
   bodyStar: string;
   soulPalaceName: string;

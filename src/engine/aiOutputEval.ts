@@ -64,6 +64,8 @@ const STATIC_FACT_IDS = [
   "F.BZ.YEARLY",
   "F.BZ.TEN_GODS",
   "F.ZW.MENH_THAN",
+  "F.ZW.NGU_HANH",
+  "F.ZW.PHI_HOA",
   "F.ZW.TUAN_TRIET",
   "F.ZW.HOROSCOPE",
 ];
