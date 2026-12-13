@@ -159,7 +159,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **205/205 passed**
+- `npm test`: **206/206 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**

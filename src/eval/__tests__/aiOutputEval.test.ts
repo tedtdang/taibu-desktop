@@ -191,6 +191,13 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       expect(run(line, "case-004")).toEqual([]);
     });
 
+    it("Gemini case-001: 'Tam phương tứ chính của Mệnh' quyết định cung đích", () => {
+      const line =
+        "* Giao Thoa Hóa Lộc - Hóa Khoa: Tam phương tứ chính của Mệnh (Mệnh Dậu - Tài Tỵ - Quan Sửu - Di Mão) [F.ZW.TPTC.Dậu] hội tụ các qúy tinh như Tả Phụ, Thiên Khôi (ở Thiên Di) [F.ZW.TPTC.Mão], Thiên Việt và Thái Âm Hóa Khoa hội chiếu Tài Bạch";
+      expect(run(line, "case-001")).toEqual([]);
+      expect(run("Tam phương tứ chính của Mệnh hội tụ Tử Vi (ở Điền Trạch)", "case-001")).toEqual(["TPTC_VIOLATION"]);
+    });
+
     it("case-018: tên Mệnh chủ/Thân chủ không phải sao chiếu", () => {
       expect(run("- Cục: Thổ Ngũ Cục (Mệnh chủ Vũ Khúc, Thân chủ Thiên Lương) – Cục trung hòa, cần sao cát hội tụ mới phát huy", "case-018")).toEqual([]);
     });

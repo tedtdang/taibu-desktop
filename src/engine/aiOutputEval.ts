@@ -224,7 +224,13 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
     ])
   );
 
+  const explicitTptcRe = new RegExp(
+    `tam\\s+phương\\s+tứ\\s+chính\\s+(?:của\\s+)?(?:cung\\s+)?(${alt(allNames)})${WORD_END}`,
+    "iu"
+  );
   const findTarget = (clause: string): string => {
+    const explicit = explicitTptcRe.exec(clause)?.[1];
+    if (explicit) return canonical(explicit);
     const after = targetAfterRe.exec(clause)?.[1];
     if (after) return canonical(after);
     const passive = /(?<![\p{L}])(?:được|(?<!(?:xác|thừa|công|ghi)\s)nhận)(?![\p{L}])/iu.exec(clause);
