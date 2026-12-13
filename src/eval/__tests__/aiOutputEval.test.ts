@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { evaluateAiOutput, normalizeVietnamese, type AiEvalCode } from "../../engine/aiOutputEval";
+import { lintAiOutput } from "../../engine/outputLinter";
 import { EVAL_CASES, EVAL_FROZEN_NOW } from "../cases";
 import { computeEvalChart, type EvalChart } from "../snapshot";
 import golden017 from "../fixtures/case-017.golden.md?raw";
@@ -142,6 +143,13 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
     ])("case-005 vẫn bắt lỗi thật: %s", (line) => {
       expect(tptc(line, "case-005")).toHaveLength(1);
     });
+  });
+
+  it("app-side Hán-Việt cleanup removes every leaked character from the real answer", () => {
+    const shown = lintAiOutput(live001).cleanText;
+    const codesShown = evaluateAiOutput(shown, charts["case-001"], { expectStructure: true }).findings.map((f) => f.code);
+    expect(codesShown).not.toContain("CJK");
+    expect(codesShown).toContain("WRONG_TEN_GOD");
   });
 
   it("errors fail the run, warnings do not", () => {

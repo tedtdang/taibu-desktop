@@ -74,6 +74,9 @@ describe("Gate 2 — 60 golden charts", () => {
       });
       expect(ziwei.timeName.startsWith(bazi.pillars[3].branch)).toBe(true);
 
+      for (const t of facts.bazi.tenGods) expect(t.tenGod, `F.BZ.TEN_GODS ${t.stem}`).toBe(expectedTenGod(dm, t.stem));
+      expect(facts.ziwei.bodyPalaceName).toBe(ziwei.palaces.find((p) => p.isBodyPalace)?.name);
+
       const palaces = ziwei.palaces;
       expect(palaces).toHaveLength(12);
       expect(new Set(palaces.map((p) => p.earthlyBranch)).size).toBe(12);

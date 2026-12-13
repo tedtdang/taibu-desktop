@@ -3,6 +3,7 @@ import { calculateBazi } from "../bazi";
 import { buildChartFacts } from "../chartFacts";
 import { buildChartContext } from "../contextBuilder";
 import { lintAiOutput } from "../outputLinter";
+import { buildSystemPrompt } from "../promptBuilder";
 import { calculateZiwei } from "../ziwei";
 import type { BirthInput, Profile } from "../../types/chart";
 
@@ -158,6 +159,10 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(ctx).toContain("BẢNG TAM PHƯƠNG TỨ CHÍNH 12 CUNG");
     expect(ctx).toContain("F.BZ.STRENGTH");
     expect(ctx).toContain("F.ZW.TPTC.");
+    expect(ctx).toContain("[F.BZ.TEN_GODS]");
+    expect(ctx).toContain("Mậu = Tỷ Kiên");
+    expect(ctx).toMatch(/\[F\.ZW\.MENH_THAN\] \*\*Mệnh tại \S+; Thân cư /);
+    expect(buildSystemPrompt({ systemPrompt: "S", chartContext: ctx }).trimEnd()).toMatch(/không dùng LaTeX\.$/);
   });
 
   it("buildChartFacts computes all 12 palaces TPTC and lintAiOutput flags CJK + cleans LaTeX", () => {
@@ -176,8 +181,15 @@ describe("Bát Tự & Tử Vi Engines", () => {
     expect(facts.bazi.strengthLabel).toMatch(/Vượng|Trung bình|Nhược/);
 
     const linted = lintAiOutput("Mệnh $\\rightarrow$ Tài \\textbf{tốt} 命");
-    expect(linted.cleanText).toBe("Mệnh → Tài **tốt** 命");
-    expect(linted.warnings.length).toBe(2);
+    expect(linted.cleanText).toBe("Mệnh → Tài **tốt** mệnh");
+    expect(linted.warnings).toEqual([
+      "Đầu ra chứa LaTeX thô (đã tự động chuyển sang Unicode).",
+      "Đã chuyển 1 cụm chữ Hán sang Hán-Việt.",
+    ]);
+
+    const leaked = lintAiOutput("Nhâm (壬水) sinh, Mộc (Ất)透 ra, tài庫, 鬼");
+    expect(leaked.cleanText).toBe("Nhâm (Nhâm Thủy) sinh, Mộc (Ất) thấu ra, tài khố, 鬼");
+    expect(leaked.warnings).toContain("Đầu ra có chứa ký tự chữ Hán chưa chuyển được.");
   });
 
   it("computes Vietnamese Tuần, Triệt (2 palaces each) and Vòng Thái Tuế 12 stars", () => {

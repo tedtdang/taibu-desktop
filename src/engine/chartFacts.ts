@@ -1,4 +1,5 @@
 import type { BaziChart, ElementName, ZiweiChart, ZiweiPalace } from "../types/chart";
+import { STEMS_VI, tenGodOf } from "./tenGods";
 
 const BRANCHES = [
   "Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ",
@@ -56,11 +57,17 @@ export interface ChartFacts {
     strengthReason: string;
     interactionsId: "F.BZ.INTERACTIONS";
     interactions: string[];
+    tenGodsId: "F.BZ.TEN_GODS";
+    tenGods: Array<{ stem: string; tenGod: string }>;
     yearlyId: "F.BZ.YEARLY";
     yearlyYear: number;
     yearlyGanZhi: string;
   };
   ziwei: {
+    menhThanId: "F.ZW.MENH_THAN";
+    menhBranch: string;
+    bodyPalaceName: string;
+    bodyBranch: string;
     tptcByPalace: Array<{
       id: string;
       palaceName: string;
@@ -146,11 +153,17 @@ export function buildChartFacts(bazi: BaziChart, ziwei: ZiweiChart): ChartFacts 
       strengthReason,
       interactionsId: "F.BZ.INTERACTIONS",
       interactions,
+      tenGodsId: "F.BZ.TEN_GODS",
+      tenGods: STEMS_VI.map((stem) => ({ stem, tenGod: tenGodOf(bazi.dayMaster, stem) ?? "" })),
       yearlyId: "F.BZ.YEARLY",
       yearlyYear: bazi.yearlyYear,
       yearlyGanZhi: bazi.yearlyGanZhi,
     },
     ziwei: {
+      menhThanId: "F.ZW.MENH_THAN",
+      menhBranch: ziwei.palaces.find((p) => p.name === "Mệnh")?.earthlyBranch ?? "",
+      bodyPalaceName: ziwei.bodyPalaceName,
+      bodyBranch: ziwei.palaces.find((p) => p.isBodyPalace)?.earthlyBranch ?? "",
       tptcByPalace,
     },
   };

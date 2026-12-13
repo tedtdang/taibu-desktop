@@ -74,12 +74,14 @@ flowchart TD
 - `src/engine/translations.ts` — Full Vietnamese mappings (Can, Chi, Ngũ Hành, Thập Thần, 12 Trường Sinh, 12 Cung, Chính/Phụ Tinh including `空亡`, 24 Tiết Khí, 30 Nạp Âm).
 - `src/engine/bazi.ts` — `calculateBazi(input: BirthInput, targetYear?: number): BaziChart` using `lunar-javascript`. Validates lunar leap months via `LunarYear.fromYear(y).getLeapMonth()`, uses `setSect(1)`, computes `stemTenGod` for Đại Vận via `LunarUtil.SHI_SHEN` (index arithmetic was wrong for yin day masters — fixed 2026-12-12), `elementCounts` (8 exposed), `weightedElementCounts` (Thiên Can + Nguyệt Lệnh + Tàng Can), and `yearlyYear`/`yearlyGanZhi` (Lưu Niên of the selected target year, same as Tử Vi).
 - `src/engine/ziwei.ts` — `calculateZiwei(input: BirthInput, targetYear?: number): ZiweiChart` using `iztro` (`yearDivide: 'normal'`, `horoscopeDivide: 'normal'`, `fixLeap: true`). Computes Vietnamese **Tuần** (2 adjacent palaces), **Triệt** (2 adjacent palaces), and **Vòng Thái Tuế** (12 fixed stars).
-- `src/engine/chartFacts.ts` — `buildChartFacts(bazi, ziwei): ChartFacts` producing `F.BZ.STRENGTH` (Vượng/Trung bình/Nhược + score), `F.BZ.INTERACTIONS` (Lục hợp, Lục xung, Tam hợp, Bán hợp, Tam hình), `F.BZ.YEARLY` (target year), and `F.ZW.TPTC.<Chi>` for **all 12 palaces**.
+- `src/engine/chartFacts.ts` — `buildChartFacts(bazi, ziwei): ChartFacts` producing `F.BZ.STRENGTH` (Vượng/Trung bình/Nhược + score), `F.BZ.INTERACTIONS` (Lục hợp, Lục xung, Tam hợp, Bán hợp, Tam hình), `F.BZ.TEN_GODS` (10 stems), `F.BZ.YEARLY` (target year), `F.ZW.MENH_THAN`, and `F.ZW.TPTC.<Chi>` for **all 12 palaces**.
 - `src/engine/contextBuilder.ts` — `buildChartContext(profile, bazi, ziwei): string` serializing `ChartFacts` + both charts into structured Vietnamese Markdown for AI prompts.
 - `src/engine/knowledgeBase.ts` — Built-in `CLASSIC_KNOWLEDGE_PROMPT` (language rules, TPTC rule, conflict-handling rule, Nam Phái + Bắc Phái Tứ Hóa essentials).
 - `src/engine/outputLinter.ts` — `lintAiOutput(text)` stripping raw LaTeX arrows/commands/HTML `<br>` and flagging any CJK characters.
 - `src/lib/buildInfo.ts` — Build-time versions (`__APP_VERSION__`, `__IZTRO_VERSION__`, `__LUNAR_JS_VERSION__` via Vite `define` in `vite.config.ts`), FNV-1a knowledge fingerprint, and `formatPrintFooter()` for the PDF footer. Tests in `src/lib/__tests__/buildInfo.test.ts` (4).
-- `src/engine/promptBuilder.ts` — `buildSystemPrompt()` shared by `ChatPanel` and the live eval (identical prompts).
+- `src/engine/promptBuilder.ts` — `buildSystemPrompt()` shared by `ChatPanel` and the live eval (identical prompts); ends with `OUTPUT_CONTRACT_PROMPT` (strict output rules, placed last on purpose).
+- `src/engine/hanVietSanitizer.ts` — converts leaked Chinese terms to Hán-Việt using all `translations.ts` maps + general terms; run inside `lintAiOutput`.
+- `src/engine/tenGods.ts` — element/polarity Ten God rule used for `F.BZ.TEN_GODS` and the evaluator.
 - `src/engine/aiOutputEval.ts` — `evaluateAiOutput(text, {bazi, ziwei, facts})`: Gate 3 contract checker (CJK, LaTeX, unknown Fact IDs, wrong pillar/Nhật chủ/Cục/Thập Thần/cung Thân, Vượng/Nhược contradicting `F.BZ.STRENGTH`, TPTC violations incl. "hội tụ", 4-section structure).
 - `src/eval/` — 60-case eval suite: `cases.ts` (Lập Xuân, Tiết, Tết gap, Dạ Tý/Tảo Tý, leap months, hour edges, 1901–2099, gender pairs), `snapshot.ts`, `goldens/case-NNN.json`, `fixtures/*.golden.md` (golden AI outputs), tests in `__tests__/` (149).
 - `scripts/eval/crosscheck_sxtwl.py` — independent cross-check of goldens vs `sxtwl` (60/60). `scripts/eval/live-ai.eval.ts` + `vitest.live.config.ts` — live model eval (`npm run eval:ai`).
@@ -155,7 +157,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **176/176 passed**
+- `npm test`: **177/177 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**

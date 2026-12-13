@@ -1,5 +1,8 @@
 import type { BaziChart, ZiweiChart } from "../types/chart";
 import type { ChartFacts } from "./chartFacts";
+import { TEN_GOD_NAMES as TEN_GODS, tenGodOf } from "./tenGods";
+
+export { tenGodOf };
 
 export type AiEvalSeverity = "error" | "warning";
 
@@ -47,23 +50,6 @@ export interface AiOutputEvalOptions {
 const STEMS = ["Giáp", "Ất", "Bính", "Đinh", "Mậu", "Kỷ", "Canh", "Tân", "Nhâm", "Quý"];
 const BRANCHES = ["Tý", "Sửu", "Dần", "Mão", "Thìn", "Tỵ", "Ngọ", "Mùi", "Thân", "Dậu", "Tuất", "Hợi"];
 const ELEMENTS = ["Mộc", "Hỏa", "Thổ", "Kim", "Thủy"];
-const TEN_GOD_PAIRS = [
-  ["Tỷ Kiên", "Kiếp Tài"],
-  ["Thực Thần", "Thương Quan"],
-  ["Thiên Tài", "Chính Tài"],
-  ["Thất Sát", "Chính Quan"],
-  ["Thiên Ấn", "Chính Ấn"],
-];
-const TEN_GODS = TEN_GOD_PAIRS.flat();
-
-export function tenGodOf(dayMaster: string, stem: string): string | undefined {
-  const dm = STEMS.indexOf(dayMaster);
-  const st = STEMS.indexOf(stem);
-  if (dm < 0 || st < 0) return undefined;
-  const rel = (Math.floor(st / 2) - Math.floor(dm / 2) + 5) % 5;
-  return TEN_GOD_PAIRS[rel][dm % 2 === st % 2 ? 0 : 1];
-}
-
 const CUCS = ["Thủy Nhị Cục", "Mộc Tam Cục", "Kim Tứ Cục", "Thổ Ngũ Cục", "Hỏa Lục Cục"];
 const PALACE_ALIASES: Record<string, string> = { "Giao Hữu": "Nô Bộc" };
 const REQUIRED_SECTIONS: string[][] = [
@@ -72,7 +58,15 @@ const REQUIRED_SECTIONS: string[][] = [
   ["Thách thức", "Sát tinh"],
   ["Vận hạn", "Lời khuyên"],
 ];
-const STATIC_FACT_IDS = ["F.BZ.STRENGTH", "F.BZ.INTERACTIONS", "F.BZ.YEARLY", "F.ZW.TUAN_TRIET", "F.ZW.HOROSCOPE"];
+const STATIC_FACT_IDS = [
+  "F.BZ.STRENGTH",
+  "F.BZ.INTERACTIONS",
+  "F.BZ.YEARLY",
+  "F.BZ.TEN_GODS",
+  "F.ZW.MENH_THAN",
+  "F.ZW.TUAN_TRIET",
+  "F.ZW.HOROSCOPE",
+];
 
 const CJK_RE = /[぀-ヿ㐀-䶿一-鿿가-힯豈-﫿]/u;
 const LATEX_RE = /\$[^$\n]*\\[a-zA-Z]+[^$\n]*\$|\\(?:rightarrow|Rightarrow|leftrightarrow|textbf|text|mathrm|frac)(?![a-zA-Z])/;

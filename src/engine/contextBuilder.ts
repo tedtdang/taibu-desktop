@@ -74,11 +74,17 @@ export function buildChartContext(
     `- **Ngũ hành (có trọng số Nguyệt Lệnh + Tàng Can):** ${weightedElementsLine}`,
     `- [${facts.bazi.strengthId}] **Vượng/Nhược ước tính:** ${facts.bazi.strengthLabel} (${facts.bazi.strengthReason})`,
     `- [${facts.bazi.interactionsId}] **Tương tác Địa Chi:** ${facts.bazi.interactions.length > 0 ? facts.bazi.interactions.join("; ") : "Không có xung/hợp/hình nổi bật"}`,
+    `- [${facts.bazi.tenGodsId}] **Thập Thần của 10 Can theo Nhật chủ ${bazi.dayMaster} (chỉ chép từ bảng này):** ${facts.bazi.tenGods
+      .map((t) => `${t.stem} = ${t.tenGod}`)
+      .join(", ")}`,
     `- [${facts.bazi.yearlyId}] **Lưu Niên năm ${facts.bazi.yearlyYear}:** ${facts.bazi.yearlyGanZhi}`,
     `- **Đại vận:** ${dayunLine}`,
     "",
     `### 2. TỬ VI ĐẨU SỐ (Lịch Âm - Tuần/Triệt & Vòng Thái Tuế Việt Nam)`,
     `- **Cục:** ${ziwei.fiveElementsClass} | **Mệnh chủ:** ${ziwei.soulStar} | **Thân chủ:** ${ziwei.bodyStar} | **Cung Mệnh / Thân:** ${ziwei.soulPalaceName} / ${ziwei.bodyPalaceName}`,
+    `- [${facts.ziwei.menhThanId}] **Mệnh tại ${facts.ziwei.menhBranch}; Thân cư ${facts.ziwei.bodyPalaceName} (${facts.ziwei.bodyBranch})** — ${
+      facts.ziwei.bodyPalaceName === "Mệnh" ? "Mệnh Thân đồng cung" : "Mệnh và Thân KHÔNG đồng cung"
+    }`,
     `- [F.ZW.TUAN_TRIET] **Tuần:** ${ziwei.tuanBranches.join(" – ")} | **Triệt:** ${ziwei.trietBranches.join(" – ")}`,
     ziwei.horoscope
       ? `- [F.ZW.HOROSCOPE] **Vận hạn năm ${ziwei.horoscope.yearlyYear} (${ziwei.horoscope.yearlyAge} tuổi):** Lưu niên ${ziwei.horoscope.yearlyHeavenlyStem} ${ziwei.horoscope.yearlyEarthlyBranch} tại cung ${ziwei.horoscope.yearlyPalaceName} | Đại hạn tại cung ${ziwei.horoscope.decadalPalaceName}`

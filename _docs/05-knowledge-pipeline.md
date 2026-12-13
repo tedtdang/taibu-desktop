@@ -8,7 +8,8 @@
 ## 2. Hợp đồng đầu ra AI (`06-ai-contract`)
 - Ngôn ngữ: **100% tiếng Việt chuẩn**, không chữ Hán/Nhật/Hàn, không LaTeX thô (`$\rightarrow$`, `\textbf{}`).
 - Chỉ trích dẫn sao/cung chiếu theo đúng các Fact ID (`F.BZ.*`, `F.ZW.*`) đã tính trong `ChartFacts`.
-- `src/engine/outputLinter.ts` kiểm tra và làm sạch/cảnh báo đầu ra AI.
+- `src/engine/outputLinter.ts` kiểm tra và làm sạch đầu ra AI: chuyển LaTeX → Unicode, chữ Hán → Hán-Việt (`hanVietSanitizer.ts`), cảnh báo phần chưa chuyển được.
+- Prompt luôn kết thúc bằng `OUTPUT_CONTRACT_PROMPT` (`src/engine/promptBuilder.ts`): tiếng Việt thuần, Thập Thần chỉ chép `[F.BZ.TEN_GODS]`, chiếu/hội chỉ theo `[F.ZW.TPTC.*]`, Mệnh/Thân theo `[F.ZW.MENH_THAN]`, trích Fact ID.
 
 ## 3. Quality Gates (`07-quality-gates`)
 - **Gate 1:** `npm test` + `npm run typecheck` + `npm run build` + `cargo test` (bắt buộc qua CI).

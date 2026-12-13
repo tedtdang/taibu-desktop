@@ -16,6 +16,7 @@ import { expect, it, vi } from "vitest";
 import knowledgeMd from "../../public/knowledge.md?raw";
 import { evaluateAiOutput, type AiOutputEvalResult } from "../../src/engine/aiOutputEval";
 import { buildChartContext } from "../../src/engine/contextBuilder";
+import { lintAiOutput } from "../../src/engine/outputLinter";
 import { buildSystemPrompt } from "../../src/engine/promptBuilder";
 import { EVAL_CASES, EVAL_FROZEN_NOW } from "../../src/eval/cases";
 import { computeEvalChart, type EvalChart } from "../../src/eval/snapshot";
@@ -121,6 +122,7 @@ interface CaseReport {
   id: string;
   label: string;
   model?: string;
+  rawCjk?: number;
   error?: string;
   result?: AiOutputEvalResult;
 }
@@ -148,10 +150,13 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
     try {
       const { content, model } = await complete(systemPrompt);
       writeFileSync(join(outDir, "outputs", `${c.id}.md`), `${content}\n`);
-      const result = evaluateAiOutput(content, chart, { expectStructure: true });
-      reports.push({ id: c.id, label: c.label, model, result });
+      const rawCjk = content.match(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/gu)?.length ?? 0;
+      const shown = lintAiOutput(content).cleanText;
+      writeFileSync(join(outDir, "outputs", `${c.id}.shown.md`), `${shown}\n`);
+      const result = evaluateAiOutput(shown, chart, { expectStructure: true });
+      reports.push({ id: c.id, label: c.label, model, rawCjk, result });
       consecutiveApiFails = 0;
-      console.log(`${result.passed ? "✓" : "✗"} ${c.id} [${model}] lỗi=${result.errors} cảnh báo=${result.warnings}`);
+      console.log(`${result.passed ? "✓" : "✗"} ${c.id} [${model}] lỗi=${result.errors} cảnh báo=${result.warnings} chữ Hán thô=${rawCjk}`);
     } catch (err) {
       reports.push({ id: c.id, label: c.label, error: err instanceof Error ? err.message : String(err) });
       console.log(`! ${c.id} ${reports.at(-1)!.error}`);
@@ -177,6 +182,8 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
     ...(aborted ? [`- ⚠️ Dừng sớm sau ${maxApiFails} ca lỗi API liên tiếp (${reports.length}/${cases.length} ca đã chạy)`] : []),
     `- Đạt: **${passed}/${scored.length}** (${Math.round(passRate * 100)}%), ngưỡng ${Math.round(minPass * 100)}%`,
     `- Lỗi gọi API: ${reports.length - scored.length}`,
+    `- Chữ Hán trong output thô (trước khi app tự chuyển Hán-Việt): ${scored.reduce((n, r) => n + (r.rawCjk ?? 0), 0)} ký tự ở ${scored.filter((r) => (r.rawCjk ?? 0) > 0).length}/${scored.length} ca`,
+    "- Điểm chấm trên văn bản người dùng thấy (sau `lintAiOutput`).",
     "",
     "| Mã | Số lần |",
     "|---|---|",
@@ -184,7 +191,7 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
     "",
     "## Chi tiết",
     ...reports.flatMap((r) => [
-      `### ${r.id} — ${r.label} ${r.error ? "⚠️" : r.result!.passed ? "✅" : "❌"}${r.model ? ` (\`${r.model}\`)` : ""}`,
+      `### ${r.id} — ${r.label} ${r.error ? "⚠️" : r.result!.passed ? "✅" : "❌"}${r.model ? ` (\`${r.model}\`)` : ""}${r.rawCjk ? ` · chữ Hán thô: ${r.rawCjk}` : ""}`,
       ...(r.error ? [`- Lỗi gọi API: ${r.error}`] : r.result!.findings.map((f) => `- [${f.severity}] ${f.code}: ${f.message}${f.excerpt ? ` — "${f.excerpt}"` : ""}`)),
       "",
     ]),
