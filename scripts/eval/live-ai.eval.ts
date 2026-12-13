@@ -7,7 +7,7 @@
  *
  * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL (danh sách dự phòng, cách nhau bởi dấu phẩy;
  * mặc định "<model app>,openrouter/free"), EVAL_CASES (case-001,case-017), EVAL_LIMIT, EVAL_DELAY_MS (4000),
- * EVAL_RETRIES (2 lần/model), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
+ * EVAL_RETRIES (2 lần/model), EVAL_REASONING (low|medium|high|none, mặc định low), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
  * Kết quả: eval-reports/<thời điểm>/report.md, report.json và output thô từng ca.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -29,6 +29,7 @@ const models = (env.EVAL_MODEL ?? `${DEFAULT_SETTINGS.model},openrouter/free`)
   .map((s) => s.trim())
   .filter(Boolean);
 const retries = Math.max(1, Number(env.EVAL_RETRIES ?? 2));
+const reasoning = env.EVAL_REASONING ?? "low";
 const maxApiFails = Math.max(1, Number(env.EVAL_MAX_API_FAILS ?? 3));
 const delayMs = Number(env.EVAL_DELAY_MS ?? 4000);
 const minPass = Number(env.EVAL_MIN_PASS ?? 0.9);
@@ -50,6 +51,7 @@ async function callModel(model: string, systemPrompt: string): Promise<{ content
         stream: false,
         temperature: 0.3,
         max_tokens: 4096,
+        ...(reasoning !== "none" ? { reasoning: { effort: reasoning } } : {}),
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt },
@@ -58,10 +60,29 @@ async function callModel(model: string, systemPrompt: string): Promise<{ content
       signal: AbortSignal.timeout(180_000),
     });
     if (resp.ok) {
-      const data = (await resp.json()) as { model?: string; choices?: Array<{ message?: { content?: string } }> };
-      const content = data.choices?.[0]?.message?.content?.trim();
-      if (!content) throw new RetryableError(`${model}: phản hồi rỗng`);
-      return { content, model: data.model ?? model };
+      const data = (await resp.json()) as {
+        model?: string;
+        error?: { message?: string };
+        usage?: { completion_tokens?: number; completion_tokens_details?: { reasoning_tokens?: number } };
+        choices?: Array<{ finish_reason?: string; error?: { message?: string }; message?: { content?: string; reasoning?: string } }>;
+      };
+      const choice = data.choices?.[0];
+      const content = choice?.message?.content?.trim();
+      if (content) return { content, model: data.model ?? model };
+      const detail = [
+        `${model}: phản hồi rỗng`,
+        `model thực=${data.model ?? "?"}`,
+        `finish_reason=${choice?.finish_reason ?? "?"}`,
+        `token trả lời=${data.usage?.completion_tokens ?? "?"}`,
+        `token suy luận=${data.usage?.completion_tokens_details?.reasoning_tokens ?? (choice?.message?.reasoning ? `~${choice.message.reasoning.length} ký tự` : "0")}`,
+        choice?.error?.message ?? data.error?.message ?? "",
+      ]
+        .filter(Boolean)
+        .join(", ");
+      if (attempt >= retries) throw new RetryableError(detail);
+      console.log(`  … ${detail}; thử lại`);
+      await sleep(5_000);
+      continue;
     }
     const detail = `${model}: HTTP ${resp.status} ${(await resp.text()).slice(0, 200)}`;
     if (resp.status !== 429 && resp.status < 500) throw new Error(detail);
