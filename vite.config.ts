@@ -1,10 +1,24 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+const require = createRequire(import.meta.url);
+const pkgVersion = (name: string): string =>
+  JSON.parse(readFileSync(require.resolve(`${name}/package.json`), "utf8")).version;
+const appVersion: string = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8")
+).version;
 
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+    __IZTRO_VERSION__: JSON.stringify(pkgVersion("iztro")),
+    __LUNAR_JS_VERSION__: JSON.stringify(pkgVersion("lunar-javascript")),
+  },
   clearScreen: false,
   server: {
     port: 1420,

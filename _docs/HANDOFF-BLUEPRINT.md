@@ -1,6 +1,6 @@
 # TAIBU DESKTOP — COMPLETE AI HANDOFF BLUEPRINT
 
-> **Last updated:** 2026-12-12 · **Base commit:** `a8882ee` (`main`) · **Status:** Clean, green tests, live on GitHub Pages
+> **Last updated:** 2026-12-12 · **Base commit:** tip of `main` (check `git log -1`) · **Status:** Clean, green tests, live on GitHub Pages
 > **Purpose:** Single self-contained document giving any AI coding agent complete context to take over, maintain, audit, and extend `taibu-desktop`.
 
 ---
@@ -78,6 +78,7 @@ flowchart TD
 - `src/engine/contextBuilder.ts` — `buildChartContext(profile, bazi, ziwei): string` serializing `ChartFacts` + both charts into structured Vietnamese Markdown for AI prompts.
 - `src/engine/knowledgeBase.ts` — Built-in `CLASSIC_KNOWLEDGE_PROMPT` (language rules, TPTC rule, conflict-handling rule, Nam Phái + Bắc Phái Tứ Hóa essentials).
 - `src/engine/outputLinter.ts` — `lintAiOutput(text)` stripping raw LaTeX arrows/commands/HTML `<br>` and flagging any CJK characters.
+- `src/lib/buildInfo.ts` — Build-time versions (`__APP_VERSION__`, `__IZTRO_VERSION__`, `__LUNAR_JS_VERSION__` via Vite `define` in `vite.config.ts`), FNV-1a knowledge fingerprint, and `formatPrintFooter()` for the PDF footer. Tests in `src/lib/__tests__/buildInfo.test.ts` (4).
 - `src/engine/__tests__/engines.test.ts` — 9 Vitest tests (golden charts, Lập Xuân vs Tết boundary, 23:30 rollover, leap month validation, weighted elements, real Đại Vận Ten God, 12-palace TPTC, `outputLinter`).
 - `src/lib/tauriApi.ts` — Dual-mode API bridge (Tauri `invoke` vs Web `localStorage` + `fetch()` SSE). Handles `DEFAULT_PROXY_URL`, `isBuiltInProxy()`, `loadDynamicKnowledge()`, `fetchAvailableModels()` (sorts Gemini `flash`/`pro` first and OpenRouter `:free` first), `streamAiChat()`.
 - `src/components/Sidebar.tsx` — Profile list, search, edit/delete (`print:hidden`).
@@ -86,7 +87,7 @@ flowchart TD
 - `src/components/BaziBoard.tsx` — 4-pillar board, Tàng Can, Thập Thần, Nạp Âm, Five Elements bars, Đại Vận strip.
 - `src/components/ChatPanel.tsx` — Streaming Markdown chat, quick prompts, injects `systemPrompt + CLASSIC_KNOWLEDGE_PROMPT + public/knowledge.md + customKnowledge + chartContext`, applies `lintAiOutput` (`print:hidden`).
 - `src/components/SettingsModal.tsx` — Provider selector (`openrouter`, `openai`, `gemini`, `anthropic`, `custom`), live model list fetcher, Gemini model format warning, **clean-input Knowledge Base importer** (paste note, multi-file `.md`/`.txt` upload, web URL fetch with GitHub `blob`→`raw` rewrite; clears input after save while keeping `savedKnowledge` persisted).
-- `src/App.tsx` — 3-column layout, explicit chart error display with "Sửa hồ sơ" button, A4 landscape **PDF export** (`window.print()`) including **both the active chart and full AI interpretation**.
+- `src/App.tsx` — 3-column layout, explicit chart error display with "Sửa hồ sơ" button, A4 landscape **PDF export** (`window.print()`) including **both the active chart and full AI interpretation**, plus a print-only version footer (app/engine versions, knowledge fingerprints, print time refreshed on `beforeprint`). Loads `knowledge.md` once and passes it to `ChatPanel`.
 - `src/index.css` — Tailwind v4, Vietnamese-safe font stack (`Segoe UI`, `system-ui`), `@media print` A4 landscape color-preserving rules.
 - `public/knowledge.md` — Dynamically fetched at runtime (`./knowledge.md`). Kept clean, school-tagged, and under **12,000 characters**.
 
@@ -144,8 +145,8 @@ npx tauri build
 git push
 ```
 
-Current verified baseline (`a8882ee`):
-- `npm test`: **9/9 passed**
+Current verified baseline (tip of `main`):
+- `npm test`: **13/13 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**
@@ -158,7 +159,6 @@ Current verified baseline (`a8882ee`):
 2. **Verify Automation Enablement:** Confirm `Weekly Tử Vi & Bát Tự Knowledge Sync` is toggled **Enabled** in Antigravity Automations Dashboard.
 3. **Open Tasks in `_docs/02-tasks.md`:**
    - `[K]` Build 60-case AI eval suite with golden outputs.
-   - `[B]` Add engine & knowledge version footer to printed PDF export.
    - `[A]` Set up Windows `.exe` code signing via GitHub Actions.
 4. **Optional Improvements Identified in Audit:**
    - Split `src/engine/knowledgeBase.ts` / `public/knowledge.md` into structured YAML-front-matter rule files compiled into `knowledge.bundle.json` (with `ruleMatcher` filtering only relevant rules per chart to save tokens).

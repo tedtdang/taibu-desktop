@@ -1,5 +1,6 @@
 import { Compass, FileDown, Settings, Sparkles } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { flushSync } from "react-dom";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { BaziBoard } from "./components/BaziBoard";
@@ -10,16 +11,19 @@ import { Sidebar } from "./components/Sidebar";
 import { ZiweiBoard } from "./components/ZiweiBoard";
 import { calculateBazi } from "./engine/bazi";
 import { buildChartContext } from "./engine/contextBuilder";
+import { CLASSIC_KNOWLEDGE_PROMPT } from "./engine/knowledgeBase";
 import { calculateZiwei } from "./engine/ziwei";
 import {
   DEFAULT_SETTINGS,
   loadChatHistory,
+  loadDynamicKnowledge,
   loadProfiles,
   loadSettings,
   saveChatHistory,
   saveProfiles,
   saveSettings,
 } from "./lib/tauriApi";
+import { BUILD_INFO, formatPrintFooter } from "./lib/buildInfo";
 import type { AppSettings, ChatMessage, Profile } from "./types/chart";
 
 const SAMPLE_PROFILE: Profile = {
@@ -66,6 +70,26 @@ export default function App() {
       setSettings(loadedSettings);
     })();
   }, []);
+
+  const [dynamicKnowledge, setDynamicKnowledge] = useState("");
+  const [printedAt, setPrintedAt] = useState(() => new Date());
+
+  useEffect(() => {
+    void loadDynamicKnowledge().then(setDynamicKnowledge);
+    const onBeforePrint = () => flushSync(() => setPrintedAt(new Date()));
+    window.addEventListener("beforeprint", onBeforePrint);
+    return () => window.removeEventListener("beforeprint", onBeforePrint);
+  }, []);
+
+  const printFooter = useMemo(
+    () =>
+      formatPrintFooter(
+        BUILD_INFO,
+        { builtin: CLASSIC_KNOWLEDGE_PROMPT, dynamic: dynamicKnowledge, custom: settings.customKnowledge },
+        printedAt
+      ),
+    [dynamicKnowledge, settings.customKnowledge, printedAt]
+  );
 
   const activeProfile = useMemo(
     () => profiles.find((p) => p.id === selectedId) ?? null,
@@ -319,6 +343,12 @@ export default function App() {
               </div>
             </section>
           )}
+
+          {activeProfile && (
+            <footer className="mt-6 hidden break-inside-avoid border-t border-stone-300 pt-2 text-[9px] leading-snug text-stone-500 print:block">
+              {printFooter}
+            </footer>
+          )}
         </div>
       </main>
 
@@ -326,6 +356,7 @@ export default function App() {
         <ChatPanel
           profileName={activeProfile.name}
           chartContext={chartContext}
+          dynamicKnowledge={dynamicKnowledge}
           settings={settings}
           messages={chatMessages}
           onMessagesChange={handleMessagesChange}

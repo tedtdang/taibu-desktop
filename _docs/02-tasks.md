@@ -22,5 +22,5 @@
 - [ ] `[K]` Xây dựng bộ eval tự động 60 ca với golden outputs.
 
 ## P5 — UX & Phát hành
-- [ ] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
+- [x] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
 - [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions.

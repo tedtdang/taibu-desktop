@@ -1,0 +1,3 @@
+declare const __APP_VERSION__: string;
+declare const __IZTRO_VERSION__: string;
+declare const __LUNAR_JS_VERSION__: string;

@@ -4,12 +4,13 @@ import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { CLASSIC_KNOWLEDGE_PROMPT } from "../engine/knowledgeBase";
 import { lintAiOutput } from "../engine/outputLinter";
-import { isBuiltInProxy, loadDynamicKnowledge, streamAiChat } from "../lib/tauriApi";
+import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
 import type { AppSettings, ChatMessage } from "../types/chart";
 
 interface ChatPanelProps {
   profileName: string;
   chartContext: string;
+  dynamicKnowledge: string;
   settings: AppSettings;
   messages: ChatMessage[];
   onMessagesChange: (next: ChatMessage[]) => void;
@@ -31,6 +32,7 @@ export function cleanAiMarkdown(text: string): string {
 export function ChatPanel({
   profileName,
   chartContext,
+  dynamicKnowledge,
   settings,
   messages,
   onMessagesChange,
@@ -39,12 +41,7 @@ export function ChatPanel({
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [dynamicKnowledge, setDynamicKnowledge] = useState("");
   const bottomRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    void loadDynamicKnowledge().then(setDynamicKnowledge);
-  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
