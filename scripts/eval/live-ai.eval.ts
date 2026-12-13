@@ -8,6 +8,7 @@
  * Biến môi trường: EVAL_BASE_URL, EVAL_API_KEY, EVAL_MODEL (danh sách dự phòng, cách nhau bởi dấu phẩy;
  * mặc định "<model app>,openrouter/free"), EVAL_CASES (case-001,case-017), EVAL_LIMIT, EVAL_DELAY_MS (4000),
  * EVAL_RETRIES (2 lần/model), EVAL_REASONING (none = effort none [mặc định], off = enabled:false, omit = không gửi, hoặc low|medium|high), EVAL_MAX_API_FAILS (3 ca lỗi API liên tiếp thì dừng), EVAL_MIN_PASS (0.9), EVAL_PROMPT.
+ * EVAL_FROM=case-025: bỏ qua các ca trước (chạy tiếp sau khi bị dừng). EVAL_TIMEOUT_MS (mặc định 300000).
  * EVAL_PALACE="Quan Lộc": dùng prompt luận cung 4 bước thay cho prompt tổng quan.
  * EVAL_RESCORE=eval-reports/<thư mục cũ>: chấm lại output đã lưu bằng bộ chấm mới, không gọi model.
  * Kết quả: eval-reports/<thời điểm>/report.md, report.json và output thô từng ca.
@@ -41,7 +42,11 @@ const delayMs = Number(env.EVAL_DELAY_MS ?? 4000);
 const minPass = Number(env.EVAL_MIN_PASS ?? 0.9);
 const userPrompt = env.EVAL_PROMPT ?? "Luận giải tổng quan lá số này theo đúng cấu trúc 4 phần.";
 const wanted = env.EVAL_CASES?.split(",").map((s) => s.trim()).filter(Boolean);
-const cases = EVAL_CASES.filter((c) => !wanted || wanted.includes(c.id)).slice(0, Number(env.EVAL_LIMIT ?? EVAL_CASES.length));
+const from = env.EVAL_FROM;
+const timeoutMs = Number(env.EVAL_TIMEOUT_MS ?? 300_000);
+const cases = EVAL_CASES.filter((c) => !wanted || wanted.includes(c.id))
+  .filter((c) => !from || c.id >= from)
+  .slice(0, Number(env.EVAL_LIMIT ?? EVAL_CASES.length));
 
 const rescoreDir = env.EVAL_RESCORE;
 const palace = env.EVAL_PALACE;
@@ -67,7 +72,7 @@ async function callModel(model: string, systemPrompt: string, userContent: strin
             { role: "user", content: userContent },
           ],
         }),
-        signal: AbortSignal.timeout(180_000),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err) {
       throw new RetryableError(`${model}: ${err instanceof Error ? err.message : String(err)}`);
@@ -177,6 +182,8 @@ it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () =
       if (++consecutiveApiFails >= maxApiFails) {
         aborted = true;
         console.log(`\nDừng sớm: ${maxApiFails} ca liên tiếp lỗi API (model đang bị giới hạn?). Thử lại sau hoặc đổi EVAL_MODEL.`);
+        const resumeAt = reports.slice(-maxApiFails)[0]?.id;
+        if (resumeAt) console.log(`Chạy tiếp từ chỗ dừng: đặt EVAL_FROM=${resumeAt}`);
         break;
       }
     }
