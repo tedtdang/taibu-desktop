@@ -39,6 +39,12 @@ const retries = Math.max(1, Number(env.EVAL_RETRIES ?? 2));
 const reasoningMode = env.EVAL_REASONING ?? "none";
 const isGemini = baseUrl.includes("generativelanguage.googleapis.com");
 const maxTokens = Number(env.EVAL_MAX_TOKENS ?? (isGemini ? 8192 : 4096));
+const reasoningOverride = new Map<string, string>();
+const reasoningFor = (model: string): Record<string, unknown> => {
+  const override = reasoningOverride.get(model);
+  if (!override) return reasoningFields;
+  return isGemini ? { reasoning_effort: override } : { reasoning: { effort: override } };
+};
 const reasoningFields: Record<string, unknown> =
   reasoningMode === "omit"
     ? {}
@@ -76,7 +82,7 @@ async function callModel(model: string, systemPrompt: string, userContent: strin
           stream: false,
           temperature: 0.3,
           max_tokens: maxTokens,
-          ...reasoningFields,
+          ...reasoningFor(model),
           messages: [
             { role: "system", content: systemPrompt },
             { role: "user", content: userContent },
@@ -113,6 +119,11 @@ async function callModel(model: string, systemPrompt: string, userContent: strin
       continue;
     }
     const detail = `${model}: HTTP ${resp.status} ${(await resp.text()).slice(0, 200)}`;
+    if (resp.status === 400 && /thinking level|reasoning_effort|reasoning effort/i.test(detail) && !reasoningOverride.has(model)) {
+      reasoningOverride.set(model, "low");
+      console.log(`  … ${model} không nhận mức suy luận hiện tại → thử lại với "low"`);
+      continue;
+    }
     if ([401, 403].includes(resp.status) || /api key|authorization header|PERMISSION_DENIED|UNAUTHENTICATED/i.test(detail)) {
       throw new FatalError(`Lỗi xác thực — kiểm tra EVAL_API_KEY. ${detail}`);
     }
