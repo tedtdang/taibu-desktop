@@ -28,7 +28,7 @@
 - [x] `[K]` Mẫu luận từng cung theo 4 bước (Chính tinh đắc hãm + Ngũ hành → Phụ tinh → Tứ Hóa/Phi Hóa → Tam Phương Tứ Chính), chỉ dùng Facts; thêm gợi ý nhanh "Luận cung…".
 - [ ] `[K]` Tri thức có cấu trúc (JSON chính tinh/phụ tinh/cách cục/12 cung) lọc theo sao có trên lá số — làm sau baseline 60 ca để đo trước/sau. Kiểm tra giấy phép nguồn trước khi gộp.
 - [x] `[A]` Proxy hỗ trợ Gemini mặc định + tự dự phòng OpenRouter (ADR-007, đã lên `main`).
-- [ ] `[A]` Triển khai worker mới lên Cloudflare + thêm secret `GEMINI_API_KEY`, rồi gộp nhánh `gemini-default` (đổi model mặc định của app).
+- [x] `[A]` Triển khai worker mới lên Cloudflare + thêm secret `GEMINI_API_KEY`, rồi gộp nhánh `gemini-default` (đổi model mặc định của app).
 - [ ] `[A]` Giới hạn lượt theo IP trong worker trước khi bật thanh toán cho khóa Gemini.
 - [ ] `[B]` Hiển thị cảnh báo `evaluateAiOutput` (sai trụ, sai TPTC, Vượng/Nhược ngược Facts) ngay dưới câu trả lời trong `ChatPanel`.
 

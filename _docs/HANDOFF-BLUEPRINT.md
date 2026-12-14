@@ -169,7 +169,7 @@ Current verified baseline (tip of `main`):
 
 ## 6. Pending Verification & Next Backlog
 
-1. **Verify live Cloudflare Worker deployment:** Confirm the latest `cloudflare-worker/worker.js` (Gemini + fallback, ADR-007) has been pasted and **Deployed** inside Cloudflare Dashboard → `taibu-proxy` → `</> Edit code`, and that `OPENROUTER_API_KEY` Secret is configured.
+1. **Live Cloudflare Worker deployment (verified 2026-12-14):** Confirm the latest `cloudflare-worker/worker.js` (Gemini + fallback, ADR-007) has been pasted and **Deployed** inside Cloudflare Dashboard → `taibu-proxy` → `</> Edit code`, and that `OPENROUTER_API_KEY` Secret is configured.
 2. **Verify Automation Enablement:** Confirm `Weekly Tử Vi & Bát Tự Knowledge Sync` is toggled **Enabled** in Antigravity Automations Dashboard.
 3. **Open Tasks in `_docs/02-tasks.md`:**
    - `[K]` Run `npm run eval:ai` locally and record the baseline (proxy is unreachable from cloud agents).
