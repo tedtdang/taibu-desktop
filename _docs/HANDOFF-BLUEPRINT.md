@@ -107,8 +107,9 @@ flowchart TD
 - `cloudflare-worker/worker.js` — Locked-down OpenRouter proxy:
   - CORS allowlist: `https://tedtdang.github.io`, `http://localhost:1420`, `http://localhost:4173`, `http://127.0.0.1:1420`, `tauri://localhost`, `http://tauri.localhost`.
   - Paths allowed: `GET /models`, `POST /chat/completions` only.
-  - Models allowed: `*:free` or `openrouter/free` only.
-  - Caps `max_tokens <= 4096`.
+  - Models allowed: `*:free`, `openrouter/free`, and `gemini-*` when the `GEMINI_API_KEY` secret is set (ADR-007).
+  - `gemini-*` → Gemini OpenAI-compatible API (`reasoning_effort: minimal`, `max_tokens <= 8192`); on 429/5xx/network error falls back through `FALLBACK_MODELS` (default Gemma 4 free → Nemotron 3 Ultra free) before streaming. `X-Taibu-Model` header names the model that answered.
+  - Caps OpenRouter `max_tokens <= 4096`. Tests: `cloudflare-worker/worker.test.js` (in `npm test`).
 - `.github/workflows/deploy.yml` — Runs `verify` (`npm install`, `npm test`, `npm run typecheck`, `npm run build`) on pushes/PRs to `main`, then `deploy` to GitHub Pages on `main`.
 - `scripts/setup-windows.ps1` — Auto-installs `Rustlang.Rustup` and `Microsoft.VisualStudio.2022.BuildTools` (`VCTools`) via `winget --source winget`.
 
@@ -159,7 +160,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **208/208 passed**
+- `npm test`: **216/216 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**
@@ -168,7 +169,7 @@ Current verified baseline (tip of `main`):
 
 ## 6. Pending Verification & Next Backlog
 
-1. **Verify live Cloudflare Worker deployment:** Confirm the locked-down `cloudflare-worker/worker.js` from commit `a8882ee` has been pasted and **Deployed** inside Cloudflare Dashboard → `taibu-proxy` → `</> Edit code`, and that `OPENROUTER_API_KEY` Secret is configured.
+1. **Verify live Cloudflare Worker deployment:** Confirm the latest `cloudflare-worker/worker.js` (Gemini + fallback, ADR-007) has been pasted and **Deployed** inside Cloudflare Dashboard → `taibu-proxy` → `</> Edit code`, and that `OPENROUTER_API_KEY` Secret is configured.
 2. **Verify Automation Enablement:** Confirm `Weekly Tử Vi & Bát Tự Knowledge Sync` is toggled **Enabled** in Antigravity Automations Dashboard.
 3. **Open Tasks in `_docs/02-tasks.md`:**
    - `[K]` Run `npm run eval:ai` locally and record the baseline (proxy is unreachable from cloud agents).

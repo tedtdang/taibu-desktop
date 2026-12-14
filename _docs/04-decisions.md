@@ -23,3 +23,8 @@
 ## ADR-006: Phi Hóa dùng bảng Tứ Hóa của `iztro`
 - **Quyết định:** Phi Hóa theo Can cung lấy từ `getMutagensByHeavenlyStem` của `iztro` — cùng bảng engine dùng cho Tứ Hóa gốc (Mậu: Khoa Hữu Bật; Canh: Khoa Thái Âm, Kỵ Thiên Đồng; Nhâm: Khoa Tả Phụ). Bản mệnh Tử Vi lấy Nạp âm theo năm âm lịch (Tết), khác trụ năm Bát Tự (Lập Xuân).
 - **Lý do:** Các phái ghi khác nhau ở Mậu/Canh/Nhâm; dùng một bảng duy nhất để Phi Hóa luôn nhất quán với Tứ Hóa gốc hiển thị trên lá số. Muốn đổi phái phải đổi cả hai cùng lúc và cập nhật golden.
+
+## ADR-007: Proxy dùng Gemini làm mặc định, tự chuyển về OpenRouter miễn phí
+- **Quyết định:** Worker định tuyến model `gemini-*` tới Gemini API (endpoint tương thích OpenAI) bằng secret `GEMINI_API_KEY`, luôn gửi `reasoning_effort: minimal`, `max_tokens` ≤ 8192. Khi Gemini trả 429/5xx hoặc lỗi mạng, worker thử lần lượt `FALLBACK_MODELS` (mặc định `google/gemma-4-31b-it:free`, `nvidia/nemotron-3-ultra-550b-a55b:free`) trước khi trả stream — người dùng không thấy lỗi. Header `X-Taibu-Model` cho biết model thực phục vụ. Lỗi 4xx khác không chuyển dự phòng. Model trả phí vẫn bị chặn.
+- **Lý do:** Eval live: Gemini 9/9 ca chấm được đạt, gần như không lộ chữ Hán; Gemma miễn phí thường bị giới hạn. Khóa Gemini miễn phí chỉ ~10 lượt/ngày nên bắt buộc có dự phòng; nếu bật thanh toán cần thêm giới hạn lượt theo IP (backlog).
+- **Thứ tự triển khai:** triển khai worker + đặt secret trước, rồi mới gộp nhánh đổi model mặc định của app.
