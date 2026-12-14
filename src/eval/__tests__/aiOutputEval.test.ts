@@ -11,7 +11,7 @@ const charts: Record<string, EvalChart> = {};
 
 beforeAll(() => {
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
-  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-048"]) {
+  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-008", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-048"]) {
     charts[id] = computeEvalChart(EVAL_CASES.find((c) => c.id === id)!);
   }
   vi.useRealTimers();
@@ -203,6 +203,11 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
         "Trên lá số Tử Vi, cung Tật Ách tại Tuất có Thái Dương (Bất) [F.ZW.TPTC.Tuất] chiếu về Phụ Mẫu (Thái Âm Hãm) và tam hợp có Cự Môn [Quyền] [F.ZW.TPTC.Tuất], cần chú ý thêm về thị lực";
       expect(run(line, "case-002")).toEqual([]);
       expect(run("Tật Ách và tam hợp có Thiên Phủ [F.ZW.TPTC.Tuất]", "case-002")).toEqual(["TPTC_VIOLATION"]);
+    });
+
+    it("Gemini case-008: 'từ Quan Lộc (Thái Dương Hóa Quyền …)' là Tứ Hóa gốc, không phải Phi Hóa", () => {
+      expect(run("chịu đối xung từ Quan Lộc (Thái Dương Hóa Quyền, Thiên Lương, Lộc Tồn) [F.ZW.TPTC.Mão]", "case-008")).toEqual([]);
+      expect(run("Phi Hóa: Quan Lộc (Can Đinh) Thái Dương Hóa Quyền → Phúc Đức", "case-008")).toEqual(["WRONG_PHI_HOA"]);
     });
 
     it("case-018: tên Mệnh chủ/Thân chủ không phải sao chiếu", () => {

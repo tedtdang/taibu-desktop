@@ -162,8 +162,22 @@ function parsePhiHoa(clause: string, palaceAlt: string, starAlt: string): PhiHoa
   return { source, pairs };
 }
 
+const EXPLICIT_PHI_RE = /Phi\s+Hóa|Tự\s+Hóa|hóa\s+nhập|F\.ZW\.PHI_HOA|(?<![\p{L}])Can\s+\p{Lu}/iu;
+
+function natalMutagenOf(ziwei: ZiweiChart, star: string): string | undefined {
+  for (const p of ziwei.palaces) {
+    const s = [...p.majorStars, ...p.minorStars].find((x) => x.name === star);
+    if (s) return s.mutagen;
+  }
+  return undefined;
+}
+
 function checkPhiHoa(clause: string, claim: PhiHoaClaim, ziwei: ZiweiChart, palaceAlt: string, add: (f: AiEvalFinding) => void) {
   if (!claim.source || claim.pairs.length === 0) return;
+  if (!EXPLICIT_PHI_RE.test(clause)) {
+    claim.pairs = claim.pairs.filter((pair) => natalMutagenOf(ziwei, pair.star) !== pair.mutagen);
+    if (claim.pairs.length === 0) return;
+  }
   const src = ziwei.palaces.find((p) => p.name === claim.source);
   if (!src) return;
   const stemMatch = new RegExp(`${escapeRe(claim.source)}\\s*(?:\\(\\s*)?(?:Can\\s+)?(${alt(STEMS)})`, "u").exec(clause);
