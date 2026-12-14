@@ -247,7 +247,32 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
   const listLeftoverRe = new RegExp(`\\([^)]*\\)|\\[[^\\]]*\\]|(?<![\\p{L}])(?:${palaceAlt}|${starAlt}|và|có|cùng|Hóa|${MUTAGENS.join("|")})${WORD_END}|[+–\\-:→\\s*]`, "gu");
   const isList = (seg: string) => seg.replace(listLeftoverRe, "").trim() === "";
 
-  for (const rawClause of splitClauses(text)) {
+  const branchPalace = new Map(ziwei.palaces.map((p) => [p.earthlyBranch, p.name]));
+  const subClaimRe = new RegExp(
+    `(?:và\\s+)?(tam hợp|đối cung|xung chiếu)\\s+(?:có|là|gồm)\\s+((?:[^\\[]|\\[(?!F\\.ZW\\.TPTC))*?)\\[F\\.ZW\\.TPTC\\.(\\p{L}+)\\]`,
+    "giu"
+  );
+
+  for (const originalClause of splitClauses(text)) {
+    let rawClause = originalClause;
+    for (const sub of originalClause.matchAll(subClaimRe)) {
+      const owner = branchPalace.get(sub[3]);
+      const t = facts.ziwei.tptcByPalace.find((x) => x.palaceName === owner);
+      if (!owner || !t) continue;
+      const group = /tam hợp/iu.test(sub[1]) ? t.tamHop.map((p) => p.name) : [t.xungChieu?.name ?? ""];
+      const bad = [...sub[2].matchAll(starRe)]
+        .map((m) => m[1])
+        .filter((star) => !(m => m && group.includes(m))(starPalace.get(star)));
+      if (bad.length > 0) {
+        add({
+          code: "TPTC_VIOLATION",
+          severity: "error",
+          message: `Nói ${sub[1]} của ${owner} có ${bad.join(", ")}, nhưng ${sub[1]} của ${owner} là: ${group.join(", ")}.`,
+          excerpt: sub[0].slice(0, 200),
+        });
+      }
+      rawClause = rawClause.replace(sub[0], " ");
+    }
     const segments = topLevelSegments(rawClause);
     const phiBySeg = segments.map((seg) => parsePhiHoa(seg, palaceAlt, starAlt));
     segments.forEach((seg, i) => checkPhiHoa(seg, phiBySeg[i], ziwei, palaceAlt, add));

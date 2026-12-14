@@ -198,6 +198,13 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       expect(run("Tam phương tứ chính của Mệnh hội tụ Tử Vi (ở Điền Trạch)", "case-001")).toEqual(["TPTC_VIOLATION"]);
     });
 
+    it("Gemini case-002: 'tam hợp có … [F.ZW.TPTC.Tuất]' kiểm theo đúng cung Tuất", () => {
+      const line =
+        "Trên lá số Tử Vi, cung Tật Ách tại Tuất có Thái Dương (Bất) [F.ZW.TPTC.Tuất] chiếu về Phụ Mẫu (Thái Âm Hãm) và tam hợp có Cự Môn [Quyền] [F.ZW.TPTC.Tuất], cần chú ý thêm về thị lực";
+      expect(run(line, "case-002")).toEqual([]);
+      expect(run("Tật Ách và tam hợp có Thiên Phủ [F.ZW.TPTC.Tuất]", "case-002")).toEqual(["TPTC_VIOLATION"]);
+    });
+
     it("case-018: tên Mệnh chủ/Thân chủ không phải sao chiếu", () => {
       expect(run("- Cục: Thổ Ngũ Cục (Mệnh chủ Vũ Khúc, Thân chủ Thiên Lương) – Cục trung hòa, cần sao cát hội tụ mới phát huy", "case-018")).toEqual([]);
     });
