@@ -16,7 +16,7 @@
 | **GitHub Repository** | `https://github.com/tedtdang/taibu-desktop` (branch: `main`) |
 | **Live Web App URL** | `https://tedtdang.github.io/taibu-desktop/` |
 | **Cloudflare Worker Proxy** | `https://taibu-proxy.dtnghia1987.workers.dev` (Secret: `OPENROUTER_API_KEY`) |
-| **Default AI Model** | OpenRouter `google/gemma-4-31b-it:free` (keyless for end users via Worker proxy) |
+| **Default AI Model** | `gemini-3.6-flash` via the Worker proxy (keyless for end users), auto-fallback to OpenRouter free models (ADR-007). Users still on the old `google/gemma-4-31b-it:free` proxy default are migrated by `migrateSettings()`. |
 | **Companion Local Skill** | `C:\Users\dtngh\.gemini\config\skills\tu-vi-bat-tu-analyst\references\` (5 Markdown files) |
 | **Weekly Gmail Automation** | `C:\Users\dtngh\.gemini\config\sidecars\weekly-tuvi-battu-gmail-sync\sidecar.json` (`CRON_TZ=America/Chicago 0 8 * * 0`, account `dtnghia1987@gmail.com`) |
 
@@ -160,7 +160,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **216/216 passed**
+- `npm test`: **219/219 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**

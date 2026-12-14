@@ -1,6 +1,6 @@
 import { RefreshCw, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
-import { DEFAULT_PROXY_URL, DEFAULT_SYSTEM_PROMPT, fetchAvailableModels } from "../lib/tauriApi";
+import { DEFAULT_PROXY_MODEL, DEFAULT_PROXY_URL, DEFAULT_SYSTEM_PROMPT, fetchAvailableModels } from "../lib/tauriApi";
 import type { AiProvider, AppSettings } from "../types/chart";
 
 interface SettingsModalProps {
@@ -21,7 +21,7 @@ const PROVIDER_DEFAULTS: Record<
   gemini: {
     label: "Google Gemini",
     baseUrl: "https://generativelanguage.googleapis.com/v1beta",
-    model: "gemini-2.5-flash",
+    model: "gemini-3.6-flash",
   },
   anthropic: {
     label: "Anthropic Claude",
@@ -29,9 +29,9 @@ const PROVIDER_DEFAULTS: Record<
     model: "claude-sonnet-4-20250514",
   },
   openrouter: {
-    label: "OpenRouter (Mặc định Free - Không cần key)",
+    label: "Mặc định miễn phí — Gemini, tự dự phòng (không cần key)",
     baseUrl: DEFAULT_PROXY_URL,
-    model: "google/gemma-4-31b-it:free",
+    model: DEFAULT_PROXY_MODEL,
   },
   custom: {
     label: "Custom (OpenAI-compatible)",

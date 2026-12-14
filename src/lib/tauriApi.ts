@@ -14,11 +14,13 @@ export const DEFAULT_SYSTEM_PROMPT = `Bạn là chuyên gia Tử Vi Đẩu Số 
 - Giữ thái độ khách quan, mang tính tham khảo và định hướng tích cực.`;
 
 export const DEFAULT_PROXY_URL = "https://taibu-proxy.dtnghia1987.workers.dev";
+export const DEFAULT_PROXY_MODEL = "gemini-3.6-flash";
+export const LEGACY_PROXY_MODELS = ["google/gemma-4-31b-it:free"];
 
 export const DEFAULT_SETTINGS: AppSettings = {
   provider: "openrouter",
   baseUrl: DEFAULT_PROXY_URL,
-  model: "google/gemma-4-31b-it:free",
+  model: DEFAULT_PROXY_MODEL,
   apiKey: "",
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   customKnowledge: "",
@@ -55,13 +57,21 @@ export async function saveProfiles(profiles: Profile[]): Promise<void> {
   await invoke("save_profiles", { profiles });
 }
 
+export function migrateSettings(saved: Partial<AppSettings> | null | undefined): AppSettings {
+  const merged: AppSettings = { ...DEFAULT_SETTINGS, ...(saved ?? {}) };
+  if (isBuiltInProxy(merged) && LEGACY_PROXY_MODELS.includes(merged.model.trim())) {
+    return { ...merged, model: DEFAULT_PROXY_MODEL };
+  }
+  return merged;
+}
+
 export async function loadSettings(): Promise<AppSettings> {
   if (!isTauri()) {
     const raw = localStorage.getItem(LS_SETTINGS);
-    return raw ? { ...DEFAULT_SETTINGS, ...(JSON.parse(raw) as Partial<AppSettings>) } : DEFAULT_SETTINGS;
+    return migrateSettings(raw ? (JSON.parse(raw) as Partial<AppSettings>) : null);
   }
   const res = await invoke<Partial<AppSettings> | null>("load_settings");
-  return res ? { ...DEFAULT_SETTINGS, ...res } : DEFAULT_SETTINGS;
+  return migrateSettings(res);
 }
 
 export async function saveSettings(settings: AppSettings): Promise<void> {
