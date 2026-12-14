@@ -53,6 +53,7 @@ const wanted = env.EVAL_CASES?.split(",").map((s) => s.trim()).filter(Boolean);
 const from = env.EVAL_FROM;
 const timeoutMs = Number(env.EVAL_TIMEOUT_MS ?? 300_000);
 const cases = EVAL_CASES.filter((c) => !wanted || wanted.includes(c.id))
+  .filter((c) => !env.EVAL_RESCORE || existsSync(join(env.EVAL_RESCORE, "outputs", `${c.id}.md`)))
   .filter((c) => !from || c.id >= from)
   .slice(0, Number(env.EVAL_LIMIT ?? EVAL_CASES.length));
 
@@ -155,7 +156,7 @@ interface CaseReport {
   result?: AiOutputEvalResult;
 }
 
-it(`live AI eval: ${cases.length} ca, model ${models.join(" → ")}`, async () => {
+it(`live AI eval: ${cases.length} ca, ${rescoreDir ? `chấm lại ${rescoreDir}` : `model ${models.join(" → ")}`}`, async () => {
   if (!rescoreDir && !apiKey && !baseUrl.includes("workers.dev")) {
     throw new Error(`EVAL_API_KEY đang rỗng nhưng EVAL_BASE_URL=${baseUrl} cần khóa. Đặt khóa ở một lệnh riêng rồi chạy lại.`);
   }
