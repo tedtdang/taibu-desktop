@@ -49,3 +49,4 @@
 - `2026-12-15`: Hiển thị model thực sự trả lời (`X-Taibu-Model` trên Web & `AiStreamEvent::Model` trên Rust/Tauri) dưới mỗi tin nhắn AI trong `ChatPanel` (`formatModelName`, 4 test Vitest + 1 test Rust).
 - `2026-12-15`: Gộp PR #6 (Antigravity, hiện model trả lời). Khi gộp: `formatModelName` đặt tên thân thiện cho mọi bản `gemini-<x>-flash|pro[-lite]` (proxy thường trả lời bằng 3.7/3.8), thêm test. 251 test.
 - `2026-12-15`: Thêm `.github/workflows/release.yml` (build Windows NSIS qua `tauri-apps/tauri-action@v1` khi gắn tag `v*.*.*` hoặc chạy tay `workflow_dispatch`, chừa chỗ ký số) và `scripts/bump-version.mjs` (3 test mới).
+- `2026-12-15`: Gộp PR #7 (Antigravity, workflow phát hành Windows). Khi gộp: sửa chú thích ký số (TAURI_SIGNING_PRIVATE_KEY là khóa ký updater, không phải Authenticode).
