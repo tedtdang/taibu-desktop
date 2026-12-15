@@ -1,5 +1,6 @@
 import { Channel, invoke } from "@tauri-apps/api/core";
 import type { AppSettings, ChatMessage, Profile } from "../types/chart";
+import { migrateProfile } from "./profileMigration";
 
 const isTauri = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
@@ -43,10 +44,11 @@ export async function loadDynamicKnowledge(): Promise<string> {
 export async function loadProfiles(): Promise<Profile[]> {
   if (!isTauri()) {
     const raw = localStorage.getItem(LS_PROFILES);
-    return raw ? (JSON.parse(raw) as Profile[]) : [];
+    const parsed = raw ? (JSON.parse(raw) as Profile[]) : [];
+    return Array.isArray(parsed) ? parsed.map(migrateProfile) : [];
   }
   const res = await invoke<Profile[]>("load_profiles");
-  return Array.isArray(res) ? res : [];
+  return Array.isArray(res) ? res.map(migrateProfile) : [];
 }
 
 export async function saveProfiles(profiles: Profile[]): Promise<void> {

@@ -275,6 +275,7 @@ export default function App() {
                   {String(activeProfile.birth.hour).padStart(2, "0")}:
                   {String(activeProfile.birth.minute).padStart(2, "0")}{" "}
                   {activeProfile.birth.isLunar ? "(Âm lịch)" : "(Dương lịch)"}
+                  {activeProfile.gmt ? ` · ${activeProfile.gmt}` : ""}
                   {activeProfile.note ? ` · ${activeProfile.note}` : ""}
                 </p>
               </div>

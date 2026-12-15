@@ -17,6 +17,7 @@ export interface Profile {
   id: string;
   name: string;
   birth: BirthInput;
+  gmt?: string;
   note?: string;
   createdAt: string;
 }
