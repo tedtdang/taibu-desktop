@@ -6,6 +6,7 @@ import {
   exportProfilesToJson,
   findDuplicateIndices,
   MAX_BACKUP_BYTES,
+  MAX_META_LENGTH,
   MAX_NAME_LENGTH,
   MAX_NOTE_LENGTH,
   MAX_PROFILES_PER_BACKUP,
@@ -265,6 +266,83 @@ describe("profileBackup", () => {
     }));
     const { merged } = mergeImportedProfiles(existing, imported, "skip");
     expect(merged.length).toBeGreaterThan(MAX_PROFILES_PER_BACKUP);
+  });
+
+  it("từ chối ngày dương lịch 31/02", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], birth: { ...sampleProfiles[0].birth, year: 2020, month: 2, day: 31 } }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("từ chối ngày 29/02 năm không nhuận (2019)", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], birth: { ...sampleProfiles[0].birth, year: 2019, month: 2, day: 29 } }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("chấp nhận ngày 29/02 năm nhuận (2020)", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], birth: { ...sampleProfiles[0].birth, year: 2020, month: 2, day: 29 } }],
+      })
+    );
+    expect(res.ok).toBe(true);
+  });
+
+  it("từ chối âm lịch ngày 31", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], birth: { ...sampleProfiles[0].birth, isLunar: true, day: 31 } }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("từ chối isLeapMonth=true khi isLunar=false", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], birth: { ...sampleProfiles[0].birth, isLunar: false, isLeapMonth: true } }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("từ chối name toàn khoảng trắng dài", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], name: "   ".repeat(50) }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("từ chối id vượt quá MAX_META_LENGTH", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], id: "x".repeat(MAX_META_LENGTH + 1) }],
+      })
+    );
+    expect(res.ok).toBe(false);
   });
 });
 

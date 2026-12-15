@@ -5,7 +5,10 @@ export const BACKUP_VERSION = 1;
 export const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 export const MAX_NAME_LENGTH = 100;
 export const MAX_NOTE_LENGTH = 500;
+export const MAX_META_LENGTH = 100;
 export const MAX_PROFILES_PER_BACKUP = 500;
+export const MIN_BIRTH_YEAR = 1900;
+export const MAX_BIRTH_YEAR = 2100;
 
 export interface ProfileBackup {
   version: number;
@@ -18,7 +21,7 @@ export type DuplicateStrategy = "skip" | "overwrite" | "keep-both";
 function sanitizeProfile(p: Profile): Profile {
   const clean: Profile = {
     id: p.id,
-    name: p.name,
+    name: p.name.trim(),
     birth: {
       year: p.birth.year,
       month: p.birth.month,
@@ -48,38 +51,51 @@ export function exportProfilesToJson(
   return JSON.stringify(payload, null, 2);
 }
 
+function daysInSolarMonth(year: number, month: number): number {
+  if (month === 2) {
+    const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+    return isLeap ? 29 : 28;
+  }
+  return [4, 6, 9, 11].includes(month) ? 30 : 31;
+}
+
 function isValidBirth(b: unknown): b is BirthInput {
   if (!b || typeof b !== "object") return false;
   const o = b as Record<string, unknown>;
-  return (
-    Number.isInteger(o.year) &&
-    (o.year as number) >= 1900 &&
-    (o.year as number) <= 2100 &&
-    Number.isInteger(o.month) &&
-    (o.month as number) >= 1 &&
-    (o.month as number) <= 12 &&
-    Number.isInteger(o.day) &&
-    (o.day as number) >= 1 &&
-    (o.day as number) <= 31 &&
-    Number.isInteger(o.hour) &&
-    (o.hour as number) >= 0 &&
-    (o.hour as number) <= 23 &&
-    Number.isInteger(o.minute) &&
-    (o.minute as number) >= 0 &&
-    (o.minute as number) <= 59 &&
-    (o.gender === "male" || o.gender === "female") &&
-    typeof o.isLunar === "boolean" &&
-    typeof o.isLeapMonth === "boolean"
-  );
+  if (
+    !Number.isInteger(o.year) ||
+    !Number.isInteger(o.month) ||
+    !Number.isInteger(o.day) ||
+    !Number.isInteger(o.hour) ||
+    !Number.isInteger(o.minute) ||
+    (o.gender !== "male" && o.gender !== "female") ||
+    typeof o.isLunar !== "boolean" ||
+    typeof o.isLeapMonth !== "boolean"
+  ) {
+    return false;
+  }
+  const year = o.year as number;
+  const month = o.month as number;
+  const day = o.day as number;
+  const hour = o.hour as number;
+  const minute = o.minute as number;
+
+  if (year < MIN_BIRTH_YEAR || year > MAX_BIRTH_YEAR) return false;
+  if (month < 1 || month > 12) return false;
+  if (hour < 0 || hour > 23) return false;
+  if (minute < 0 || minute > 59) return false;
+  if (!o.isLunar && o.isLeapMonth) return false;
+  if (day < 1) return false;
+  return o.isLunar ? day <= 30 : day <= daysInSolarMonth(year, month);
 }
 
 function isValidProfile(p: unknown): p is Profile {
   if (!p || typeof p !== "object") return false;
   const o = p as Record<string, unknown>;
-  if (typeof o.id !== "string" || !o.id.trim()) return false;
+  if (typeof o.id !== "string" || !o.id.trim() || o.id.length > MAX_META_LENGTH) return false;
   if (typeof o.name !== "string" || !o.name.trim() || o.name.trim().length > MAX_NAME_LENGTH) return false;
-  if (typeof o.createdAt !== "string" || !o.createdAt.trim()) return false;
-  if (o.gmt !== undefined && typeof o.gmt !== "string") return false;
+  if (typeof o.createdAt !== "string" || !o.createdAt.trim() || o.createdAt.length > MAX_META_LENGTH) return false;
+  if (o.gmt !== undefined && (typeof o.gmt !== "string" || o.gmt.length > MAX_META_LENGTH)) return false;
   if (o.note !== undefined && (typeof o.note !== "string" || o.note.length > MAX_NOTE_LENGTH)) return false;
   return isValidBirth(o.birth);
 }
@@ -108,7 +124,11 @@ export function parseProfileBackup(
       error: `Phiên bản sao lưu không được hỗ trợ (nhận: ${String(obj.version ?? "trống")}, cần: ${BACKUP_VERSION}).`,
     };
   }
-  if (typeof obj.exportedAt !== "string" || !obj.exportedAt.trim()) {
+  if (
+    typeof obj.exportedAt !== "string" ||
+    !obj.exportedAt.trim() ||
+    obj.exportedAt.length > MAX_META_LENGTH
+  ) {
     return { ok: false, error: "File sao lưu thiếu trường exportedAt hợp lệ." };
   }
   if (!Array.isArray(obj.profiles)) {
