@@ -26,7 +26,7 @@
 - [ ] `[K]` Chạy `eval:ai` đủ 60 ca làm baseline chính thức.
 - [x] `[A]` Tính bằng code: Phi Hóa theo Can 12 cung `[F.ZW.PHI_HOA]` (cả Tự Hóa) và Ngũ hành Bản mệnh ↔ Cục ↔ 12 cung `[F.ZW.NGU_HANH]`.
 - [x] `[K]` Mẫu luận từng cung theo 4 bước (Chính tinh đắc hãm + Ngũ hành → Phụ tinh → Tứ Hóa/Phi Hóa → Tam Phương Tứ Chính), chỉ dùng Facts; thêm gợi ý nhanh "Luận cung…".
-- [ ] `[K]` Tri thức có cấu trúc (JSON chính tinh/phụ tinh/cách cục/12 cung) lọc theo sao có trên lá số — làm sau baseline 60 ca để đo trước/sau. Kiểm tra giấy phép nguồn trước khi gộp.
+- [x] `[K]` Tri thức có cấu trúc (JSON chính tinh/phụ tinh/cách cục/12 cung) lọc theo sao có trên lá số — làm sau baseline 60 ca để đo trước/sau. Kiểm tra giấy phép nguồn trước khi gộp.
 - [x] `[A]` Proxy hỗ trợ Gemini mặc định + tự dự phòng OpenRouter (ADR-007, đã lên `main`).
 - [x] `[A]` Triển khai worker mới lên Cloudflare + thêm secret `GEMINI_API_KEY`, rồi gộp nhánh `gemini-default` (đổi model mặc định của app).
 - [x] `[A]` Giới hạn lượt theo IP trong worker trước khi bật thanh toán cho khóa Gemini.

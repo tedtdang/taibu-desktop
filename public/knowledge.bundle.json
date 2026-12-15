@@ -1,0 +1,280 @@
+{
+  "version": 1,
+  "ruleCount": 22,
+  "rules": [
+    {
+      "id": "bz.nguyen-ly.dai-van-luu-nien",
+      "system": "batu",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Tử Bình Chân Thuyên] Đại Vận & Lưu Niên: Trọng Địa Chi hơn Thiên Can; đối chiếu Tam Hội, Tam Hợp, Lục Xung, Tam Hình vào Nhật Trụ và Dụng Thần."
+    },
+    {
+      "id": "bz.nguyen-ly.dung-than",
+      "system": "batu",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Trích Thiên Tủy] Dụng Thần – Hỷ Thần – Kỵ Thần: Nhật Chủ Vượng ưu tiên Khắc (Quan/Sát), Tiết (Thực/Thương), Hao (Tài); Nhật Chủ Nhược ưu tiên Sinh (Ấn), Trợ (Tỷ/Kiếp)."
+    },
+    {
+      "id": "bz.nguyen-ly.nguyet-lenh",
+      "system": "batu",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Tử Bình Chân Thuyên] Nguyệt Lệnh làm gốc: Xét độ Vượng/Nhược của Nhật Chủ theo Tiết Khí tháng sinh, kết hợp Thông Căn ở Địa Chi và Thấu Can để lập Cách Cục."
+    },
+    {
+      "id": "bz.nguyen-ly.thong-quan-dieu-hau",
+      "system": "batu",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Trích Thiên Tủy] Thông Quan & Điều Hậu: Khi hai hành mạnh đối xung, dùng hành trung gian thông quan; sinh mùa Đông (Hợi–Tý–Sửu) ưu tiên Hỏa sưởi ấm, mùa Hạ (Tỵ–Ngọ–Mùi) ưu tiên Thủy nhuận hạ."
+    },
+    {
+      "id": "zw.nguyen-ly.thai-tue",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Nam Phái] Vòng Thái Tuế: Phân biệt Tam hợp Thái Tuế – Quan Phù – Bạch Hổ (chính trực, tự lực) với Tang – Tuế – Điếu (biến động, bôn ba)."
+    },
+    {
+      "id": "zw.nguyen-ly.tptc",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Nam Phái] Nguyên tắc Tam Phương Tứ Chính: Chỉ sao ở Bản cung, 2 cung Tam hợp và Đối cung mới chiếu trực tiếp vào cung đang xét. Tuyệt đối tuân theo bảng `F.ZW.TPTC.*` đã tính sẵn."
+    },
+    {
+      "id": "zw.nguyen-ly.tu-hoa-phi-tinh",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Bắc Phái] Tứ Hóa & Phi Tinh: \"Sao định hình, Cung định việc, Hóa định khí, Phi định đường, Vận định thời.\" Lộc = Sinh, Quyền = Động, Khoa = Hiển/Giải, Kỵ = Kết/Nợ. Chú ý Nghịch thủy Kỵ, Nhập khố Kỵ (Thìn/Tuất/Sửu/Mùi), Sách mã Kỵ (Dần/Thân/Tỵ/Hợi), Tuần hoàn Kỵ và Thị phi Kỵ."
+    },
+    {
+      "id": "zw.nguyen-ly.tuan-triet",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 100,
+      "when": {},
+      "body": "[Nam Phái] Tuần – Triệt: Án ngữ 2 cung liền kề. Triệt mạnh tiền vận (trước 30 tuổi), Tuần xuyên suốt; đóng cung hãm hoặc gặp Sát tinh giúp chế hung, gặp Lộc/Tài tinh dễ làm hao tán hoặc chậm phát."
+    },
+    {
+      "id": "zw.star.cu-mon.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Cự Môn"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Cự Môn tọa Mệnh: Ám tinh chủ ngôn ngữ, phân tích sâu, đa nghi và thẳng tính. Miếu/Vượng (Tý, Ngọ, Dần, Thân) gặp Hóa Lộc, Hóa Quyền hoặc Lộc Tồn giỏi hùng biện, luật, giảng dạy, tư vấn. Hãm địa (Thìn, Tuất, Sửu, Mùi) gặp Kỵ/Sát dễ vướng thị phi, khẩu thiệt."
+    },
+    {
+      "id": "zw.star.liem-trinh.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Liêm Trinh"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Liêm Trinh tọa Mệnh: Thứ đào hoa và tù tinh, tính cách thẳng thắn, nguyên tắc, giàu đam mê và có sức hút. Miếu/Vượng (Thìn, Tuất, Dần, Thân) hợp pháp luật, quản lý, công nghệ, có uy quyền. Hãm địa gặp Hóa Kỵ, Sát tinh dễ nóng nảy, vướng thị phi hoặc kiện tụng."
+    },
+    {
+      "id": "zw.star.pha-quan.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Phá Quân"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Phá Quân tọa Mệnh: Hao tinh chủ tiên phong, cải cách, không ngại phá cũ lập mới và giàu sáng tạo. Miếu/Vượng (Tý, Ngọ, Sửu, Mùi) dễ tạo bước ngoặt lớn trong sự nghiệp. Hãm địa (Mão, Dậu, Dần, Thân) dễ biến động nhiều, hao tán trước khi thành tựu, cần kỷ luật tài chính."
+    },
+    {
+      "id": "zw.star.thai-am.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thái Âm"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thái Âm tọa Mệnh: Tài tinh chủ nhu hòa, tinh tế, giàu trực giác và hướng về gia đình, điền sản. Miếu/Vượng (Tuất, Hợi, Tý, đặc biệt sinh ban đêm) tài lộc êm ả, có duyên bất động sản. Hãm địa (Mão, Thìn, Tỵ) dễ đa sầu, hay lo nghĩ, vất vả về tình cảm hoặc mẹ/nữ giới."
+    },
+    {
+      "id": "zw.star.thai-duong.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thái Dương"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thái Dương tọa Mệnh: Chủ quang minh, nhiệt tình, hào sảng, trọng danh dự và trách nhiệm. Miếu/Vượng (Dần đến Ngọ, đặc biệt sinh ban ngày) sự nghiệp rạng rỡ, có danh tiếng. Hãm địa (Tuất, Hợi, Tý) dễ vất vả, hao tâm tổn sức cho người khác, cần chú ý thị lực và tim mạch."
+    },
+    {
+      "id": "zw.star.tham-lang.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Tham Lang"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Tham Lang tọa Mệnh: Chính đào hoa và dục vọng tinh, đa tài, giao tiếp khéo, thích trải nghiệm và có hoài bão lớn. Miếu/Vượng (Thìn, Tuất, Sửu, Mùi) gặp Hỏa Tinh hoặc Linh Tinh dễ bứt phá mạnh (Hỏa Tham/Linh Tham). Hãm địa (Tý, Ngọ, Mão, Dậu) dễ phân tán mục tiêu, ham vui."
+    },
+    {
+      "id": "zw.star.that-sat.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thất Sát"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thất Sát tọa Mệnh: Tướng tinh chủ quyết liệt, độc lập, dám nghĩ dám làm và chịu được áp lực lớn. Miếu/Vượng (Dần, Thân, Tý, Ngọ) có khí phách khai phá, hợp kinh doanh cạnh tranh hoặc chỉ huy. Hãm địa gặp Sát tinh dễ nóng vội, thăng trầm mạnh, cần rèn sự kiên nhẫn."
+    },
+    {
+      "id": "zw.star.thien-co.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thiên Cơ"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thiên Cơ tọa Mệnh: Thiện tinh chủ trí tuệ, mưu lược, linh hoạt và khéo phân tích. Miếu/Vượng thích hợp tham mưu, kỹ thuật, nghiên cứu hoặc kế hoạch. Hãm địa (như Dần, Tỵ, Hợi tùy cách) hoặc gặp Sát tinh dễ suy nghĩ nhiều, hay thay đổi, thiếu kiên định."
+    },
+    {
+      "id": "zw.star.thien-dong.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thiên Đồng"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thiên Đồng tọa Mệnh: Phúc tinh chủ hiền hòa, lạc quan, thích an nhàn và giàu cảm xúc. Miếu/Vượng (Dần, Mão, Thìn) dễ có phúc ấm, cuộc sống ít sóng gió. Hãm địa (Ngọ, Tỵ, Hợi) dễ thiếu quyết đoán, hay đổi hướng hoặc phải bôn ba trước khi ổn định."
+    },
+    {
+      "id": "zw.star.thien-luong.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thiên Lương"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thiên Lương tọa Mệnh: Ấm tinh chủ che chở, đạo đức, điềm tĩnh và có duyên y dược, giáo dục, nghiên cứu. Miếu/Vượng (Ngọ, Thìn, Tuất, Tý) hay gặp quý nhân giải ách, sống nguyên tắc. Hãm địa (Tỵ, Hợi, Dần) dễ cô độc, hay lo bao đồng hoặc gặp trắc trở trước khi an ổn."
+    },
+    {
+      "id": "zw.star.thien-phu.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thiên Phủ"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thiên Phủ tọa Mệnh: Tài khố chủ điềm đạm, cẩn trọng, giỏi giữ gìn và quản lý nguồn lực. Miếu/Vượng (Tý, Ngọ, Dần, Thân, Thìn, Tuất) ổn định, có khả năng tích sản và che chở. Gặp Không Kiếp hoặc Tuần Triệt án ngữ dễ hao hụt kho lộc, cần đề phòng bảo thủ."
+    },
+    {
+      "id": "zw.star.thien-tuong.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Thiên Tướng"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Thiên Tướng tọa Mệnh: Ấn tinh chủ công bằng, trọng nghĩa khí, lịch thiệp và có năng lực điều phối. Miếu/Vượng (Dần, Thân, Tỵ, Hợi) được người tín nhiệm, hợp vai trò trợ lý cấp cao, quản lý. Hãm địa hoặc gặp Hình Kỵ Giáp Ấn dễ bị ràng buộc, chịu áp lực thay người khác."
+    },
+    {
+      "id": "zw.star.tu-vi.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Tử Vi"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Tử Vi tọa Mệnh: Đế tinh chủ tôn quý, tự trọng, có khí chất lãnh đạo và khả năng bao quát. Miếu/Vượng (Ngọ, Dần, Thân, Thìn, Tuất) gặp Tả Hữu, Khôi Việt dễ nắm quyền bính, có uy tín. Độc thủ hoặc gặp Không Kiếp, Kình Đà dễ cô độc, cố chấp, áp lực trách nhiệm cao."
+    },
+    {
+      "id": "zw.star.vu-khuc.menh",
+      "system": "tuvi",
+      "status": "draft",
+      "priority": 80,
+      "when": {
+        "stars": [
+          "Vũ Khúc"
+        ],
+        "palaces": [
+          "Mệnh"
+        ]
+      },
+      "body": "[Nam Phái] Vũ Khúc tọa Mệnh: Tài tinh thuộc Kim chủ quyết đoán, thực tế, kiên nghị và trọng chữ tín. Miếu/Vượng (Thìn, Tuất, Sửu, Mùi) hợp tài chính, quản trị, kỹ nghệ, dễ tích lũy. Hãm địa hoặc gặp Cô Quả, Sát tinh dễ cứng nhắc, cô độc, trắc trở tình cảm."
+    }
+  ]
+}

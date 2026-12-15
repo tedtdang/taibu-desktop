@@ -15,3 +15,8 @@
 - **Gate 1:** `npm test` + `npm run typecheck` + `npm run build` + `cargo test` (bắt buộc qua CI).
 - **Gate 2:** Golden charts — `src/engine/__tests__/engines.test.ts` + 60 ca `src/eval/__tests__/goldenCharts.test.ts` (golden JSON `src/eval/goldens/`, bất biến, mốc độc lập). Khi engine đổi có chủ đích: duyệt diff rồi `npx vitest run -u`, sau đó `npm run eval:crosscheck` (cần `pip install sxtwl`) phải đạt 60/60.
 - **Gate 3:** Hợp đồng đầu ra AI — `src/engine/aiOutputEval.ts` (`evaluateAiOutput`), test offline `src/eval/__tests__/aiOutputEval.test.ts` với golden output `src/eval/fixtures/*.golden.md`; eval live `npm run eval:ai` (biến `EVAL_*`, báo cáo trong `eval-reports/`, ngưỡng đạt mặc định 90%).
+
+## 4. Tri thức có cấu trúc (`knowledge/rules/*.md` → `public/knowledge.bundle.json`)
+- Mỗi quy tắc là một file Markdown trong `knowledge/rules/` có YAML front matter: `id`, `system` (`tuvi` | `batu`), `status` (`draft` | `reviewed`), `priority` (số nguyên), `when` (`stars`, `palaces`, `brightness`, `mutagens`, `cuc`, `dayMasterStem`, `strength`).
+- Quy trình duyệt: quy tắc mới khởi tạo ở `status: draft`; chỉ quy tắc `reviewed` mới được `selectRules()` đưa vào prompt khi bật `knowledgeMode: "structured"`.
+- Lệnh build & kiểm tra: `npm run knowledge:build` (`scripts/build-knowledge.mjs`) sinh `public/knowledge.bundle.json`; `ruleMatcher.test.ts` kiểm tra bundle khớp với nguồn.

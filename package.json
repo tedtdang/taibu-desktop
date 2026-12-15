@@ -10,7 +10,8 @@
     "test": "vitest run",
     "tauri": "tauri",
     "eval:ai": "vitest run --config vitest.live.config.ts",
-    "eval:crosscheck": "python -I scripts/eval/crosscheck_sxtwl.py"
+    "eval:crosscheck": "python -I scripts/eval/crosscheck_sxtwl.py",
+    "knowledge:build": "node scripts/build-knowledge.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",

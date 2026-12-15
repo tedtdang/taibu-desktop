@@ -15,6 +15,8 @@ export interface SystemPromptParts {
   dynamicKnowledge?: string;
   customKnowledge?: string;
   chartContext: string;
+  knowledgeMode?: "legacy" | "structured";
+  selectedRulesText?: string;
 }
 
 export function buildSystemPrompt({
@@ -22,8 +24,12 @@ export function buildSystemPrompt({
   dynamicKnowledge,
   customKnowledge,
   chartContext,
+  knowledgeMode = "legacy",
+  selectedRulesText,
 }: SystemPromptParts): string {
-  const extraKnowledge = [dynamicKnowledge, customKnowledge]
+  const baseKnowledge =
+    knowledgeMode === "structured" ? selectedRulesText : dynamicKnowledge;
+  const extraKnowledge = [baseKnowledge, customKnowledge]
     .filter((s): s is string => Boolean(s && s.trim()))
     .join("\n\n");
   return [

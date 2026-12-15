@@ -52,6 +52,9 @@ export function SettingsModal({
   const [systemPrompt, setSystemPrompt] = useState(
     settings.systemPrompt || DEFAULT_SYSTEM_PROMPT
   );
+  const [knowledgeMode, setKnowledgeMode] = useState<"legacy" | "structured">(
+    settings.knowledgeMode ?? "legacy"
+  );
   const [savedKnowledge, setSavedKnowledge] = useState(
     settings.customKnowledge ?? ""
   );
@@ -143,6 +146,7 @@ export function SettingsModal({
       apiKey: apiKey.trim(),
       systemPrompt: systemPrompt.trim() || DEFAULT_SYSTEM_PROMPT,
       customKnowledge: combinedKnowledge,
+      knowledgeMode,
     });
   };
 
@@ -278,6 +282,22 @@ export function SettingsModal({
               onChange={(e) => setSystemPrompt(e.target.value)}
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
             />
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-stone-700">
+              Tri thức
+            </label>
+            <select
+              value={knowledgeMode}
+              onChange={(e) =>
+                setKnowledgeMode(e.target.value === "structured" ? "structured" : "legacy")
+              }
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            >
+              <option value="legacy">Cổ điển (mặc định)</option>
+              <option value="structured">Có cấu trúc (thử nghiệm)</option>
+            </select>
           </div>
 
           <div>
