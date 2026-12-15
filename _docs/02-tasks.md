@@ -34,6 +34,7 @@
 
 ## P5 — UX & Phát hành
 - [x] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
+- [x] `[B]` Xuất/nhập hồ sơ người dùng (`src/lib/profileBackup.ts`, JSON backup v1, PR #8).
 - [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions (đã có `.github/workflows/release.yml` build NSIS chưa ký + `scripts/bump-version.mjs`; phần ký số vẫn chờ chứng chỉ `WINDOWS_CERTIFICATE`).
 
 ## P6 — Phát hiện từ bộ eval (2026-12-12)
