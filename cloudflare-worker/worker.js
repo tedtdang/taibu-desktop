@@ -2,8 +2,9 @@
 // Secrets in Cloudflare Worker Settings:
 //   OPENROUTER_API_KEY  (required)
 //   GEMINI_API_KEY      (optional — enables "gemini-*" models)
-// Optional plain-text variable:
-//   FALLBACK_MODELS     comma-separated OpenRouter ":free" models tried when Gemini is rate-limited/unavailable
+// Optional plain-text variables:
+//   GEMINI_FALLBACK_MODELS  comma-separated "gemini-*" models tried next (separate quota/capacity per model)
+//   FALLBACK_MODELS         comma-separated OpenRouter ":free" models tried after every Gemini model failed
 
 const ALLOWED_ORIGINS = new Set([
   "https://tedtdang.github.io",
@@ -15,6 +16,7 @@ const ALLOWED_ORIGINS = new Set([
 ]);
 
 export const DEFAULT_GEMINI_MODEL = "gemini-3.6-flash";
+export const DEFAULT_GEMINI_FALLBACK_MODELS = ["gemini-3.7-flash", "gemini-3.8-flash"];
 export const DEFAULT_FALLBACK_MODELS = ["google/gemma-4-31b-it:free", "nvidia/nemotron-3-ultra-550b-a55b:free"];
 const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions";
 const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
@@ -40,6 +42,19 @@ function fallbackModels(env) {
   return list.length ? list : DEFAULT_FALLBACK_MODELS;
 }
 
+function geminiChain(env, requested) {
+  const extra = (env.GEMINI_FALLBACK_MODELS || "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(isGeminiModel);
+  return [requested, ...(extra.length ? extra : DEFAULT_GEMINI_FALLBACK_MODELS)].filter(
+    (m, i, all) => all.indexOf(m) === i
+  );
+}
+
+const lowReasoningModels = new Set();
+const isThinkingLevelError = (status, text) => status === 400 && /thinking level|reasoning[_ ]effort/i.test(text);
+
 async function callOpenRouter(env, pathAndQuery, method, body) {
   return fetch(OPENROUTER_BASE + pathAndQuery, {
     method,
@@ -53,11 +68,12 @@ async function callOpenRouter(env, pathAndQuery, method, body) {
   });
 }
 
-async function callGemini(env, payload) {
+async function postGemini(env, payload, model, effort) {
   const body = {
     ...payload,
+    model,
     max_tokens: Math.min(Number(payload.max_tokens) || GEMINI_MAX_TOKENS_CAP, GEMINI_MAX_TOKENS_CAP),
-    reasoning_effort: payload.reasoning_effort || "minimal",
+    reasoning_effort: effort,
   };
   delete body.reasoning;
   return fetch(GEMINI_URL, {
@@ -65,6 +81,19 @@ async function callGemini(env, payload) {
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.GEMINI_API_KEY}` },
     body: JSON.stringify(body),
   });
+}
+
+async function callGemini(env, payload, model) {
+  const first = lowReasoningModels.has(model) ? "low" : "minimal";
+  const resp = await postGemini(env, payload, model, first);
+  if (first === "minimal" && resp.status === 400) {
+    const text = await resp.clone().text();
+    if (isThinkingLevelError(resp.status, text)) {
+      lowReasoningModels.add(model);
+      return postGemini(env, payload, model, "low");
+    }
+  }
+  return resp;
 }
 
 function withCors(resp, corsHeaders, servedBy) {
@@ -125,11 +154,13 @@ export default {
     }
 
     if (gemini) {
-      try {
-        const resp = await callGemini(env, { ...parsed, model });
-        if (!shouldFallBack(resp.status)) return withCors(resp, corsHeaders, model);
-      } catch {
-        // network error → fall back below
+      for (const candidate of geminiChain(env, model)) {
+        try {
+          const resp = await callGemini(env, parsed, candidate);
+          if (!shouldFallBack(resp.status)) return withCors(resp, corsHeaders, candidate);
+        } catch {
+          // network error → next candidate
+        }
       }
     }
 

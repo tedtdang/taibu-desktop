@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import worker, { DEFAULT_FALLBACK_MODELS } from "./worker.js";
+import worker, { DEFAULT_FALLBACK_MODELS, DEFAULT_GEMINI_FALLBACK_MODELS } from "./worker.js";
 
 const ORIGIN = "https://tedtdang.github.io";
 const env = { OPENROUTER_API_KEY: "or-key", GEMINI_API_KEY: "gm-key" };
@@ -42,16 +42,47 @@ describe("taibu proxy worker", () => {
     expect(calls[0].body.max_tokens).toBe(8192);
   });
 
-  it.each([429, 503])("falls back to OpenRouter free models when Gemini returns %i", async (status) => {
+  it.each([429, 503])("tries the other Gemini models, then OpenRouter free models, when Gemini returns %i", async (status) => {
     const calls = mockUpstream((url, body) =>
       url.includes("googleapis") ? [status, { error: "busy" }] : body.model === DEFAULT_FALLBACK_MODELS[0] ? [429, {}] : [200, { ok: true }]
     );
     const resp = await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), env);
     expect(resp.status).toBe(200);
     expect(resp.headers.get("X-Taibu-Model")).toBe(DEFAULT_FALLBACK_MODELS[1]);
-    expect(calls.map((c) => c.body.model)).toEqual(["gemini-3.6-flash", ...DEFAULT_FALLBACK_MODELS]);
-    expect(calls[1].auth).toBe("Bearer or-key");
-    expect(calls[1].body.max_tokens).toBe(2048);
+    expect(calls.map((c) => c.body.model)).toEqual(["gemini-3.6-flash", ...DEFAULT_GEMINI_FALLBACK_MODELS, ...DEFAULT_FALLBACK_MODELS]);
+    const firstOpenRouter = calls.find((c) => !c.url.includes("googleapis"));
+    expect(firstOpenRouter.auth).toBe("Bearer or-key");
+    expect(firstOpenRouter.body.max_tokens).toBe(2048);
+  });
+
+  it("serves from the next Gemini model when the first is overloaded", async () => {
+    const calls = mockUpstream((url, body) => (body.model === "gemini-3.6-flash" ? [503, {}] : [200, { ok: true }]));
+    const resp = await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), env);
+    expect(resp.headers.get("X-Taibu-Model")).toBe("gemini-3.7-flash");
+    expect(calls.every((c) => c.url.includes("googleapis"))).toBe(true);
+  });
+
+  it("retries with reasoning 'low' when a model rejects 'minimal', and remembers it", async () => {
+    const calls = mockUpstream((url, body) =>
+      body.model === "gemini-3.6-flash"
+        ? [503, {}]
+        : body.reasoning_effort === "minimal"
+          ? [400, { error: { message: "Thinking level MINIMAL is not supported for this model." } }]
+          : [200, { ok: true }]
+    );
+    const first = await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), env);
+    expect(first.headers.get("X-Taibu-Model")).toBe("gemini-3.7-flash");
+    expect(calls.map((c) => `${c.body.model}:${c.body.reasoning_effort}`)).toEqual([
+      "gemini-3.6-flash:minimal",
+      "gemini-3.7-flash:minimal",
+      "gemini-3.7-flash:low",
+    ]);
+    calls.length = 0;
+    await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), env);
+    expect(calls.map((c) => `${c.body.model}:${c.body.reasoning_effort}`)).toEqual([
+      "gemini-3.6-flash:minimal",
+      "gemini-3.7-flash:low",
+    ]);
   });
 
   it("falls back when Gemini is unreachable", async () => {
@@ -66,7 +97,13 @@ describe("taibu proxy worker", () => {
     expect(resp.headers.get("X-Taibu-Model")).toBe(DEFAULT_FALLBACK_MODELS[0]);
   });
 
-  it("does not fall back on client errors (400) from Gemini", async () => {
+  it("GEMINI_FALLBACK_MODELS overrides the Gemini chain and drops non-gemini entries", async () => {
+    const calls = mockUpstream((url) => (url.includes("googleapis") ? [503, {}] : [200, {}]));
+    await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), { ...env, GEMINI_FALLBACK_MODELS: "gemini-3.5-flash, gpt-5" });
+    expect(calls.filter((c) => c.url.includes("googleapis")).map((c) => c.body.model)).toEqual(["gemini-3.6-flash", "gemini-3.5-flash"]);
+  });
+
+  it("does not fall back on other client errors (400) from Gemini", async () => {
     const calls = mockUpstream(() => [400, { error: "bad request" }]);
     const resp = await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), env);
     expect(resp.status).toBe(400);

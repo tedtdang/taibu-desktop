@@ -108,7 +108,7 @@ flowchart TD
   - CORS allowlist: `https://tedtdang.github.io`, `http://localhost:1420`, `http://localhost:4173`, `http://127.0.0.1:1420`, `tauri://localhost`, `http://tauri.localhost`.
   - Paths allowed: `GET /models`, `POST /chat/completions` only.
   - Models allowed: `*:free`, `openrouter/free`, and `gemini-*` when the `GEMINI_API_KEY` secret is set (ADR-007).
-  - `gemini-*` → Gemini OpenAI-compatible API (`reasoning_effort: minimal`, `max_tokens <= 8192`); on 429/5xx/network error falls back through `FALLBACK_MODELS` (default Gemma 4 free → Nemotron 3 Ultra free) before streaming. `X-Taibu-Model` header names the model that answered.
+  - `gemini-*` → Gemini OpenAI-compatible API (`reasoning_effort: minimal`, `max_tokens <= 8192`); on 429/5xx/network error tries `GEMINI_FALLBACK_MODELS` (default `gemini-3.7-flash`, `gemini-3.8-flash`; retried with `reasoning_effort: low` if a model rejects "minimal"), then `FALLBACK_MODELS` (default Gemma 4 free → Nemotron 3 Ultra free), all before streaming. `X-Taibu-Model` header names the model that answered.
   - Caps OpenRouter `max_tokens <= 4096`. Tests: `cloudflare-worker/worker.test.js` (in `npm test`).
 - `.github/workflows/deploy.yml` — Runs `verify` (`npm install`, `npm test`, `npm run typecheck`, `npm run build`) on pushes/PRs to `main`, then `deploy` to GitHub Pages on `main`.
 - `scripts/setup-windows.ps1` — Auto-installs `Rustlang.Rustup` and `Microsoft.VisualStudio.2022.BuildTools` (`VCTools`) via `winget --source winget`.
@@ -160,7 +160,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **219/219 passed**
+- `npm test`: **222/222 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**
