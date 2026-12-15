@@ -180,7 +180,7 @@ Current verified baseline (tip of `main`):
 4. **Optional Improvements Identified in Audit:**
    - Split `src/engine/knowledgeBase.ts` / `public/knowledge.md` into structured YAML-front-matter rule files compiled into `knowledge.bundle.json` (with `ruleMatcher` filtering only relevant rules per chart to save tokens).
    - ~~Move desktop API key storage from plain-text `settings.json` to OS keychain.~~ (Done: `src-tauri/src/storage.rs` via `keyring` v3 on Windows/macOS only; other platforms keep the key in `settings.json` because keyring v3 falls back to a non-persistent mock store)
-   - Add per-IP rate limiting (e.g., Cloudflare Rate Limiting rule) on `taibu-proxy`.
+   - ~~Add per-IP rate limiting (e.g., Cloudflare Rate Limiting rule) on `taibu-proxy`.~~ (Done: `cloudflare-worker/worker.js` — `env.RATE_LIMITER` binding via `wrangler` `ratelimits`, or best-effort per-isolate memory limiter via `RATE_LIMIT_PER_10MIN`, default 20 req / 10 min; per Cloudflare Workers Rate Limiting docs, `ratelimits` bindings are declared in `wrangler.jsonc`/`wrangler.toml`, while Dashboard only inspects bindings/analytics)
    - ~~Separate `gmt` into a dedicated field on `BirthInput` instead of reusing `profile.note`.~~ (Done: `Profile.gmt` + `src/lib/profileMigration.ts`)
    - ~~Add token budget / rolling summary for long AI chat histories.~~ (Done: `src/engine/chatBudget.ts`)
 

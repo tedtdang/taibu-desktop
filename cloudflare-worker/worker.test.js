@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import worker, { DEFAULT_FALLBACK_MODELS, DEFAULT_GEMINI_FALLBACK_MODELS } from "./worker.js";
+import worker, { createMemoryLimiter, DEFAULT_FALLBACK_MODELS, DEFAULT_GEMINI_FALLBACK_MODELS } from "./worker.js";
 
 const ORIGIN = "https://tedtdang.github.io";
 const env = { OPENROUTER_API_KEY: "or-key", GEMINI_API_KEY: "gm-key" };
@@ -130,5 +130,93 @@ describe("taibu proxy worker", () => {
     const resp = await worker.fetch(new Request("https://proxy.example/models", { headers: { Origin: ORIGIN } }), env);
     const data = await resp.json();
     expect(data.data.map((m) => m.id)).toEqual(["gemini-3.6-flash", "google/gemma-4-31b-it:free"]);
+  });
+
+  it("createMemoryLimiter allows under limit, blocks over limit with Retry-After, isolates IPs, and resets after window", () => {
+    let nowMs = 1_000_000;
+    const limiter = createMemoryLimiter({ limit: 2, windowMs: 10_000, now: () => nowMs });
+
+    expect(limiter.check("1.1.1.1").allowed).toBe(true);
+    expect(limiter.check("1.1.1.1").allowed).toBe(true);
+    const blocked = limiter.check("1.1.1.1");
+    expect(blocked.allowed).toBe(false);
+    expect(blocked.retryAfterSec).toBe(10);
+
+    expect(limiter.check("2.2.2.2").allowed).toBe(true);
+
+    nowMs += 10_001;
+    expect(limiter.check("1.1.1.1").allowed).toBe(true);
+  });
+
+  it("returns 429 with Retry-After and CORS without calling upstream when memory limit exceeded", async () => {
+    const calls = mockUpstream(() => [200, { ok: true }]);
+    const limitedEnv = { ...env, RATE_LIMIT_PER_10MIN: "2" };
+    const req = () =>
+      new Request("https://proxy.example/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: ORIGIN, "CF-Connecting-IP": "10.0.0.1" },
+        body: JSON.stringify({ model: "gemini-3.6-flash", messages: [] }),
+      });
+
+    expect((await worker.fetch(req(), limitedEnv)).status).toBe(200);
+    expect((await worker.fetch(req(), limitedEnv)).status).toBe(200);
+    const resp = await worker.fetch(req(), limitedEnv);
+    expect(resp.status).toBe(429);
+    expect(resp.headers.get("Access-Control-Allow-Origin")).toBe(ORIGIN);
+    expect(Number(resp.headers.get("Retry-After"))).toBeGreaterThan(0);
+    expect(calls).toHaveLength(2);
+  });
+
+  it("disables memory rate limit when RATE_LIMIT_PER_10MIN is '0'", async () => {
+    const calls = mockUpstream(() => [200, { ok: true }]);
+    const noLimitEnv = { ...env, RATE_LIMIT_PER_10MIN: "0" };
+    const req = () =>
+      new Request("https://proxy.example/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: ORIGIN, "CF-Connecting-IP": "10.0.0.2" },
+        body: JSON.stringify({ model: "gemini-3.6-flash", messages: [] }),
+      });
+
+    for (let i = 0; i < 5; i++) {
+      expect((await worker.fetch(req(), noLimitEnv)).status).toBe(200);
+    }
+    expect(calls).toHaveLength(5);
+  });
+
+  it("uses env.RATE_LIMITER binding when present and returns 429 on success: false", async () => {
+    const calls = mockUpstream(() => [200, { ok: true }]);
+    const limitMock = vi.fn().mockResolvedValueOnce({ success: true }).mockResolvedValueOnce({ success: false });
+    const boundEnv = { ...env, RATE_LIMITER: { limit: limitMock } };
+    const req = () =>
+      new Request("https://proxy.example/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Origin: ORIGIN, "CF-Connecting-IP": "10.0.0.3" },
+        body: JSON.stringify({ model: "gemini-3.6-flash", messages: [] }),
+      });
+
+    expect((await worker.fetch(req(), boundEnv)).status).toBe(200);
+    const blocked = await worker.fetch(req(), boundEnv);
+    expect(blocked.status).toBe(429);
+    expect(limitMock).toHaveBeenCalledWith({ key: "10.0.0.3" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("does not rate-limit OPTIONS or GET /models", async () => {
+    mockUpstream(() => [200, { data: [] }]);
+    const limitMock = vi.fn().mockResolvedValue({ success: false });
+    const boundEnv = { ...env, RATE_LIMITER: { limit: limitMock } };
+
+    const optResp = await worker.fetch(
+      new Request("https://proxy.example/chat/completions", { method: "OPTIONS", headers: { Origin: ORIGIN } }),
+      boundEnv
+    );
+    expect(optResp.status).toBe(200);
+
+    const modelsResp = await worker.fetch(
+      new Request("https://proxy.example/models", { headers: { Origin: ORIGIN } }),
+      boundEnv
+    );
+    expect(modelsResp.status).toBe(200);
+    expect(limitMock).not.toHaveBeenCalled();
   });
 });

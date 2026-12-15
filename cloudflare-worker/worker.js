@@ -5,6 +5,9 @@
 // Optional plain-text variables:
 //   GEMINI_FALLBACK_MODELS  comma-separated "gemini-*" models tried next (separate quota/capacity per model)
 //   FALLBACK_MODELS         comma-separated OpenRouter ":free" models tried after every Gemini model failed
+//   RATE_LIMIT_PER_10MIN    positive integer (default 20), or "0" to disable in-memory rate limiting
+// Optional binding:
+//   RATE_LIMITER            Cloudflare Workers Rate Limiting binding (configured via wrangler)
 
 const ALLOWED_ORIGINS = new Set([
   "https://tedtdang.github.io",
@@ -22,6 +25,60 @@ const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/openai/chat
 const OPENROUTER_BASE = "https://openrouter.ai/api/v1";
 const MAX_TOKENS_CAP = 4096;
 const GEMINI_MAX_TOKENS_CAP = 8192;
+
+const DEFAULT_RATE_LIMIT = 20;
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+
+/**
+ * Bộ đếm cửa sổ trượt trong bộ nhớ của isolate (cố gắng tối đa, không toàn cục).
+ * Tự dọn các mục hết hạn để Map không phình mãi.
+ */
+export function createMemoryLimiter({
+  limit = DEFAULT_RATE_LIMIT,
+  windowMs = RATE_WINDOW_MS,
+  now = () => Date.now(),
+} = {}) {
+  const hits = new Map();
+  return {
+    check(key) {
+      if (limit <= 0) return { allowed: true, retryAfterSec: 0 };
+      const t = now();
+      const cutoff = t - windowMs;
+      if (hits.size > 1000) {
+        for (const [k, list] of hits.entries()) {
+          if (list.length === 0 || list[list.length - 1] <= cutoff) {
+            hits.delete(k);
+          }
+        }
+      }
+      const arr = (hits.get(key) || []).filter((ts) => ts > cutoff);
+      if (arr.length >= limit) {
+        hits.set(key, arr);
+        const retryAfterSec = Math.max(1, Math.ceil((arr[0] + windowMs - t) / 1000));
+        return { allowed: false, retryAfterSec };
+      }
+      arr.push(t);
+      hits.set(key, arr);
+      return { allowed: true, retryAfterSec: 0 };
+    },
+  };
+}
+
+const memoryLimiters = new Map();
+function getMemoryLimiter(limit) {
+  if (!memoryLimiters.has(limit)) {
+    memoryLimiters.set(limit, createMemoryLimiter({ limit }));
+  }
+  return memoryLimiters.get(limit);
+}
+
+function parseRateLimit(env) {
+  const raw = env?.RATE_LIMIT_PER_10MIN;
+  if (raw === undefined || raw === null || raw === "") return DEFAULT_RATE_LIMIT;
+  if (String(raw).trim() === "0") return 0;
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : DEFAULT_RATE_LIMIT;
+}
 
 const isGeminiModel = (m) => /^gemini-[\w.-]+$/.test(m);
 const isFreeModel = (m) => m.endsWith(":free") || m === "openrouter/free";
@@ -138,6 +195,30 @@ export default {
       const data = await resp.json();
       data.data = [{ id: DEFAULT_GEMINI_MODEL, name: "Gemini Flash (mặc định)" }, ...(data.data || [])];
       return json(200, data, corsHeaders);
+    }
+
+    const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+    if (env?.RATE_LIMITER) {
+      const { success } = await env.RATE_LIMITER.limit({ key: ip });
+      if (!success) {
+        return json(
+          429,
+          { error: "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút." },
+          { ...corsHeaders, "Retry-After": "60" }
+        );
+      }
+    } else {
+      const limit = parseRateLimit(env);
+      if (limit > 0) {
+        const { allowed, retryAfterSec } = getMemoryLimiter(limit).check(ip);
+        if (!allowed) {
+          return json(
+            429,
+            { error: "Bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút." },
+            { ...corsHeaders, "Retry-After": String(retryAfterSec) }
+          );
+        }
+      }
     }
 
     let parsed;
