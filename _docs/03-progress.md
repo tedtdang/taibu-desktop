@@ -35,3 +35,4 @@
 - `2026-12-14`: Hiển thị cảnh báo `evaluateAiOutput` thu gọn được dưới câu trả lời AI trong `ChatPanel` và lưu `evalFindings` vào `ChatMessage` (nhánh `ui-eval-warnings`, do Antigravity làm; khi gộp thêm `try/catch` để lỗi bộ chấm không làm kẹt khung chat). 224 test.
 - `2026-12-14`: (Antigravity, nhánh `fix-bazi-lunar-dayty`) Sửa `BaziChart.lunarDateText` áp dụng Dạ Tý (`solar.next(1).getLunar()` khi giờ >= 23) để khớp ngày/tháng âm với Tử Vi; thêm bất biến trong `goldenCharts.test.ts` và cập nhật 7 golden (`case-017`..`case-023`). `sxtwl` 60/60 (chạy khi gộp).
 - `2026-12-14`: Giới hạn độ dài lịch sử chat gửi cho AI (`src/engine/chatBudget.ts`, mặc định 24.000 ký tự, giữ câu hỏi cuối, 5 test mới).
+- `2026-12-14`: Lưu API key bản desktop vào OS keychain (`keyring` v3 trong `src-tauri/src/storage.rs`), di trú `settings.json` cũ và dự phòng khi keychain lỗi.
