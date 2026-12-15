@@ -14,6 +14,7 @@ import {
 } from "../engine/ruleMatcher";
 import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
+import { formatModelName } from "../lib/modelNames";
 import { trimChatHistory } from "../engine/chatBudget";
 import type { AppSettings, BaziChart, ChatMessage, ZiweiChart } from "../types/chart";
 
@@ -120,6 +121,7 @@ export function ChatPanel({
     });
 
     let acc = "";
+    let servedBy: string | undefined;
     await streamAiChat({
       settings,
       systemPrompt: fullSystemPrompt,
@@ -129,6 +131,9 @@ export function ChatPanel({
           content: m.apiContent ?? m.content,
         }))
       ),
+      onModel: (model) => {
+        servedBy = model;
+      },
       onChunk: (chunk) => {
         acc += chunk;
         currentMessages = [
@@ -138,21 +143,27 @@ export function ChatPanel({
         onMessagesChange(currentMessages);
       },
       onDone: () => {
+        let evalFindings: ReturnType<typeof selectDisplayFindings> = [];
         if (baziChart && ziweiChart && acc.trim()) {
           try {
             const clean = cleanAiMarkdown(acc);
             const facts = buildChartFacts(baziChart, ziweiChart);
             const evalRes = evaluateAiOutput(clean, { bazi: baziChart, ziwei: ziweiChart, facts });
-            const displayFindings = selectDisplayFindings(evalRes.findings);
-            if (displayFindings.length > 0) {
-              onMessagesChange([
-                ...historyWithUser,
-                { ...assistantMsg, content: acc, evalFindings: displayFindings },
-              ]);
-            }
+            evalFindings = selectDisplayFindings(evalRes.findings);
           } catch (err) {
             console.warn("evaluateAiOutput failed", err);
           }
+        }
+        if (servedBy || evalFindings.length > 0) {
+          onMessagesChange([
+            ...historyWithUser,
+            {
+              ...assistantMsg,
+              content: acc,
+              ...(servedBy ? { servedBy } : {}),
+              ...(evalFindings.length > 0 ? { evalFindings } : {}),
+            },
+          ]);
         }
         setIsStreaming(false);
       },
@@ -271,6 +282,11 @@ export function ChatPanel({
                       {cleanAiMarkdown(m.content) || (isStreaming ? "Đang luận giải..." : "")}
                     </ReactMarkdown>
                   </div>
+                  {!isStreaming && m.servedBy && (
+                    <div className="mt-1.5 text-[10px] text-stone-400 print:hidden">
+                      Trả lời bởi: {formatModelName(m.servedBy)}
+                    </div>
+                  )}
                   {!isStreaming && m.evalFindings && m.evalFindings.length > 0 && (
                     <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900 print:hidden">
                       <button

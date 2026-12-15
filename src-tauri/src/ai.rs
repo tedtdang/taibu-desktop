@@ -24,9 +24,23 @@ pub struct AiChatRequest {
 #[derive(Debug, Clone, Serialize)]
 #[serde(tag = "event", content = "data", rename_all = "camelCase")]
 pub enum AiStreamEvent {
+    Model(String),
     Chunk(String),
     Done,
     Error(String),
+}
+
+pub fn resolve_served_model(
+    headers: &reqwest::header::HeaderMap,
+    fallback_model: &str,
+) -> String {
+    headers
+        .get("x-taibu-model")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .unwrap_or_else(|| fallback_model.trim().to_string())
 }
 
 pub struct PreparedRequest {
@@ -314,6 +328,9 @@ pub async fn send_ai_chat(
         return Err(msg);
     }
 
+    let served_model = resolve_served_model(response.headers(), &request.model);
+    let _ = on_event.send(AiStreamEvent::Model(served_model));
+
     let mut stream = response.bytes_stream();
     let mut buffer = String::new();
     while let Some(chunk_res) = stream.next().await {
@@ -339,6 +356,24 @@ pub async fn send_ai_chat(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn resolve_served_model_prefers_header_and_falls_back_to_request_model() {
+        let mut headers = reqwest::header::HeaderMap::new();
+        assert_eq!(
+            resolve_served_model(&headers, " gemini-3.6-flash "),
+            "gemini-3.6-flash"
+        );
+
+        headers.insert(
+            "x-taibu-model",
+            reqwest::header::HeaderValue::from_static("nvidia/nemotron-3-ultra-550b-a55b:free"),
+        );
+        assert_eq!(
+            resolve_served_model(&headers, "gemini-3.6-flash"),
+            "nvidia/nemotron-3-ultra-550b-a55b:free"
+        );
+    }
 
     #[test]
     fn build_provider_request_rejects_empty_api_key_unless_builtin_proxy() {
