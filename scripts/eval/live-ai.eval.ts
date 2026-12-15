@@ -24,6 +24,7 @@ import { buildChartContext } from "../../src/engine/contextBuilder";
 import { lintAiOutput } from "../../src/engine/outputLinter";
 import { buildPalaceAnalysisPrompt } from "../../src/engine/palacePrompt";
 import { buildSystemPrompt } from "../../src/engine/promptBuilder";
+import { formatSelectedRules, selectRules, type KnowledgeBundle } from "../../src/engine/ruleMatcher";
 import { EVAL_CASES, EVAL_FROZEN_NOW } from "../../src/eval/cases";
 import { computeEvalChart, type EvalChart } from "../../src/eval/snapshot";
 import { DEFAULT_SETTINGS } from "../../src/lib/tauriApi";
@@ -186,10 +187,22 @@ it(`live AI eval: ${cases.length} ca, ${rescoreDir ? `chấm lại ${rescoreDir}
   for (const [i, c] of cases.entries()) {
     const chart = charts.get(c.id)!;
     const profile = { id: c.id, name: c.label, birth: c.input, createdAt: EVAL_FROZEN_NOW.toISOString() };
+    const evalKnowledgeMode = process.env.EVAL_KNOWLEDGE === "structured" ? "structured" : "legacy";
+    const selectedRulesText =
+      evalKnowledgeMode === "structured"
+        ? formatSelectedRules(
+            selectRules(
+              JSON.parse(readFileSync(join(process.cwd(), "public/knowledge.bundle.json"), "utf8")) as KnowledgeBundle,
+              { bazi: chart.bazi, ziwei: chart.ziwei, facts: chart.facts }
+            )
+          )
+        : undefined;
     const systemPrompt = buildSystemPrompt({
       systemPrompt: DEFAULT_SETTINGS.systemPrompt,
       dynamicKnowledge: knowledgeMd,
       chartContext: buildChartContext(profile, chart.bazi, chart.ziwei),
+      knowledgeMode: evalKnowledgeMode,
+      selectedRulesText,
     });
     try {
       const { content, model } = rescoreDir

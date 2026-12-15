@@ -133,6 +133,7 @@ export interface AppSettings {
   apiKey: string;
   systemPrompt: string;
   customKnowledge?: string;
+  knowledgeMode?: "legacy" | "structured";
 }
 
 export interface ChatMessage {

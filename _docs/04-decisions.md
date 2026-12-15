@@ -32,3 +32,7 @@
 
 ### Cập nhật ADR-007 (2026-12-14): Giới hạn lượt theo IP trong Worker
 - `POST /chat/completions` áp dụng giới hạn theo `CF-Connecting-IP` (mặc định `"unknown"`): ưu tiên binding `env.RATE_LIMITER` nếu có, dự phòng bộ đếm cửa sổ trượt trong bộ nhớ isolate (`RATE_LIMIT_PER_10MIN`, mặc định `20` lượt / 10 phút, `"0"` để tắt; mang tính cố gắng tối đa, không toàn cục). `OPTIONS` và `GET /models` không bị giới hạn.
+
+### ADR-008 (2026-12-15): Tri thức có cấu trúc (`knowledge/rules/*.md`) và công tắc `knowledgeMode`
+- **Quyết định:** Lưu tri thức thành từng file Markdown có YAML front matter trong `knowledge/rules/` (`id`, `system`, `status: draft|reviewed`, `priority`, `when`), biên dịch bằng `scripts/build-knowledge.mjs` ra `public/knowledge.bundle.json`, và lọc theo lá số qua `selectRules()` (`src/engine/ruleMatcher.ts`).
+- **Công tắc an toàn:** Thêm `knowledgeMode?: "legacy" | "structured"` vào `AppSettings` (mặc định `"legacy"`, giữ nguyên `public/knowledge.md`). Chỉ khi người dùng bật `"structured"` (hoặc `EVAL_KNOWLEDGE=structured` khi eval) thì prompt mới dùng các quy tắc `reviewed` khớp lá số.

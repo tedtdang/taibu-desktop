@@ -81,6 +81,7 @@ flowchart TD
 - `src/lib/buildInfo.ts` — Build-time versions (`__APP_VERSION__`, `__IZTRO_VERSION__`, `__LUNAR_JS_VERSION__` via Vite `define` in `vite.config.ts`), FNV-1a knowledge fingerprint, and `formatPrintFooter()` for the PDF footer. Tests in `src/lib/__tests__/buildInfo.test.ts` (4).
 - `src/engine/promptBuilder.ts` — `buildSystemPrompt()` shared by `ChatPanel` and the live eval (identical prompts); ends with `OUTPUT_CONTRACT_PROMPT` (strict output rules, placed last on purpose).
 - `src/engine/hanVietSanitizer.ts` — converts leaked Chinese terms to Hán-Việt using all `translations.ts` maps + general terms, then strips any remaining Han/Kana/Hangul from displayed text (reported as `removedChars`); run inside `lintAiOutput`.
+- `src/engine/ruleMatcher.ts` — `selectRules()` filtering `public/knowledge.bundle.json` (built from `knowledge/rules/*.md` via `scripts/build-knowledge.mjs`) by chart facts/stars when `knowledgeMode === "structured"`.
 - `src/engine/chatBudget.ts` — `trimChatHistory()` enforcing a 24,000-char budget on chat history sent to AI while keeping the final user message intact.
 - `src/engine/palacePrompt.ts` — per-palace 4-step analysis: `buildPalaceDigest()` (VCD borrowing, Lục Cát/Sát, natal Tứ Hóa, Phi Hóa out/in, Kỵ xung, TPTC) and `buildPalaceAnalysisPrompt()`; ChatPanel "Luận cung…" select sends it as hidden `ChatMessage.apiContent`.
 - `src/engine/elements.ts` — Ngũ hành sinh/khắc relation + Vietnamese description.
@@ -178,7 +179,7 @@ Current verified baseline (tip of `main`):
    - `[B]` Surface `evaluateAiOutput` findings in `ChatPanel`.
    - `[A]` Set up Windows `.exe` code signing via GitHub Actions.
 4. **Optional Improvements Identified in Audit:**
-   - Split `src/engine/knowledgeBase.ts` / `public/knowledge.md` into structured YAML-front-matter rule files compiled into `knowledge.bundle.json` (with `ruleMatcher` filtering only relevant rules per chart to save tokens).
+   - ~~Split `src/engine/knowledgeBase.ts` / `public/knowledge.md` into structured YAML-front-matter rule files compiled into `knowledge.bundle.json` (with `ruleMatcher` filtering only relevant rules per chart to save tokens).~~ (Done: `knowledge/rules/*.md` + `scripts/build-knowledge.mjs` + `src/engine/ruleMatcher.ts`, opt-in via `knowledgeMode`)
    - ~~Move desktop API key storage from plain-text `settings.json` to OS keychain.~~ (Done: `src-tauri/src/storage.rs` via `keyring` v3 on Windows/macOS only; other platforms keep the key in `settings.json` because keyring v3 falls back to a non-persistent mock store)
    - ~~Add per-IP rate limiting (e.g., Cloudflare Rate Limiting rule) on `taibu-proxy`.~~ (Done: `cloudflare-worker/worker.js` — `env.RATE_LIMITER` binding via `wrangler` `ratelimits`, or best-effort per-isolate memory limiter via `RATE_LIMIT_PER_10MIN`, default 20 req / 10 min; per Cloudflare Workers Rate Limiting docs, `ratelimits` bindings are declared in `wrangler.jsonc`/`wrangler.toml`, while Dashboard only inspects bindings/analytics)
    - ~~Separate `gmt` into a dedicated field on `BirthInput` instead of reusing `profile.note`.~~ (Done: `Profile.gmt` + `src/lib/profileMigration.ts`)

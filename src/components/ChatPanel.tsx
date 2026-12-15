@@ -7,6 +7,11 @@ import { buildChartFacts } from "../engine/chartFacts";
 import { selectDisplayFindings } from "../engine/evalDisplay";
 import { PALACE_NAMES, palaceDisplayPrompt } from "../engine/palacePrompt";
 import { buildSystemPrompt } from "../engine/promptBuilder";
+import {
+  formatSelectedRules,
+  selectRules,
+  type KnowledgeBundle,
+} from "../engine/ruleMatcher";
 import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
 import { trimChatHistory } from "../engine/chatBudget";
@@ -90,11 +95,28 @@ export function ChatPanel({
     setInput("");
     setIsStreaming(true);
 
+    let selectedRulesText: string | undefined;
+    if (settings.knowledgeMode === "structured" && baziChart && ziweiChart) {
+      try {
+        const res = await fetch("./knowledge.bundle.json");
+        if (res.ok) {
+          const bundle = (await res.json()) as KnowledgeBundle;
+          const facts = buildChartFacts(baziChart, ziweiChart);
+          const rules = selectRules(bundle, { bazi: baziChart, ziwei: ziweiChart, facts });
+          selectedRulesText = formatSelectedRules(rules);
+        }
+      } catch {
+        // Fallback to legacy if bundle fails to load
+      }
+    }
+
     const fullSystemPrompt = buildSystemPrompt({
       systemPrompt: settings.systemPrompt,
       dynamicKnowledge,
       customKnowledge: settings.customKnowledge,
       chartContext,
+      knowledgeMode: settings.knowledgeMode,
+      selectedRulesText,
     });
 
     let acc = "";
