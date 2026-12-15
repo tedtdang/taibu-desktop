@@ -41,3 +41,4 @@
 - `2026-12-14`: Khi gộp `keychain-windows-test`: sửa test chỉ chạy trên Linux/macOS còn gọi `KeyringSecretStore` kiểu cũ (lỗi biên dịch ngoài Windows — Antigravity chạy trên Windows nên không thấy). Lưu ý cho sau này: test có `cfg` theo nền tảng cần được biên dịch trên cả Windows lẫn Linux trước khi gộp.
 - `2026-12-14`: Thêm job `rust` (`ubuntu-latest` + `windows-latest`) vào `.github/workflows/deploy.yml` và cho `deploy` chờ `[verify, rust]`.
 - `2026-12-14`: Tách múi giờ `gmt?: string` thành trường riêng trên `Profile`, thêm `migrateProfile` (`src/lib/profileMigration.ts`, 7 test mới) và cập nhật `ProfileModal`.
+- `2026-12-14`: Thêm giới hạn lượt theo IP cho `cloudflare-worker/worker.js` (`env.RATE_LIMITER` + dự phòng bộ nhớ isolate `RATE_LIMIT_PER_10MIN=20/10p`, 16 test worker đạt).

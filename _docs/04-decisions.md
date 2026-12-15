@@ -29,3 +29,6 @@
 - **Lý do:** Eval live: Gemini 9/9 ca chấm được đạt, gần như không lộ chữ Hán; Gemma miễn phí thường bị giới hạn. Khóa Gemini miễn phí chỉ ~10 lượt/ngày nên bắt buộc có dự phòng; nếu bật thanh toán cần thêm giới hạn lượt theo IP (backlog).
 - **Thứ tự triển khai:** triển khai worker + đặt secret trước, rồi mới gộp nhánh đổi model mặc định của app.
 - **Cập nhật 2026-12-14:** Trước khi sang OpenRouter, worker thử thêm `GEMINI_FALLBACK_MODELS` (mặc định `gemini-3.7-flash`, `gemini-3.8-flash` — mỗi model có hạn mức và tải riêng). Model từ chối `reasoning_effort: minimal` (3.7, 3.8 trả HTTP 400 "Thinking level MINIMAL is not supported") được gửi lại với `low` và ghi nhớ trong isolate.
+
+### Cập nhật ADR-007 (2026-12-14): Giới hạn lượt theo IP trong Worker
+- `POST /chat/completions` áp dụng giới hạn theo `CF-Connecting-IP` (mặc định `"unknown"`): ưu tiên binding `env.RATE_LIMITER` nếu có, dự phòng bộ đếm cửa sổ trượt trong bộ nhớ isolate (`RATE_LIMIT_PER_10MIN`, mặc định `20` lượt / 10 phút, `"0"` để tắt; mang tính cố gắng tối đa, không toàn cục). `OPTIONS` và `GET /models` không bị giới hạn.
