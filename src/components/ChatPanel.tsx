@@ -9,6 +9,7 @@ import { PALACE_NAMES, palaceDisplayPrompt } from "../engine/palacePrompt";
 import { buildSystemPrompt } from "../engine/promptBuilder";
 import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
+import { trimChatHistory } from "../engine/chatBudget";
 import type { AppSettings, BaziChart, ChatMessage, ZiweiChart } from "../types/chart";
 
 interface ChatPanelProps {
@@ -100,10 +101,12 @@ export function ChatPanel({
     await streamAiChat({
       settings,
       systemPrompt: fullSystemPrompt,
-      messages: historyWithUser.map((m) => ({
-        role: m.role,
-        content: m.apiContent ?? m.content,
-      })),
+      messages: trimChatHistory(
+        historyWithUser.map((m) => ({
+          role: m.role,
+          content: m.apiContent ?? m.content,
+        }))
+      ),
       onChunk: (chunk) => {
         acc += chunk;
         currentMessages = [

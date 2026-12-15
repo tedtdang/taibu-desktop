@@ -81,6 +81,7 @@ flowchart TD
 - `src/lib/buildInfo.ts` — Build-time versions (`__APP_VERSION__`, `__IZTRO_VERSION__`, `__LUNAR_JS_VERSION__` via Vite `define` in `vite.config.ts`), FNV-1a knowledge fingerprint, and `formatPrintFooter()` for the PDF footer. Tests in `src/lib/__tests__/buildInfo.test.ts` (4).
 - `src/engine/promptBuilder.ts` — `buildSystemPrompt()` shared by `ChatPanel` and the live eval (identical prompts); ends with `OUTPUT_CONTRACT_PROMPT` (strict output rules, placed last on purpose).
 - `src/engine/hanVietSanitizer.ts` — converts leaked Chinese terms to Hán-Việt using all `translations.ts` maps + general terms, then strips any remaining Han/Kana/Hangul from displayed text (reported as `removedChars`); run inside `lintAiOutput`.
+- `src/engine/chatBudget.ts` — `trimChatHistory()` enforcing a 24,000-char budget on chat history sent to AI while keeping the final user message intact.
 - `src/engine/palacePrompt.ts` — per-palace 4-step analysis: `buildPalaceDigest()` (VCD borrowing, Lục Cát/Sát, natal Tứ Hóa, Phi Hóa out/in, Kỵ xung, TPTC) and `buildPalaceAnalysisPrompt()`; ChatPanel "Luận cung…" select sends it as hidden `ChatMessage.apiContent`.
 - `src/engine/elements.ts` — Ngũ hành sinh/khắc relation + Vietnamese description.
 - `src/engine/tenGods.ts` — element/polarity Ten God rule used for `F.BZ.TEN_GODS` and the evaluator.
@@ -160,7 +161,7 @@ git push
 ```
 
 Current verified baseline (tip of `main`):
-- `npm test`: **224/224 passed**
+- `npm test`: **229/229 passed**
 - `npm run typecheck`: **0 errors**
 - `npm run build`: **success** (~1.28 MB bundle, ~408 KB gzip)
 - `cargo test`: **4/4 passed**
@@ -181,7 +182,7 @@ Current verified baseline (tip of `main`):
    - Move desktop API key storage from plain-text `settings.json` to OS keychain.
    - Add per-IP rate limiting (e.g., Cloudflare Rate Limiting rule) on `taibu-proxy`.
    - Separate `gmt` into a dedicated field on `BirthInput` instead of reusing `profile.note`.
-   - Add token budget / rolling summary for long AI chat histories.
+   - ~~Add token budget / rolling summary for long AI chat histories.~~ (Done: `src/engine/chatBudget.ts`)
 
 ---
 
