@@ -123,6 +123,9 @@ describe("Gate 2 — 60 golden charts", () => {
       const danStem = { Giáp: "Bính", Kỷ: "Bính", Ất: "Mậu", Canh: "Mậu", Bính: "Canh", Tân: "Canh", Đinh: "Nhâm", Nhâm: "Nhâm", Mậu: "Giáp", Quý: "Giáp" }[yearStem];
       expect(palaces.find((p) => p.earthlyBranch === "Dần")?.heavenlyStem, "Ngũ Hổ Độn: Can cung Dần").toBe(danStem);
       expect(ziwei.lunarDateText).toContain(`năm ${ziwei.yearGanZhi}`);
+      const baziDayMonth = bazi.lunarDateText.replace(/\s+năm\s+.*$/, "");
+      const ziweiDayMonth = ziwei.lunarDateText.replace(/\s+năm\s+.*$/, "");
+      expect(baziDayMonth, "Ngày/tháng âm Bát Tự phải khớp Tử Vi").toBe(ziweiDayMonth);
       expect(ziwei.menhNaYin.endsWith(ziwei.menhElement)).toBe(true);
       if (bazi.pillars[0].stemBranch === ziwei.yearGanZhi) expect(ziwei.menhNaYin).toBe(bazi.pillars[0].naYin);
       expect(ziwei.fiveElementsClass.startsWith(ziwei.cucElement)).toBe(true);

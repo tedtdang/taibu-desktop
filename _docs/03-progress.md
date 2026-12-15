@@ -34,3 +34,4 @@
 - `2026-12-14`: Worker: chuỗi Gemini `gemini-3.6-flash → 3.7 → 3.8` trước Gemma/Nemotron (`GEMINI_FALLBACK_MODELS`), tự thử lại với `reasoning_effort: low` khi model từ chối "minimal". 11 test worker. **Cần dán lại `worker.js` lên Cloudflare và Deploy.** Eval Gemini: 15/15 ca chấm được đạt (sau khi loại báo sai), 001–009, 012–016, 018.
 - `2026-12-14`: Hiển thị cảnh báo `evaluateAiOutput` thu gọn được dưới câu trả lời AI trong `ChatPanel` và lưu `evalFindings` vào `ChatMessage` (nhánh `ui-eval-warnings`, do Antigravity làm; khi gộp thêm `try/catch` để lỗi bộ chấm không làm kẹt khung chat). 224 test.
 
+- **2026-12-14:** Sửa `BaziChart.lunarDateText` áp dụng Dạ Tý (`solar.next(1).getLunar()` khi giờ >= 23) để khớp ngày/tháng âm với Tử Vi; thêm bất biến trong `goldenCharts.test.ts` và cập nhật 7 golden (`case-017`..`case-023`).

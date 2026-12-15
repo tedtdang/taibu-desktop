@@ -212,7 +212,8 @@ export function calculateBazi(input: BirthInput, targetYear?: number): BaziChart
   const solarTermText = `Sau ${translateSolarTerm(prevJie.getName())} (${prevJie.getSolar().toYmd()}) · Trước ${translateSolarTerm(nextJie.getName())} (${nextJie.getSolar().toYmd()})`;
 
   const solarDateText = `${solar.getYear()}-${String(solar.getMonth()).padStart(2, "0")}-${String(solar.getDay()).padStart(2, "0")} ${String(solar.getHour()).padStart(2, "0")}:${String(solar.getMinute()).padStart(2, "0")}`;
-  const lunarDateText = `Ngày ${lunar.getDay()} tháng ${Math.abs(lunar.getMonth())}${lunar.getMonth() < 0 ? " (nhuận)" : ""} năm ${translateGanZhi(lunar.getYearInGanZhiExact())}`;
+  const displayLunar = solar.getHour() >= 23 ? solar.next(1).getLunar() : lunar;
+  const lunarDateText = `Ngày ${displayLunar.getDay()} tháng ${Math.abs(displayLunar.getMonth())}${displayLunar.getMonth() < 0 ? " (nhuận)" : ""} năm ${translateGanZhi(lunar.getYearInGanZhiExact())}`;
 
   return {
     solarDateText,
