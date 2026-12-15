@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vitest";
+import type { Profile } from "../../types/chart";
+import {
+  BACKUP_VERSION,
+  exportProfilesToJson,
+  findDuplicateIndices,
+  MAX_BACKUP_BYTES,
+  MAX_NAME_LENGTH,
+  MAX_NOTE_LENGTH,
+  mergeImportedProfiles,
+  parseProfileBackup,
+} from "../profileBackup";
+
+const sampleProfiles: Profile[] = [
+  {
+    id: "p1",
+    name: "Nguyễn Văn A",
+    birth: {
+      year: 1990,
+      month: 5,
+      day: 15,
+      hour: 10,
+      minute: 30,
+      gender: "male",
+      isLunar: false,
+      isLeapMonth: false,
+    },
+    gmt: "GMT+7",
+    note: "Hà Nội",
+    createdAt: "2026-01-01T00:00:00.000Z",
+  },
+];
+
+describe("profileBackup", () => {
+  it("xuất rồi nhập lại cho ra hồ sơ y hệt (round trip)", () => {
+    const fixedDate = new Date("2026-12-15T12:00:00.000Z");
+    const json = exportProfilesToJson(sampleProfiles, fixedDate);
+    const parsed = parseProfileBackup(json);
+    expect(parsed.ok).toBe(true);
+    if (parsed.ok) {
+      expect(parsed.data.version).toBe(BACKUP_VERSION);
+      expect(parsed.data.exportedAt).toBe("2026-12-15T12:00:00.000Z");
+      expect(parsed.data.profiles).toEqual(sampleProfiles);
+    }
+  });
+
+  it("file xuất không chứa khóa API", () => {
+    const json = exportProfilesToJson(sampleProfiles);
+    expect(json).not.toContain("apiKey");
+    expect(json).not.toContain("GEMINI_API_KEY");
+    expect(json).not.toContain("OPENROUTER_API_KEY");
+  });
+
+  it("báo lỗi khi JSON hỏng", () => {
+    const res = parseProfileBackup("{bad json");
+    expect(res.ok).toBe(false);
+  });
+
+  it("báo lỗi khi thiếu trường bắt buộc", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({ version: 1, exportedAt: "2026-12-15T00:00:00Z", profiles: [{ id: "1", name: "Thiếu birth" }] })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("báo lỗi khi sai kiểu dữ liệu hoặc vượt độ dài name/note", () => {
+    const badType = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], note: 123 }],
+      })
+    );
+    expect(badType.ok).toBe(false);
+
+    const longName = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], name: "A".repeat(MAX_NAME_LENGTH + 1) }],
+      })
+    );
+    expect(longName.ok).toBe(false);
+
+    const longNote = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], note: "B".repeat(MAX_NOTE_LENGTH + 1) }],
+      })
+    );
+    expect(longNote.ok).toBe(false);
+  });
+
+  it("báo lỗi khi version lạ", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({ version: 99, exportedAt: "2026-12-15T00:00:00Z", profiles: [] })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("loại bỏ trường thừa apiKey khi nhập", () => {
+    const raw = JSON.stringify({
+      version: 1,
+      exportedAt: "2026-12-15T00:00:00Z",
+      profiles: [{ ...sampleProfiles[0], apiKey: "secret-leaked-key" }],
+    });
+    const res = parseProfileBackup(raw);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect("apiKey" in res.data.profiles[0]).toBe(false);
+    }
+  });
+
+  it("chế độ Giữ cả hai sinh id mới và không trùng id hiện có", () => {
+    const dupes = findDuplicateIndices(sampleProfiles, sampleProfiles);
+    expect(dupes.size).toBe(1);
+
+    const kept = mergeImportedProfiles(sampleProfiles, sampleProfiles, "keep-both");
+    expect(kept.added).toBe(1);
+    expect(kept.merged).toHaveLength(2);
+    expect(kept.merged[1].id).not.toBe(sampleProfiles[0].id);
+    expect(kept.merged[1].name).toBe("Nguyễn Văn A (bản sao)");
+  });
+
+  it("báo lỗi khi file vượt giới hạn kích thước 2 MB", () => {
+    const oversized = "x".repeat(MAX_BACKUP_BYTES + 1);
+    const res = parseProfileBackup(oversized);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error).toContain("2 MB");
+    }
+  });
+
+  it("nhập lỗi giữa chừng (hồ sơ thứ 2 hỏng) thì từ chối toàn bộ, không ghi gì", () => {
+    const raw = JSON.stringify({
+      version: 1,
+      exportedAt: "2026-12-15T00:00:00Z",
+      profiles: [sampleProfiles[0], { id: "p2", name: "Hồ sơ lỗi" }],
+    });
+    const res = parseProfileBackup(raw);
+    expect(res.ok).toBe(false);
+  });
+});

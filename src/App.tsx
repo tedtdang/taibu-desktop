@@ -390,6 +390,11 @@ export default function App() {
       {showSettingsModal && (
         <SettingsModal
           settings={settings}
+          profiles={profiles}
+          onImportProfiles={(next) => {
+            setProfiles(next);
+            void saveProfiles(next);
+          }}
           onClose={() => setShowSettingsModal(false)}
           onSave={(s) => void handleSaveSettings(s)}
         />
