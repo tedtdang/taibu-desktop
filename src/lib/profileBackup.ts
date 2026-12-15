@@ -138,7 +138,14 @@ export function parseProfileBackup(
       };
     }
     seenIds.add(item.id);
-    profiles.push(migrateProfile(sanitizeProfile(item)));
+    try {
+      profiles.push(migrateProfile(sanitizeProfile(item)));
+    } catch {
+      return {
+        ok: false,
+        error: `Hồ sơ thứ ${i + 1} gặp lỗi khi chuẩn hóa dữ liệu.`,
+      };
+    }
   }
 
   return {
@@ -211,10 +218,12 @@ export function mergeImportedProfiles(
       result[matchIdx] = { ...imp, id: result[matchIdx].id };
       updated++;
     } else {
+      const suffix = " (bản sao)";
+      const base = imp.name.slice(0, MAX_NAME_LENGTH - suffix.length);
       result.push({
         ...imp,
         id: crypto.randomUUID(),
-        name: `${imp.name} (bản sao)`,
+        name: `${base}${suffix}`,
       });
       added++;
     }

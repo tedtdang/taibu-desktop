@@ -4,6 +4,7 @@ import {
   exportProfilesToJson,
   findDuplicateIndices,
   MAX_BACKUP_BYTES,
+  MAX_PROFILES_PER_BACKUP,
   mergeImportedProfiles,
   parseProfileBackup,
   type DuplicateStrategy,
@@ -97,6 +98,14 @@ export function SettingsModal({
       imported,
       strategy
     );
+    if (merged.length > MAX_PROFILES_PER_BACKUP) {
+      setPendingImport(null);
+      setDuplicateCount(0);
+      setBackupStatus(
+        `Lỗi: Tổng số hồ sơ sau khi nhập (${merged.length}) vượt quá giới hạn ${MAX_PROFILES_PER_BACKUP}.`
+      );
+      return;
+    }
     onImportProfiles(merged);
     setPendingImport(null);
     setDuplicateCount(0);

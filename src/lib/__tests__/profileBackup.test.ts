@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Profile } from "../../types/chart";
+import * as profileMigration from "../profileMigration";
 import {
   BACKUP_VERSION,
   exportProfilesToJson,
@@ -210,4 +211,63 @@ describe("profileBackup", () => {
       expect(res.data.profiles).toEqual([]);
     }
   });
+
+  it("Giữ cả hai với tên 100 ký tự vẫn không vượt MAX_NAME_LENGTH và round trip được", () => {
+    const longProfile: Profile = { ...sampleProfiles[0], name: "A".repeat(MAX_NAME_LENGTH) };
+    const kept = mergeImportedProfiles([longProfile], [longProfile], "keep-both");
+    expect(kept.merged).toHaveLength(2);
+    expect(kept.merged[1].name.length).toBeLessThanOrEqual(MAX_NAME_LENGTH);
+    expect(kept.merged[1].name.endsWith(" (bản sao)")).toBe(true);
+    const roundTrip = parseProfileBackup(exportProfilesToJson(kept.merged));
+    expect(roundTrip.ok).toBe(true);
+  });
+
+  it("loại bỏ trường thừa bên trong birth khi nhập", () => {
+    const raw = JSON.stringify({
+      version: 1,
+      exportedAt: "2026-12-15T00:00:00Z",
+      profiles: [
+        {
+          ...sampleProfiles[0],
+          birth: { ...sampleProfiles[0].birth, extraField: "leak" },
+        },
+      ],
+    });
+    const res = parseProfileBackup(raw);
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect("extraField" in (res.data.profiles[0].birth as unknown as Record<string, unknown>)).toBe(false);
+    }
+  });
+
+  it("bọc lỗi migrateProfile và trả về { ok: false, error } tiếng Việt", () => {
+    vi.spyOn(profileMigration, "migrateProfile").mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
+    const raw = exportProfilesToJson(sampleProfiles);
+    const res = parseProfileBackup(raw);
+    expect(res.ok).toBe(false);
+    if (!res.ok) {
+      expect(res.error).toContain("chuẩn hóa");
+    }
+  });
+
+  it("phát hiện tổng số hồ sơ sau merge vượt quá 500", () => {
+    const existing = Array.from({ length: 400 }, (_, i) => ({
+      ...sampleProfiles[0],
+      id: `ex-${i}`,
+      name: `Ex ${i}`,
+    }));
+    const imported = Array.from({ length: 101 }, (_, i) => ({
+      ...sampleProfiles[0],
+      id: `im-${i}`,
+      name: `Im ${i}`,
+    }));
+    const { merged } = mergeImportedProfiles(existing, imported, "skip");
+    expect(merged.length).toBeGreaterThan(MAX_PROFILES_PER_BACKUP);
+  });
+});
+
+afterEach(() => {
+  vi.restoreAllMocks();
 });
