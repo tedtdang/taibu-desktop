@@ -20,3 +20,4 @@
 - Mỗi quy tắc là một file Markdown trong `knowledge/rules/` có YAML front matter: `id`, `system` (`tuvi` | `batu`), `status` (`draft` | `reviewed`), `priority` (số nguyên), `when` (`stars`, `palaces`, `brightness`, `mutagens`, `cuc`, `dayMasterStem`, `strength`).
 - Quy trình duyệt: quy tắc mới khởi tạo ở `status: draft`; chỉ quy tắc `reviewed` mới được `selectRules()` đưa vào prompt khi bật `knowledgeMode: "structured"`.
 - Lệnh build & kiểm tra: `npm run knowledge:build` (`scripts/build-knowledge.mjs`) sinh `public/knowledge.bundle.json`; `ruleMatcher.test.ts` kiểm tra bundle khớp với nguồn.
+- **Nguyên tắc không lặp dữ kiện engine:** Quy tắc không được tự ghi lại vị trí Địa Chi, độ sáng hay Tứ Hóa mà engine đã tính; phải dùng điều kiện `when` (`when.brightness`, `when.palaces`, `when.mutagens`). `build-knowledge.mjs` chặn Địa Chi trong nội dung `zw.star.*` và kiểm tra `when.brightness` theo `BRIGHTNESS_VI`.

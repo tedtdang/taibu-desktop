@@ -7,4 +7,4 @@ when:
   stars: [Thiên Phủ]
   palaces: [Mệnh]
 ---
-[Nam Phái] Thiên Phủ tọa Mệnh: Tài khố chủ điềm đạm, cẩn trọng, giỏi giữ gìn và quản lý nguồn lực. Miếu/Vượng (Tý, Ngọ, Dần, Thân, Thìn, Tuất) ổn định, có khả năng tích sản và che chở. Gặp Không Kiếp hoặc Tuần Triệt án ngữ dễ hao hụt kho lộc, cần đề phòng bảo thủ.
+[Nam Phái] Thiên Phủ tọa Mệnh: Tài khố chủ điềm đạm, cẩn trọng, giỏi giữ gìn, bảo toàn nguồn lực và có tinh thần che chở cho người xung quanh.

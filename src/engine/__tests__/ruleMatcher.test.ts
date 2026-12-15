@@ -26,7 +26,7 @@ describe("knowledge bundle & validation", () => {
   it("public/knowledge.bundle.json khớp với kết quả build lại từ knowledge/rules/", () => {
     const rebuilt = buildKnowledgeBundle(ROOT);
     expect(committedBundle).toEqual(rebuilt);
-    expect(rebuilt.ruleCount).toBe(22);
+    expect(rebuilt.ruleCount).toBe(50);
   });
 
   it("bắt lỗi id trùng, khóa when lạ, tên sao/cung sai, chữ Hán và nội dung quá dài", () => {
@@ -58,6 +58,18 @@ describe("knowledge bundle & validation", () => {
       "too-long.md"
     );
     expect(() => validateRules([tooLong], validNames)).toThrow(/quá dài/);
+
+    const withBranch = parseRuleMarkdown(
+      `---\nid: zw.star.test\nsystem: tuvi\nstatus: draft\npriority: 10\nwhen: {}\n---\nĐóng tại cung Tuất thì tốt.`,
+      "branch.md"
+    );
+    expect(() => validateRules([withBranch], validNames)).toThrow(/Địa Chi/);
+
+    const badBrightness = parseRuleMarkdown(
+      `---\nid: test.bright\nsystem: tuvi\nstatus: draft\npriority: 10\nwhen:\n  brightness: [Rực Rỡ]\n---\nOk`,
+      "bright.md"
+    );
+    expect(() => validateRules([badBrightness], validNames)).toThrow(/BRIGHTNESS_VI/);
   });
 });
 
@@ -74,6 +86,8 @@ describe("selectRules & promptBuilder", () => {
 
     const withDraft = selectRules(committedBundle, { bazi, ziwei, facts }, { includeDraft: true });
     expect(withDraft.some((r) => r.id === "zw.star.tham-lang.menh")).toBe(true);
+    expect(withDraft.some((r) => r.id === "zw.star.tham-lang.menh.sang")).toBe(true);
+    expect(withDraft.some((r) => r.id === "zw.star.tham-lang.menh.ham")).toBe(false);
     expect(withDraft.some((r) => r.id === "zw.star.tu-vi.menh")).toBe(false);
   });
 
