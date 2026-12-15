@@ -114,6 +114,7 @@ flowchart TD
   - `gemini-*` → Gemini OpenAI-compatible API (`reasoning_effort: minimal`, `max_tokens <= 8192`); on 429/5xx/network error tries `GEMINI_FALLBACK_MODELS` (default `gemini-3.7-flash`, `gemini-3.8-flash`; retried with `reasoning_effort: low` if a model rejects "minimal"), then `FALLBACK_MODELS` (default Gemma 4 free → Nemotron 3 Ultra free), all before streaming. `X-Taibu-Model` header names the model that answered.
   - Caps OpenRouter `max_tokens <= 4096`. Tests: `cloudflare-worker/worker.test.js` (in `npm test`).
 - `.github/workflows/deploy.yml` — Runs `verify` (`npm install`, `npm test`, `npm run typecheck`, `npm run build`) and `rust` (`cargo test` on `ubuntu-latest` + `windows-latest`, including `--include-ignored` on Windows) on pushes/PRs to `main`, then `deploy` to GitHub Pages on `main`.
+- `.github/workflows/release.yml` — Builds Windows NSIS `.exe` via `tauri-apps/tauri-action@v1` on `v*.*.*` tags (creates Draft Release `Taibu Desktop vX.Y.Z` after verifying tag matches `package.json`, `tauri.conf.json`, `Cargo.toml`) or `workflow_dispatch` (uploads `.exe` artifact). Release flow: `npm run version:bump -- X.Y.Z` → commit → `git tag vX.Y.Z` → `git push origin main --tags` → inspect Draft Release → publish.
 - `scripts/setup-windows.ps1` — Auto-installs `Rustlang.Rustup` and `Microsoft.VisualStudio.2022.BuildTools` (`VCTools`) via `winget --source winget`.
 
 ---

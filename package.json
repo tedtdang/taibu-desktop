@@ -11,7 +11,8 @@
     "tauri": "tauri",
     "eval:ai": "vitest run --config vitest.live.config.ts",
     "eval:crosscheck": "python -I scripts/eval/crosscheck_sxtwl.py",
-    "knowledge:build": "node scripts/build-knowledge.mjs"
+    "knowledge:build": "node scripts/build-knowledge.mjs",
+    "version:bump": "node scripts/bump-version.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.5.0",
