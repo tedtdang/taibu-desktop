@@ -365,6 +365,8 @@ export default function App() {
           profileName={activeProfile.name}
           chartContext={chartContext}
           dynamicKnowledge={dynamicKnowledge}
+          baziChart={baziChart}
+          ziweiChart={ziweiChart}
           settings={settings}
           messages={chatMessages}
           onMessagesChange={handleMessagesChange}

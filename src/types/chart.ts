@@ -1,3 +1,5 @@
+import type { AiEvalFinding } from "../engine/aiOutputEval";
+
 export type Gender = "male" | "female";
 
 export interface BirthInput {
@@ -138,4 +140,5 @@ export interface ChatMessage {
   content: string;
   apiContent?: string;
   createdAt: string;
+  evalFindings?: AiEvalFinding[];
 }
