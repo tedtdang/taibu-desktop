@@ -17,8 +17,16 @@ describe("formatModelName", () => {
     );
   });
 
+  it("đặt tên thân thiện cho mọi bản Gemini trong chuỗi dự phòng", () => {
+    expect(formatModelName("  gemini-3.8-flash  ")).toBe("Gemini 3.8 Flash");
+    expect(formatModelName("gemini-3.7-flash")).toBe("Gemini 3.7 Flash");
+    expect(formatModelName("gemini-3.5-flash-lite")).toBe("Gemini 3.5 Flash Lite");
+    expect(formatModelName("gemini-2.5-pro")).toBe("Gemini 2.5 Pro");
+  });
+
   it("giữ nguyên id đối với model khác", () => {
-    expect(formatModelName("  gemini-3.8-flash  ")).toBe("gemini-3.8-flash");
+    expect(formatModelName("openrouter/free")).toBe("openrouter/free");
+    expect(formatModelName("gemini-3.1-flash-image")).toBe("gemini-3.1-flash-image");
   });
 });
 
