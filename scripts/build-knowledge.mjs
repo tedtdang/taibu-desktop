@@ -14,6 +14,8 @@ const ALLOWED_WHEN_KEYS = new Set([
 
 const CJK_RE = /[\u4E00-\u9FFF\u3400-\u4DBF\u3040-\u30FF\uAC00-\uD7AF]/;
 const LATEX_RE = /\$[^$]+\$|\\[a-zA-Z]+/;
+const BRANCH_WORD_RE =
+  /(?<![\p{L}\p{N}])(Tý|Sửu|Dần|Mão|Thìn|Tỵ|Ngọ|Mùi|Thân|Dậu|Tuất|Hợi)(?![\p{L}\p{N}])/u;
 const MAX_BODY_CHARS = 600;
 
 function stripQuotes(s) {
@@ -36,6 +38,7 @@ function parseInlineArray(raw) {
 export function extractValidNamesFromTranslations(translationsSource) {
   const stars = new Set();
   const palaces = new Set();
+  const brightness = new Set();
 
   const extractMapValues = (constName, targetSet) => {
     const re = new RegExp(`export const ${constName}[^=]*=\\s*\\{([\\s\\S]*?)\\r?\\n\\};`);
@@ -48,8 +51,9 @@ export function extractValidNamesFromTranslations(translationsSource) {
 
   extractMapValues("STAR_VI", stars);
   extractMapValues("PALACE_VI", palaces);
+  extractMapValues("BRIGHTNESS_VI", brightness);
 
-  return { stars, palaces };
+  return { stars, palaces, brightness };
 }
 
 export function parseRuleMarkdown(raw, fileName = "unknown.md") {
@@ -162,6 +166,14 @@ export function validateRules(rules, validNames) {
     if (LATEX_RE.test(rule.body)) {
       throw new Error(`${label}: Nội dung chứa LaTeX`);
     }
+    if (rule.id.startsWith("zw.star.")) {
+      const branchMatch = rule.body.match(BRANCH_WORD_RE);
+      if (branchMatch) {
+        throw new Error(
+          `${label}: Quy tắc zw.star.* không được ghi Địa Chi "${branchMatch[1]}" trong nội dung`
+        );
+      }
+    }
 
     for (const [k, arr] of Object.entries(rule.when || {})) {
       if (!ALLOWED_WHEN_KEYS.has(k)) {
@@ -181,6 +193,13 @@ export function validateRules(rules, validNames) {
         for (const p of arr) {
           if (!validNames.palaces.has(p)) {
             throw new Error(`${label}: Tên cung "${p}" không có trong translations.ts`);
+          }
+        }
+      }
+      if (k === "brightness" && validNames?.brightness) {
+        for (const b of arr) {
+          if (!validNames.brightness.has(b)) {
+            throw new Error(`${label}: Độ sáng "${b}" không có trong BRIGHTNESS_VI`);
           }
         }
       }
