@@ -1,10 +1,21 @@
 import { RefreshCw, X } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import {
+  exportProfilesToJson,
+  findDuplicateIndices,
+  MAX_BACKUP_BYTES,
+  MAX_PROFILES_PER_BACKUP,
+  mergeImportedProfiles,
+  parseProfileBackup,
+  type DuplicateStrategy,
+} from "../lib/profileBackup";
 import { DEFAULT_PROXY_MODEL, DEFAULT_PROXY_URL, DEFAULT_SYSTEM_PROMPT, fetchAvailableModels } from "../lib/tauriApi";
-import type { AiProvider, AppSettings } from "../types/chart";
+import type { AiProvider, AppSettings, Profile } from "../types/chart";
 
 interface SettingsModalProps {
   settings: AppSettings;
+  profiles?: Profile[];
+  onImportProfiles?: (next: Profile[]) => void;
   onClose: () => void;
   onSave: (next: AppSettings) => void;
 }
@@ -42,6 +53,8 @@ const PROVIDER_DEFAULTS: Record<
 
 export function SettingsModal({
   settings,
+  profiles = [],
+  onImportProfiles,
   onClose,
   onSave,
 }: SettingsModalProps) {
@@ -61,6 +74,45 @@ export function SettingsModal({
   const [pendingNote, setPendingNote] = useState("");
   const [knowledgeStatus, setKnowledgeStatus] = useState<string | null>(null);
   const [knowledgeUrl, setKnowledgeUrl] = useState("");
+  const [backupStatus, setBackupStatus] = useState<string | null>(null);
+  const [pendingImport, setPendingImport] = useState<Profile[] | null>(null);
+  const [duplicateCount, setDuplicateCount] = useState(0);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
+
+  const handleExportProfiles = () => {
+    const json = exportProfilesToJson(profiles);
+    const blob = new Blob([json], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `taibu-profiles-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupStatus(`Đã xuất ${profiles.length} hồ sơ.`);
+  };
+
+  const applyImport = (imported: Profile[], strategy: DuplicateStrategy) => {
+    if (!onImportProfiles) return;
+    const { merged, added, updated, skipped } = mergeImportedProfiles(
+      profiles,
+      imported,
+      strategy
+    );
+    if (merged.length > MAX_PROFILES_PER_BACKUP) {
+      setPendingImport(null);
+      setDuplicateCount(0);
+      setBackupStatus(
+        `Lỗi: Tổng số hồ sơ sau khi nhập (${merged.length}) vượt quá giới hạn ${MAX_PROFILES_PER_BACKUP}.`
+      );
+      return;
+    }
+    onImportProfiles(merged);
+    setPendingImport(null);
+    setDuplicateCount(0);
+    setBackupStatus(
+      `Đã nhập xong: thêm ${added}, cập nhật ${updated}, bỏ qua ${skipped}.`
+    );
+  };
   const [loadingKnowledgeUrl, setLoadingKnowledgeUrl] = useState(false);
   const [knowledgeUrlError, setKnowledgeUrlError] = useState<string | null>(null);
   const [availableModels, setAvailableModels] = useState<string[]>([]);
@@ -377,6 +429,104 @@ export function SettingsModal({
               <div className="mt-1 rounded bg-rose-50 px-2.5 py-1.5 text-[11px] text-rose-700">
                 {knowledgeUrlError}
               </div>
+            )}
+          </div>
+
+          <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <span className="text-xs font-medium text-stone-700">
+                Sao lưu hồ sơ ({profiles.length} hồ sơ)
+              </span>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={handleExportProfiles}
+                  className="rounded border border-stone-300 bg-white px-2.5 py-1 text-[11px] font-medium text-stone-700 hover:bg-stone-100"
+                >
+                  Xuất hồ sơ (.json)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => importInputRef.current?.click()}
+                  className="rounded border border-emerald-600 bg-white px-2.5 py-1 text-[11px] font-medium text-emerald-700 hover:bg-emerald-50"
+                >
+                  Nhập hồ sơ (.json)
+                </button>
+                <input
+                  ref={importInputRef}
+                  type="file"
+                  accept=".json,application/json"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    e.target.value = "";
+                    if (!file) return;
+                    if (file.size > MAX_BACKUP_BYTES) {
+                      setPendingImport(null);
+                      setBackupStatus("Lỗi: File sao lưu vượt quá giới hạn 2 MB.");
+                      return;
+                    }
+                    const text = await file.text();
+                    const res = parseProfileBackup(text);
+                    if (!res.ok) {
+                      setPendingImport(null);
+                      setBackupStatus(`Lỗi: ${res.error}`);
+                      return;
+                    }
+                    const dupes = findDuplicateIndices(profiles, res.data.profiles);
+                    if (dupes.size > 0) {
+                      setPendingImport(res.data.profiles);
+                      setDuplicateCount(dupes.size);
+                      setBackupStatus(null);
+                    } else {
+                      applyImport(res.data.profiles, "skip");
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            {pendingImport && (
+              <div className="mt-2 rounded border border-amber-300 bg-amber-50 p-2 text-[11px] text-amber-900">
+                <p className="mb-1.5 font-medium">
+                  Phát hiện {duplicateCount} hồ sơ trùng lặp. Bạn muốn xử lý thế nào?
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => applyImport(pendingImport, "skip")}
+                    className="rounded border border-amber-400 bg-white px-2 py-0.5 font-medium hover:bg-amber-100"
+                  >
+                    Bỏ qua trùng
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyImport(pendingImport, "overwrite")}
+                    className="rounded border border-amber-400 bg-white px-2 py-0.5 font-medium hover:bg-amber-100"
+                  >
+                    Ghi đè
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => applyImport(pendingImport, "keep-both")}
+                    className="rounded border border-amber-400 bg-white px-2 py-0.5 font-medium hover:bg-amber-100"
+                  >
+                    Giữ cả hai
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingImport(null);
+                      setDuplicateCount(0);
+                    }}
+                    className="rounded px-2 py-0.5 text-stone-600 hover:bg-amber-100"
+                  >
+                    Hủy
+                  </button>
+                </div>
+              </div>
+            )}
+            {backupStatus && (
+              <p className="mt-1.5 text-[11px] text-stone-600">{backupStatus}</p>
             )}
           </div>
 
