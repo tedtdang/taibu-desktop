@@ -42,3 +42,4 @@
 - `2026-12-14`: Thêm job `rust` (`ubuntu-latest` + `windows-latest`) vào `.github/workflows/deploy.yml` và cho `deploy` chờ `[verify, rust]`.
 - `2026-12-14`: Tách múi giờ `gmt?: string` thành trường riêng trên `Profile`, thêm `migrateProfile` (`src/lib/profileMigration.ts`, 7 test mới) và cập nhật `ProfileModal`.
 - `2026-12-14`: Thêm giới hạn lượt theo IP cho `cloudflare-worker/worker.js` (`env.RATE_LIMITER` + dự phòng bộ nhớ isolate `RATE_LIMIT_PER_10MIN=20/10p`, 16 test worker đạt).
+- `2026-12-15`: Gộp PR #3 (Antigravity, giới hạn lượt theo IP). Binding `RATE_LIMITER` chỉ khai báo được qua `wrangler` → bản dán qua Dashboard dùng bộ đếm trong bộ nhớ (20 lượt/10 phút/IP, cố gắng tối đa). Khi gộp: tắt giới hạn trong `env` dùng chung của test worker để các test không vô tình chia sẻ khóa `"unknown"` của bộ đếm cấp module. **Cần dán lại `worker.js` lên Cloudflare.** 241 test.

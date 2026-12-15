@@ -2,7 +2,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import worker, { createMemoryLimiter, DEFAULT_FALLBACK_MODELS, DEFAULT_GEMINI_FALLBACK_MODELS } from "./worker.js";
 
 const ORIGIN = "https://tedtdang.github.io";
-const env = { OPENROUTER_API_KEY: "or-key", GEMINI_API_KEY: "gm-key" };
+// Rate limiting is off in the shared env: the in-memory limiter is module-level, so requests
+// without CF-Connecting-IP would otherwise share the "unknown" key across every test.
+const env = { OPENROUTER_API_KEY: "or-key", GEMINI_API_KEY: "gm-key", RATE_LIMIT_PER_10MIN: "0" };
 
 function chat(body, origin = ORIGIN) {
   return new Request("https://proxy.example/chat/completions", {
