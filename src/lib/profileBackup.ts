@@ -5,6 +5,7 @@ export const BACKUP_VERSION = 1;
 export const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
 export const MAX_NAME_LENGTH = 100;
 export const MAX_NOTE_LENGTH = 500;
+export const MAX_PROFILES_PER_BACKUP = 500;
 
 export interface ProfileBackup {
   version: number;
@@ -52,10 +53,20 @@ function isValidBirth(b: unknown): b is BirthInput {
   const o = b as Record<string, unknown>;
   return (
     Number.isInteger(o.year) &&
+    (o.year as number) >= 1900 &&
+    (o.year as number) <= 2100 &&
     Number.isInteger(o.month) &&
+    (o.month as number) >= 1 &&
+    (o.month as number) <= 12 &&
     Number.isInteger(o.day) &&
+    (o.day as number) >= 1 &&
+    (o.day as number) <= 31 &&
     Number.isInteger(o.hour) &&
+    (o.hour as number) >= 0 &&
+    (o.hour as number) <= 23 &&
     Number.isInteger(o.minute) &&
+    (o.minute as number) >= 0 &&
+    (o.minute as number) <= 59 &&
     (o.gender === "male" || o.gender === "female") &&
     typeof o.isLunar === "boolean" &&
     typeof o.isLeapMonth === "boolean"
@@ -103,8 +114,15 @@ export function parseProfileBackup(
   if (!Array.isArray(obj.profiles)) {
     return { ok: false, error: "File sao lưu thiếu danh sách profiles." };
   }
+  if (obj.profiles.length > MAX_PROFILES_PER_BACKUP) {
+    return {
+      ok: false,
+      error: `File sao lưu vượt quá giới hạn ${MAX_PROFILES_PER_BACKUP} hồ sơ.`,
+    };
+  }
 
   const profiles: Profile[] = [];
+  const seenIds = new Set<string>();
   for (let i = 0; i < obj.profiles.length; i++) {
     const item = obj.profiles[i];
     if (!isValidProfile(item)) {
@@ -113,6 +131,13 @@ export function parseProfileBackup(
         error: `Hồ sơ thứ ${i + 1} trong file bị thiếu trường hoặc sai kiểu dữ liệu.`,
       };
     }
+    if (seenIds.has(item.id)) {
+      return {
+        ok: false,
+        error: `Phát hiện id hồ sơ bị trùng trong file: "${item.id}".`,
+      };
+    }
+    seenIds.add(item.id);
     profiles.push(migrateProfile(sanitizeProfile(item)));
   }
 

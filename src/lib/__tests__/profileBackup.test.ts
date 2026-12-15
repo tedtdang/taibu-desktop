@@ -7,6 +7,7 @@ import {
   MAX_BACKUP_BYTES,
   MAX_NAME_LENGTH,
   MAX_NOTE_LENGTH,
+  MAX_PROFILES_PER_BACKUP,
   mergeImportedProfiles,
   parseProfileBackup,
 } from "../profileBackup";
@@ -140,5 +141,73 @@ describe("profileBackup", () => {
     });
     const res = parseProfileBackup(raw);
     expect(res.ok).toBe(false);
+  });
+
+  it("báo lỗi khi birth ngoài khoảng hợp lệ", () => {
+    const badMonth = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], birth: { ...sampleProfiles[0].birth, month: 13 } }],
+      })
+    );
+    expect(badMonth.ok).toBe(false);
+
+    const badHour = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], birth: { ...sampleProfiles[0].birth, hour: 24 } }],
+      })
+    );
+    expect(badHour.ok).toBe(false);
+  });
+
+  it("báo lỗi khi vượt số lượng hồ sơ tối đa (500)", () => {
+    const tooMany = Array.from({ length: MAX_PROFILES_PER_BACKUP + 1 }, (_, i) => ({
+      ...sampleProfiles[0],
+      id: `p-${i}`,
+    }));
+    const res = parseProfileBackup(
+      JSON.stringify({ version: 1, exportedAt: "2026-12-15T00:00:00Z", profiles: tooMany })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("báo lỗi khi có id trùng trong cùng file nhập", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [sampleProfiles[0], { ...sampleProfiles[0], name: "Trùng ID" }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("chế độ Ghi đè cập nhật hồ sơ trùng và giữ id cũ", () => {
+    const updatedInput = [{ ...sampleProfiles[0], note: "Sài Gòn" }];
+    const res = mergeImportedProfiles(sampleProfiles, updatedInput, "overwrite");
+    expect(res.updated).toBe(1);
+    expect(res.merged).toHaveLength(1);
+    expect(res.merged[0].note).toBe("Sài Gòn");
+  });
+
+  it("chế độ Bỏ qua trùng giữ nguyên hồ sơ hiện có", () => {
+    const updatedInput = [{ ...sampleProfiles[0], note: "Sài Gòn" }];
+    const res = mergeImportedProfiles(sampleProfiles, updatedInput, "skip");
+    expect(res.skipped).toBe(1);
+    expect(res.merged).toHaveLength(1);
+    expect(res.merged[0].note).toBe("Hà Nội");
+  });
+
+  it("chấp nhận mảng profiles rỗng hợp lệ", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({ version: 1, exportedAt: "2026-12-15T00:00:00Z", profiles: [] })
+    );
+    expect(res.ok).toBe(true);
+    if (res.ok) {
+      expect(res.data.profiles).toEqual([]);
+    }
   });
 });
