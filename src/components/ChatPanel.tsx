@@ -1,17 +1,22 @@
-import { Send, Sparkles, Trash2, AlertCircle, Settings } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, Send, Sparkles, Trash2, AlertCircle, Settings } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { evaluateAiOutput } from "../engine/aiOutputEval";
+import { buildChartFacts } from "../engine/chartFacts";
+import { selectDisplayFindings } from "../engine/evalDisplay";
 import { PALACE_NAMES, palaceDisplayPrompt } from "../engine/palacePrompt";
 import { buildSystemPrompt } from "../engine/promptBuilder";
 import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
-import type { AppSettings, ChatMessage } from "../types/chart";
+import type { AppSettings, BaziChart, ChatMessage, ZiweiChart } from "../types/chart";
 
 interface ChatPanelProps {
   profileName: string;
   chartContext: string;
   dynamicKnowledge: string;
+  baziChart?: BaziChart | null;
+  ziweiChart?: ZiweiChart | null;
   settings: AppSettings;
   messages: ChatMessage[];
   onMessagesChange: (next: ChatMessage[]) => void;
@@ -35,6 +40,8 @@ export function ChatPanel({
   profileName,
   chartContext,
   dynamicKnowledge,
+  baziChart,
+  ziweiChart,
   settings,
   messages,
   onMessagesChange,
@@ -44,6 +51,7 @@ export function ChatPanel({
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [expandedEvalIds, setExpandedEvalIds] = useState<Record<string, boolean>>({});
   const bottomRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -105,6 +113,22 @@ export function ChatPanel({
         onMessagesChange(currentMessages);
       },
       onDone: () => {
+        if (baziChart && ziweiChart && acc.trim()) {
+          try {
+            const clean = cleanAiMarkdown(acc);
+            const facts = buildChartFacts(baziChart, ziweiChart);
+            const evalRes = evaluateAiOutput(clean, { bazi: baziChart, ziwei: ziweiChart, facts });
+            const displayFindings = selectDisplayFindings(evalRes.findings);
+            if (displayFindings.length > 0) {
+              onMessagesChange([
+                ...historyWithUser,
+                { ...assistantMsg, content: acc, evalFindings: displayFindings },
+              ]);
+            }
+          } catch (err) {
+            console.warn("evaluateAiOutput failed", err);
+          }
+        }
         setIsStreaming(false);
       },
       onError: (errMsg) => {
@@ -216,11 +240,49 @@ export function ChatPanel({
               {m.role === "user" ? (
                 <div>{m.content}</div>
               ) : (
-                <div className="prose prose-xs max-w-none prose-headings:text-stone-900 prose-strong:text-stone-900">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {cleanAiMarkdown(m.content) || (isStreaming ? "Đang luận giải..." : "")}
-                  </ReactMarkdown>
-                </div>
+                <>
+                  <div className="prose prose-xs max-w-none prose-headings:text-stone-900 prose-strong:text-stone-900">
+                    <ReactMarkdown remarkPlugins={[remarkGfm]}>
+                      {cleanAiMarkdown(m.content) || (isStreaming ? "Đang luận giải..." : "")}
+                    </ReactMarkdown>
+                  </div>
+                  {!isStreaming && m.evalFindings && m.evalFindings.length > 0 && (
+                    <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-900 print:hidden">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setExpandedEvalIds((prev) => ({
+                            ...prev,
+                            [m.id]: !prev[m.id],
+                          }))
+                        }
+                        className="flex w-full items-center justify-between gap-1.5 text-left font-medium"
+                      >
+                        <span className="flex items-center gap-1.5">
+                          <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-amber-600" />
+                          <span>
+                            Có thể chưa khớp dữ liệu lá số: {m.evalFindings[0].message}
+                            {m.evalFindings.length > 1
+                              ? ` (+${m.evalFindings.length - 1})`
+                              : ""}
+                          </span>
+                        </span>
+                        {expandedEvalIds[m.id] ? (
+                          <ChevronUp className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+                        ) : (
+                          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-amber-700" />
+                        )}
+                      </button>
+                      {expandedEvalIds[m.id] && (
+                        <ul className="mt-1.5 list-disc space-y-1 border-t border-amber-200/80 pl-4 pt-1.5 text-[11px] text-amber-900">
+                          {m.evalFindings.map((f, idx) => (
+                            <li key={idx}>{f.message}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                </>
               )}
             </div>
           ))

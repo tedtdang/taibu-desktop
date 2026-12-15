@@ -30,7 +30,7 @@
 - [x] `[A]` Proxy hỗ trợ Gemini mặc định + tự dự phòng OpenRouter (ADR-007, đã lên `main`).
 - [x] `[A]` Triển khai worker mới lên Cloudflare + thêm secret `GEMINI_API_KEY`, rồi gộp nhánh `gemini-default` (đổi model mặc định của app).
 - [ ] `[A]` Giới hạn lượt theo IP trong worker trước khi bật thanh toán cho khóa Gemini.
-- [ ] `[B]` Hiển thị cảnh báo `evaluateAiOutput` (sai trụ, sai TPTC, Vượng/Nhược ngược Facts) ngay dưới câu trả lời trong `ChatPanel`.
+- [x] `[B]` Hiển thị cảnh báo `evaluateAiOutput` (sai trụ, sai TPTC, Vượng/Nhược ngược Facts) ngay dưới câu trả lời trong `ChatPanel`.
 
 ## P5 — UX & Phát hành
 - [x] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
