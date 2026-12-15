@@ -33,13 +33,34 @@ jobs:
         with:
           path: dist
 
+  rust:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev libsoup-3.0-dev libjavascriptcoregtk-4.1-dev
+      - if: runner.os == 'Linux'
+        run: mkdir -p dist
+      - if: runner.os == 'Windows'
+        run: New-Item -ItemType Directory -Force dist
+      - run: cargo test --manifest-path src-tauri/Cargo.toml
+      - if: runner.os == 'Windows'
+        run: cargo test --manifest-path src-tauri/Cargo.toml -- --include-ignored
+
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    needs: verify
+    needs: [verify, rust]
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
