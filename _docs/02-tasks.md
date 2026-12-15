@@ -34,7 +34,7 @@
 
 ## P5 — UX & Phát hành
 - [x] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
-- [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions.
+- [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions (đã có `.github/workflows/release.yml` build NSIS chưa ký + `scripts/bump-version.mjs`; phần ký số vẫn chờ chứng chỉ `WINDOWS_CERTIFICATE`).
 
 ## P6 — Phát hiện từ bộ eval (2026-12-12)
 - [x] `[A]` Thập Thần Đại Vận sai với Nhật chủ Âm (Ất/Đinh/Kỷ/Tân/Quý) — 105/382 mục, đã gửi sai vào ngữ cảnh AI. Sửa bằng `LunarUtil.SHI_SHEN`, thêm bất biến đối chiếu Ngũ Hành/Âm Dương độc lập.
