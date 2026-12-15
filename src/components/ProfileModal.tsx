@@ -51,9 +51,8 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
   const [isLeapMonth, setIsLeapMonth] = useState(
     initial?.birth.isLeapMonth ?? false
   );
-  const [gmt, setGmt] = useState(
-    initial?.note && initial.note.startsWith("GMT") ? initial.note : "GMT+7"
-  );
+  const [gmt, setGmt] = useState(initial?.gmt ?? "GMT+7");
+  const [note, setNote] = useState(initial?.note ?? "");
   const [formError, setFormError] = useState<string | null>(null);
 
   const leapMonthOfYear = useMemo(() => {
@@ -95,7 +94,8 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
         isLunar,
         isLeapMonth: isLunar ? isLeapMonth : false,
       },
-      note: gmt,
+      gmt,
+      note: note.trim() || undefined,
       createdAt: initial?.createdAt ?? new Date().toISOString(),
     });
   };
@@ -276,6 +276,19 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-stone-700">
+              Ghi chú
+            </label>
+            <input
+              type="text"
+              value={note}
+              onChange={(e) => setNote(e.target.value)}
+              placeholder="Ví dụ: Sinh tại Hà Nội"
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            />
           </div>
 
           <div className="flex justify-end gap-2 pt-2">

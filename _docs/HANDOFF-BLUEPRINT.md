@@ -28,7 +28,7 @@
 
 ```mermaid
 flowchart TD
-    IN["BirthInput (date, hour, minute, gender, isLunar, isLeapMonth, GMT note)"] --> L1
+    IN["BirthInput (date, hour, minute, gender, isLunar, isLeapMonth)"] --> L1
     subgraph L1["L1. Deterministic Engine"]
         BZ["src/engine/bazi.ts (lunar-javascript, Tiết Khí, sect=1)"]
         ZW["src/engine/ziwei.ts (iztro, Âm lịch, Tuần/Triệt, Thái Tuế)"]
@@ -91,7 +91,7 @@ flowchart TD
 - `src/engine/__tests__/engines.test.ts` — 9 Vitest tests (golden charts, Lập Xuân vs Tết boundary, 23:30 rollover, leap month validation, weighted elements, real Đại Vận Ten God, 12-palace TPTC, `outputLinter`).
 - `src/lib/tauriApi.ts` — Dual-mode API bridge (Tauri `invoke` vs Web `localStorage` + `fetch()` SSE). Handles `DEFAULT_PROXY_URL`, `isBuiltInProxy()`, `loadDynamicKnowledge()`, `fetchAvailableModels()` (sorts Gemini `flash`/`pro` first and OpenRouter `:free` first), `streamAiChat()`.
 - `src/components/Sidebar.tsx` — Profile list, search, edit/delete (`print:hidden`).
-- `src/components/ProfileModal.tsx` — Create/edit profile form with solar/lunar toggle, leap-month helper hint & validation, local birth hour/minute, GMT dropdown (`GMT-12`..`GMT+14`, stored in `profile.note`).
+- `src/components/ProfileModal.tsx` — Create/edit profile form with solar/lunar toggle, leap-month helper hint & validation, local birth hour/minute, GMT dropdown (`GMT-12`..`GMT+14`, stored in `profile.gmt`), and free-text `profile.note` (migrated from legacy notes via `src/lib/profileMigration.ts`).
 - `src/components/ZiweiBoard.tsx` — Traditional 4×4 12-palace grid with center Thiên Bàn, **3-column sub-star layout** (left: good, center: neutral, right: bad), `TUẦN`/`TRIỆT` badges, target year input.
 - `src/components/BaziBoard.tsx` — 4-pillar board, Tàng Can, Thập Thần, Nạp Âm, Five Elements bars, Đại Vận strip.
 - `src/components/ChatPanel.tsx` — Streaming Markdown chat, quick prompts, injects `systemPrompt + CLASSIC_KNOWLEDGE_PROMPT + public/knowledge.md + customKnowledge + chartContext`, applies `lintAiOutput` (`print:hidden`).
@@ -181,7 +181,7 @@ Current verified baseline (tip of `main`):
    - Split `src/engine/knowledgeBase.ts` / `public/knowledge.md` into structured YAML-front-matter rule files compiled into `knowledge.bundle.json` (with `ruleMatcher` filtering only relevant rules per chart to save tokens).
    - ~~Move desktop API key storage from plain-text `settings.json` to OS keychain.~~ (Done: `src-tauri/src/storage.rs` via `keyring` v3 on Windows/macOS only; other platforms keep the key in `settings.json` because keyring v3 falls back to a non-persistent mock store)
    - Add per-IP rate limiting (e.g., Cloudflare Rate Limiting rule) on `taibu-proxy`.
-   - Separate `gmt` into a dedicated field on `BirthInput` instead of reusing `profile.note`.
+   - ~~Separate `gmt` into a dedicated field on `BirthInput` instead of reusing `profile.note`.~~ (Done: `Profile.gmt` + `src/lib/profileMigration.ts`)
    - ~~Add token budget / rolling summary for long AI chat histories.~~ (Done: `src/engine/chatBudget.ts`)
 
 ---

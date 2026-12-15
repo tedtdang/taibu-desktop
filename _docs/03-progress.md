@@ -40,3 +40,4 @@
 - `2026-12-14`: Kiểm chứng lưu/đọc/xóa API key qua Windows Credential Manager thật bằng test `windows_credential_manager_roundtrip_and_delete` (`cargo test -- --include-ignored`: 9/9 đạt).
 - `2026-12-14`: Khi gộp `keychain-windows-test`: sửa test chỉ chạy trên Linux/macOS còn gọi `KeyringSecretStore` kiểu cũ (lỗi biên dịch ngoài Windows — Antigravity chạy trên Windows nên không thấy). Lưu ý cho sau này: test có `cfg` theo nền tảng cần được biên dịch trên cả Windows lẫn Linux trước khi gộp.
 - `2026-12-14`: Thêm job `rust` (`ubuntu-latest` + `windows-latest`) vào `.github/workflows/deploy.yml` và cho `deploy` chờ `[verify, rust]`.
+- `2026-12-14`: Tách múi giờ `gmt?: string` thành trường riêng trên `Profile`, thêm `migrateProfile` (`src/lib/profileMigration.ts`, 7 test mới) và cập nhật `ProfileModal`.
