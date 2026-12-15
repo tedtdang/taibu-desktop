@@ -143,4 +143,5 @@ export interface ChatMessage {
   apiContent?: string;
   createdAt: string;
   evalFindings?: AiEvalFinding[];
+  servedBy?: string;
 }

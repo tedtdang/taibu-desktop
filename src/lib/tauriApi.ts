@@ -182,6 +182,7 @@ export async function fetchAvailableModels(params: {
 }
 
 type AiStreamEvent =
+  | { event: "model"; data: string }
   | { event: "chunk"; data: string }
   | { event: "done" }
   | { event: "error"; data: string };
@@ -214,6 +215,7 @@ export async function streamAiChat(params: {
   settings: AppSettings;
   systemPrompt: string;
   messages: Array<{ role: "user" | "assistant"; content: string }>;
+  onModel?: (model: string) => void;
   onChunk: (text: string) => void;
   onDone: () => void;
   onError: (err: string) => void;
@@ -287,6 +289,10 @@ export async function streamAiChat(params: {
         return;
       }
 
+      const servedModel =
+        resp.headers.get("X-Taibu-Model")?.trim() || params.settings.model.trim();
+      if (servedModel) params.onModel?.(servedModel);
+
       const reader = resp.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
@@ -312,7 +318,9 @@ export async function streamAiChat(params: {
 
   const channel = new Channel<AiStreamEvent>();
   channel.onmessage = (msg) => {
-    if (msg.event === "chunk") {
+    if (msg.event === "model") {
+      params.onModel?.(msg.data);
+    } else if (msg.event === "chunk") {
       params.onChunk(msg.data);
     } else if (msg.event === "done") {
       params.onDone();
