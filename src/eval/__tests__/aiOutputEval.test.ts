@@ -225,6 +225,21 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       expect(run("Nhật chủ vượng nên cần tiết chế.", "case-060")).toEqual([
         "STRENGTH_CONTRADICTION",
       ]);
+      expect(run("Nhật chủ rất mạnh nên cần tiết chế.", "case-060")).toEqual([
+        "STRENGTH_CONTRADICTION",
+      ]);
+      expect(run("Nhật chủ sinh vào tiết Kinh Trập, rất vượng.", "case-060")).toEqual([
+        "STRENGTH_CONTRADICTION",
+      ]);
+    });
+
+    it("subClaimRe vẫn bắt lỗi khi nêu cung owner nhưng sao không nằm ở owner", () => {
+      expect(
+        run(
+          "Cung Huynh Đệ có Cự Môn [F.ZW.TPTC.Tý]; đối cung là Nô Bộc (Ngọ) có Thiên Phủ [F.ZW.TPTC.Ngọ].",
+          "case-053"
+        )
+      ).toEqual(["TPTC_VIOLATION"]);
     });
 
     it("Gemini case-008: 'từ Quan Lộc (Thái Dương Hóa Quyền …)' là Tứ Hóa gốc, không phải Phi Hóa", () => {
