@@ -35,8 +35,8 @@
 ## P5 — UX & Phát hành
 - [x] `[B]` Thêm hiển thị phiên bản engine & tri thức vào footer bản in PDF.
 - [x] `[B]` Xuất/nhập hồ sơ người dùng (`src/lib/profileBackup.ts`, JSON backup v1, PR #8).
-- [ ] `[B]` Dùng chung hằng số `MIN_BIRTH_YEAR`/`MAX_BIRTH_YEAR` giữa `ProfileModal.tsx` và `profileBackup.ts`.
-- [ ] `[B]` Kiểm tra giới hạn độ dài và định dạng ngày của `gmt`, `createdAt`, `exportedAt` khi nhập backup.
+- [x] `[B]` Dùng chung hằng số `MIN_BIRTH_YEAR`/`MAX_BIRTH_YEAR` giữa `ProfileModal.tsx` và `profileBackup.ts` (PR #11).
+- [x] `[B]` Kiểm tra giới hạn độ dài và định dạng ngày của `gmt`, `createdAt`, `exportedAt` khi nhập backup (PR #11).
 - [ ] `[A]` Ký số bản Windows `.exe` qua GitHub Actions (đã có `.github/workflows/release.yml` build NSIS chưa ký + `scripts/bump-version.mjs`; phần ký số vẫn chờ chứng chỉ `WINDOWS_CERTIFICATE`).
 
 ## P6 — Phát hiện từ bộ eval (2026-12-12)
