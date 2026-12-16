@@ -219,6 +219,9 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       expect(
         run("Mộc khí đương lệnh khiến Nhật chủ bị hao tán mạnh.", "case-060")
       ).toEqual([]);
+      expect(
+        run("Nhật chủ Tân Kim, sinh tháng Mão, Hỏa rất vượng.", "case-060")
+      ).toEqual([]);
     });
 
     it("vẫn bắt STRENGTH_CONTRADICTION khi nói Nhật chủ vượng trái với Nhược", () => {
@@ -228,7 +231,7 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       expect(run("Nhật chủ rất mạnh nên cần tiết chế.", "case-060")).toEqual([
         "STRENGTH_CONTRADICTION",
       ]);
-      expect(run("Nhật chủ sinh vào tiết Kinh Trập, rất vượng.", "case-060")).toEqual([
+      expect(run("Nhật chủ Tân Kim rất vượng.", "case-060")).toEqual([
         "STRENGTH_CONTRADICTION",
       ]);
     });

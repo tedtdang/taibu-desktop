@@ -428,7 +428,7 @@ export function evaluateAiOutput(
   const label = facts.bazi.strengthLabel;
   if (label !== "Trung bình") {
     const claims: Array<{ index: number; length: number; word: string }> = [];
-    const dmRe = /nhật chủ((?:[,\s]+[\p{L}()]+){0,7}?)\s+(vượng|nhược|cường|yếu|mạnh)(?![\p{L}/])/giu;
+    const dmRe = /nhật chủ((?:\s+[\p{L}()]+){0,3}?)\s+(vượng|nhược|cường|yếu|mạnh)(?![\p{L}/])/giu;
     for (const m of text.matchAll(dmRe)) {
       if (/(?<![\p{L}])(?:không|chẳng|chưa|bất|quá|khi|nếu|bị|hao|tán|khắc|chế|tổn)(?![\p{L}])/iu.test(m[1] ?? "")) continue;
       if (/^\s*(?:lên|hơn|thêm|dần|ra)(?![\p{L}])/iu.test(text.slice(m.index + m[0].length))) continue;
