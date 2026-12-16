@@ -11,7 +11,7 @@ const charts: Record<string, EvalChart> = {};
 
 beforeAll(() => {
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
-  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-008", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-048"]) {
+  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-008", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-048", "case-053", "case-060"]) {
     charts[id] = computeEvalChart(EVAL_CASES.find((c) => c.id === id)!);
   }
   vi.useRealTimers();
@@ -203,6 +203,28 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
         "Trên lá số Tử Vi, cung Tật Ách tại Tuất có Thái Dương (Bất) [F.ZW.TPTC.Tuất] chiếu về Phụ Mẫu (Thái Âm Hãm) và tam hợp có Cự Môn [Quyền] [F.ZW.TPTC.Tuất], cần chú ý thêm về thị lực";
       expect(run(line, "case-002")).toEqual([]);
       expect(run("Tật Ách và tam hợp có Thiên Phủ [F.ZW.TPTC.Tuất]", "case-002")).toEqual(["TPTC_VIOLATION"]);
+    });
+
+    it("case-053: 'đối cung là Nô Bộc (Ngọ) có Hỏa Tinh, Thiên Cơ Hóa Khoa [F.ZW.TPTC.Ngọ]' không báo sai", () => {
+      const line =
+        "Cung Huynh Đệ có Cự Môn Hóa Kỵ ngộ Tuần tại Tý [F.ZW.TPTC.Tý]; đối cung là Nô Bộc (Ngọ) có Hỏa Tinh, Thiên Cơ Hóa Khoa [F.ZW.TPTC.Ngọ].";
+      expect(run(line, "case-053")).toEqual([]);
+    });
+
+    it("subClaimRe vẫn bắt lỗi khi không nêu tên cung owner trong đoạn đối cung", () => {
+      expect(run("đối cung có Hỏa Tinh [F.ZW.TPTC.Ngọ]", "case-053")).toEqual(["TPTC_VIOLATION"]);
+    });
+
+    it("case-060: 'khiến Nhật chủ bị hao tán mạnh' không báo sai STRENGTH_CONTRADICTION", () => {
+      expect(
+        run("Mộc khí đương lệnh khiến Nhật chủ bị hao tán mạnh.", "case-060")
+      ).toEqual([]);
+    });
+
+    it("vẫn bắt STRENGTH_CONTRADICTION khi nói Nhật chủ vượng trái với Nhược", () => {
+      expect(run("Nhật chủ vượng nên cần tiết chế.", "case-060")).toEqual([
+        "STRENGTH_CONTRADICTION",
+      ]);
     });
 
     it("Gemini case-008: 'từ Quan Lộc (Thái Dương Hóa Quyền …)' là Tứ Hóa gốc, không phải Phi Hóa", () => {
