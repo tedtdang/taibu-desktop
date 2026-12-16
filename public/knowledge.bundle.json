@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "ruleCount": 50,
+  "ruleCount": 46,
   "rules": [
     {
       "id": "bz.nguyen-ly.dai-van-luu-nien",
@@ -400,24 +400,6 @@
       "body": "[Nam Phái] Thất Sát tọa Mệnh: Tướng tinh chủ quyết liệt, độc lập, dám nghĩ dám làm, thẳng thắn và chịu được áp lực cạnh tranh lớn."
     },
     {
-      "id": "zw.star.that-sat.menh.ham",
-      "system": "tuvi",
-      "status": "draft",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thất Sát"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thất Sát hãm tại Mệnh: Dễ nóng vội, thăng trầm mạnh hoặc đơn độc; khi gặp Sát tinh cần rèn sự kiên nhẫn và tính toán rủi ro kỹ trước khi hành động."
-    },
-    {
       "id": "zw.star.that-sat.menh.sang",
       "system": "tuvi",
       "status": "draft",
@@ -612,24 +594,6 @@
       "body": "[Nam Phái] Thiên Phủ tọa Mệnh: Tài khố chủ điềm đạm, cẩn trọng, giỏi giữ gìn, bảo toàn nguồn lực và có tinh thần che chở cho người xung quanh."
     },
     {
-      "id": "zw.star.thien-phu.menh.ham",
-      "system": "tuvi",
-      "status": "draft",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Phủ"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Phủ hãm tại Mệnh: Dễ bảo thủ, lo xa quá mức; khi gặp Địa Không, Địa Kiếp hoặc Tuần, Triệt án ngữ cần đề phòng hao hụt kho lộc và chủ động đổi mới."
-    },
-    {
       "id": "zw.star.thien-phu.menh.sang",
       "system": "tuvi",
       "status": "draft",
@@ -718,24 +682,6 @@
       "body": "[Nam Phái] Tử Vi tọa Mệnh: Đế tinh chủ tôn quý, tự trọng, có khí chất lãnh đạo, thích làm chủ và có khả năng bao quát. Độc thủ không có Tả Phụ, Hữu Bật dễ mang tính cô độc, tự gánh vác."
     },
     {
-      "id": "zw.star.tu-vi.menh.ham",
-      "system": "tuvi",
-      "status": "draft",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Tử Vi"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Tử Vi hãm tại Mệnh: Dễ cố chấp, áp lực trách nhiệm cao hoặc thiếu lực nâng đỡ. Khi gặp Địa Không, Địa Kiếp, Kình Dương, Đà La cần tiết chế cái tôi và tránh quyết định đơn độc."
-    },
-    {
       "id": "zw.star.tu-vi.menh.sang",
       "system": "tuvi",
       "status": "draft",
@@ -769,24 +715,6 @@
         ]
       },
       "body": "[Nam Phái] Vũ Khúc tọa Mệnh: Tài tinh thuộc Kim chủ quyết đoán, thực tế, kiên nghị, làm việc có nguyên tắc và trọng chữ tín."
-    },
-    {
-      "id": "zw.star.vu-khuc.menh.ham",
-      "system": "tuvi",
-      "status": "draft",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Vũ Khúc"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Vũ Khúc hãm tại Mệnh: Dễ cứng nhắc, cô độc, trắc trở tình cảm hoặc áp lực tiền bạc; khi gặp Cô Thần, Quả Tú hay Sát tinh càng cần mềm dẻo trong giao tiếp."
     },
     {
       "id": "zw.star.vu-khuc.menh.sang",
