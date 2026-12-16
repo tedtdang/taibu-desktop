@@ -1,4 +1,5 @@
 import type { BirthInput, Profile } from "../types/chart";
+import { MAX_BIRTH_YEAR, MIN_BIRTH_YEAR } from "./birthLimits";
 import { migrateProfile } from "./profileMigration";
 
 export const BACKUP_VERSION = 1;
@@ -7,8 +8,7 @@ export const MAX_NAME_LENGTH = 100;
 export const MAX_NOTE_LENGTH = 500;
 export const MAX_META_LENGTH = 100;
 export const MAX_PROFILES_PER_BACKUP = 500;
-export const MIN_BIRTH_YEAR = 1900;
-export const MAX_BIRTH_YEAR = 2100;
+export { MAX_BIRTH_YEAR, MIN_BIRTH_YEAR };
 
 export interface ProfileBackup {
   version: number;
@@ -89,13 +89,39 @@ function isValidBirth(b: unknown): b is BirthInput {
   return o.isLunar ? day <= 30 : day <= daysInSolarMonth(year, month);
 }
 
+const GMT_FORMAT_RE = /^GMT([+-])(\d{1,2})$/;
+
+function isValidGmt(gmt: string): boolean {
+  const m = gmt.match(GMT_FORMAT_RE);
+  if (!m) return false;
+  const n = Number(m[2]);
+  if (!Number.isInteger(n)) return false;
+  return m[1] === "-" ? n >= 1 && n <= 12 : n >= 0 && n <= 14;
+}
+
+function isValidIsoDate(value: string): boolean {
+  return !Number.isNaN(Date.parse(value));
+}
+
 function isValidProfile(p: unknown): p is Profile {
   if (!p || typeof p !== "object") return false;
   const o = p as Record<string, unknown>;
   if (typeof o.id !== "string" || !o.id.trim() || o.id.length > MAX_META_LENGTH) return false;
   if (typeof o.name !== "string" || !o.name.trim() || o.name.trim().length > MAX_NAME_LENGTH) return false;
-  if (typeof o.createdAt !== "string" || !o.createdAt.trim() || o.createdAt.length > MAX_META_LENGTH) return false;
-  if (o.gmt !== undefined && (typeof o.gmt !== "string" || o.gmt.length > MAX_META_LENGTH)) return false;
+  if (
+    typeof o.createdAt !== "string" ||
+    !o.createdAt.trim() ||
+    o.createdAt.length > MAX_META_LENGTH ||
+    !isValidIsoDate(o.createdAt)
+  ) {
+    return false;
+  }
+  if (
+    o.gmt !== undefined &&
+    (typeof o.gmt !== "string" || o.gmt.length > MAX_META_LENGTH || !isValidGmt(o.gmt))
+  ) {
+    return false;
+  }
   if (o.note !== undefined && (typeof o.note !== "string" || o.note.length > MAX_NOTE_LENGTH)) return false;
   return isValidBirth(o.birth);
 }
@@ -127,7 +153,8 @@ export function parseProfileBackup(
   if (
     typeof obj.exportedAt !== "string" ||
     !obj.exportedAt.trim() ||
-    obj.exportedAt.length > MAX_META_LENGTH
+    obj.exportedAt.length > MAX_META_LENGTH ||
+    !isValidIsoDate(obj.exportedAt)
   ) {
     return { ok: false, error: "File sao lưu thiếu trường exportedAt hợp lệ." };
   }
