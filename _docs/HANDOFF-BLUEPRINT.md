@@ -91,7 +91,7 @@ flowchart TD
 - `scripts/eval/crosscheck_sxtwl.py` — independent cross-check of goldens vs `sxtwl` (60/60). `scripts/eval/live-ai.eval.ts` + `vitest.live.config.ts` — live model eval (`npm run eval:ai`).
 - `src/engine/__tests__/engines.test.ts` — 9 Vitest tests (golden charts, Lập Xuân vs Tết boundary, 23:30 rollover, leap month validation, weighted elements, real Đại Vận Ten God, 12-palace TPTC, `outputLinter`).
 - `src/lib/tauriApi.ts` — Dual-mode API bridge (Tauri `invoke` vs Web `localStorage` + `fetch()` SSE). Handles `DEFAULT_PROXY_URL`, `isBuiltInProxy()`, `loadDynamicKnowledge()`, `fetchAvailableModels()` (sorts Gemini `flash`/`pro` first and OpenRouter `:free` first), `streamAiChat()` (reads `X-Taibu-Model` header / Rust `Model` event).
-- `src/lib/profileBackup.ts` — JSON v1 profile export/import with schema/date validation and duplicate handling (281 frontend tests total).
+- `src/lib/profileBackup.ts` — JSON v1 profile export/import with schema/date validation and duplicate handling.
 - `src/lib/modelNames.ts` — `formatModelName()` mapping model IDs to friendly Vietnamese labels for `ChatPanel`.
 - `src/components/Sidebar.tsx` — Profile list, search, edit/delete (`print:hidden`).
 - `src/components/ProfileModal.tsx` — Create/edit profile form with solar/lunar toggle, leap-month helper hint & validation, local birth hour/minute, GMT dropdown (`GMT-12`..`GMT+14`, stored in `profile.gmt`), and free-text `profile.note` (migrated from legacy notes via `src/lib/profileMigration.ts`).
