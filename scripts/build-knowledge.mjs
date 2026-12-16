@@ -17,6 +17,8 @@ const LATEX_RE = /\$[^$]+\$|\\[a-zA-Z]+/;
 const BRANCH_WORD_RE =
   /(?<![\p{L}\p{N}])(Tý|Sửu|Dần|Mão|Thìn|Tỵ|Ngọ|Mùi|Thân|Dậu|Tuất|Hợi)(?![\p{L}\p{N}])/u;
 const MAX_BODY_CHARS = 600;
+// Verified against iztro across all 12 branches: these 4 major stars never have "Hãm" brightness.
+const STARS_WITHOUT_HAM = new Set(["Tử Vi", "Thiên Phủ", "Thất Sát", "Vũ Khúc"]);
 
 function stripQuotes(s) {
   const t = s.trim();
@@ -203,6 +205,16 @@ export function validateRules(rules, validNames) {
           }
         }
       }
+    }
+    if (
+      rule.id.startsWith("zw.star.") &&
+      rule.when?.stars?.length &&
+      rule.when?.brightness?.includes("Hãm") &&
+      rule.when.stars.every((s) => STARS_WITHOUT_HAM.has(s))
+    ) {
+      throw new Error(
+        `${label}: Quy tắc "${rule.id}" dùng điều kiện Hãm nhưng sao [${rule.when.stars.join(", ")}] không bao giờ Hãm trong iztro`
+      );
     }
   }
 }

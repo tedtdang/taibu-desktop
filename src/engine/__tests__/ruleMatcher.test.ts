@@ -26,7 +26,7 @@ describe("knowledge bundle & validation", () => {
   it("public/knowledge.bundle.json khớp với kết quả build lại từ knowledge/rules/", () => {
     const rebuilt = buildKnowledgeBundle(ROOT);
     expect(committedBundle).toEqual(rebuilt);
-    expect(rebuilt.ruleCount).toBe(50);
+    expect(rebuilt.ruleCount).toBe(46);
   });
 
   it("bắt lỗi id trùng, khóa when lạ, tên sao/cung sai, chữ Hán và nội dung quá dài", () => {
@@ -70,6 +70,12 @@ describe("knowledge bundle & validation", () => {
       "bright.md"
     );
     expect(() => validateRules([badBrightness], validNames)).toThrow(/BRIGHTNESS_VI/);
+
+    const deadHam = parseRuleMarkdown(
+      `---\nid: zw.star.tu-vi.dead-ham\nsystem: tuvi\nstatus: draft\npriority: 10\nwhen:\n  stars: [Tử Vi]\n  brightness: [Hãm]\n---\nOk`,
+      "dead-ham.md"
+    );
+    expect(() => validateRules([deadHam], validNames)).toThrow(/không bao giờ Hãm/);
   });
 });
 
