@@ -344,6 +344,63 @@ describe("profileBackup", () => {
     );
     expect(res.ok).toBe(false);
   });
+
+  it("từ chối gmt quá dài", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], gmt: "GMT+7" + " ".repeat(MAX_META_LENGTH) }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("từ chối gmt sai định dạng", () => {
+    for (const badGmt of ["UTC+7", "GMT+15", "GMT-13", "GMT+7.5"]) {
+      const res = parseProfileBackup(
+        JSON.stringify({
+          version: 1,
+          exportedAt: "2026-12-15T00:00:00Z",
+          profiles: [{ ...sampleProfiles[0], gmt: badGmt }],
+        })
+      );
+      expect(res.ok).toBe(false);
+    }
+  });
+
+  it("từ chối createdAt không phải ngày hợp lệ", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z",
+        profiles: [{ ...sampleProfiles[0], createdAt: "not-a-date" }],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("từ chối exportedAt không phải ngày hợp lệ", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "not-a-date",
+        profiles: [sampleProfiles[0]],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
+
+  it("từ chối exportedAt quá dài", () => {
+    const res = parseProfileBackup(
+      JSON.stringify({
+        version: 1,
+        exportedAt: "2026-12-15T00:00:00Z" + " ".repeat(MAX_META_LENGTH),
+        profiles: [sampleProfiles[0]],
+      })
+    );
+    expect(res.ok).toBe(false);
+  });
 });
 
 afterEach(() => {

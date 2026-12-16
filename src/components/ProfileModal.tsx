@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { LunarYear } from "lunar-javascript";
 import { useMemo, useState, type FormEvent } from "react";
+import { MAX_BIRTH_YEAR, MIN_BIRTH_YEAR } from "../lib/birthLimits";
 import type { Gender, Profile } from "../types/chart";
 
 interface ProfileModalProps {
@@ -57,7 +58,7 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
 
   const leapMonthOfYear = useMemo(() => {
     const y = Number(year);
-    if (!Number.isFinite(y) || y < 1900 || y > 2100) return 0;
+    if (!Number.isFinite(y) || y < MIN_BIRTH_YEAR || y > MAX_BIRTH_YEAR) return 0;
     try {
       return LunarYear.fromYear(y).getLeapMonth();
     } catch {
@@ -195,8 +196,8 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
               </label>
               <input
                 type="number"
-                min={1900}
-                max={2100}
+                min={MIN_BIRTH_YEAR}
+                max={MAX_BIRTH_YEAR}
                 required
                 value={year}
                 onChange={(e) => setYear(Number(e.target.value))}
