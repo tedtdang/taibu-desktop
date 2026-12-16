@@ -273,7 +273,12 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
       const owner = branchPalace.get(sub[3]);
       const t = facts.ziwei.tptcByPalace.find((x) => x.palaceName === owner);
       if (!owner || !t) continue;
-      const group = /tam hợp/iu.test(sub[1]) ? t.tamHop.map((p) => p.name) : [t.xungChieu?.name ?? ""];
+      const namesOwner = [...sub[2].matchAll(palaceRe)].some((m) => canonical(m[1]) === owner);
+      const group = namesOwner
+        ? [owner]
+        : /tam hợp/iu.test(sub[1])
+          ? t.tamHop.map((p) => p.name)
+          : [t.xungChieu?.name ?? ""];
       const bad = [...sub[2].matchAll(starRe)]
         .map((m) => m[1])
         .filter((star) => !(m => m && group.includes(m))(starPalace.get(star)));
@@ -425,7 +430,7 @@ export function evaluateAiOutput(
     const claims: Array<{ index: number; length: number; word: string }> = [];
     const dmRe = /nhật chủ((?:\s+[\p{L}()]+){0,3}?)\s+(vượng|nhược|cường|yếu|mạnh)(?![\p{L}/])/giu;
     for (const m of text.matchAll(dmRe)) {
-      if (/(?:không|chẳng|chưa|bất|quá|khi|nếu)/iu.test(m[1] ?? "")) continue;
+      if (/(?<![\p{L}])(?:không|chẳng|chưa|bất|quá|khi|nếu|bị|hao|tán|khắc|chế|tổn)(?![\p{L}])/iu.test(m[1] ?? "")) continue;
       if (/^\s*(?:lên|hơn|thêm|dần|ra)(?![\p{L}])/iu.test(text.slice(m.index + m[0].length))) continue;
       if (/(?:khắc|chế|hao|tổn|tiết|sinh|trợ|phù|giúp|kìm|làm|đè|ép)\s*$/iu.test(text.slice(Math.max(0, m.index - 12), m.index))) continue;
       claims.push({ index: m.index, length: m[0].length, word: m[2] });
