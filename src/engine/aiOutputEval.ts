@@ -252,6 +252,13 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
       const before = [...clause.slice(0, passive.index).matchAll(palaceRe)].at(-1)?.[1];
       if (before) return canonical(before);
     }
+    const cited = new Set(
+      [...clause.matchAll(/\[F\.ZW\.TPTC\.(\p{L}+)\]/gu)].map((m) => m[1])
+    );
+    if (cited.size === 1) {
+      const palace = branchPalace.get([...cited][0]);
+      if (palace) return palace;
+    }
     return /(?<![\p{L}])Mệnh(?![\p{L}])/u.test(clause) ? "Mệnh" : "";
   };
 

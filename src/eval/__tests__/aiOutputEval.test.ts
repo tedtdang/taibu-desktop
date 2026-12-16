@@ -245,6 +245,21 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       ).toEqual(["TPTC_VIOLATION"]);
     });
 
+    it("case-060: findTarget ưu tiên cung theo [F.ZW.TPTC.<Chi>] duy nhất trong câu", () => {
+      expect(
+        run(
+          "- Cung Quan Lộc (Tuất) đồng thời là cung Thân (hậu vận) có **Liêm Trinh Hóa Kỵ** đồng cung với Thiên Phủ, chịu thêm Kình Dương từ Mệnh hợp chiếu và Đà La từ Phu Thê xung chiếu sang [F.ZW.TPTC.Tuất].",
+          "case-060"
+        )
+      ).toEqual([]);
+      expect(
+        run(
+          "Cung Quan Lộc (Tuất) chịu Thiên Cơ từ Huynh Đệ xung chiếu sang [F.ZW.TPTC.Tuất].",
+          "case-060"
+        )
+      ).toEqual(["TPTC_VIOLATION"]);
+    });
+
     it("Gemini case-008: 'từ Quan Lộc (Thái Dương Hóa Quyền …)' là Tứ Hóa gốc, không phải Phi Hóa", () => {
       expect(run("chịu đối xung từ Quan Lộc (Thái Dương Hóa Quyền, Thiên Lương, Lộc Tồn) [F.ZW.TPTC.Mão]", "case-008")).toEqual([]);
       expect(run("Phi Hóa: Quan Lộc (Can Đinh) Thái Dương Hóa Quyền → Phúc Đức", "case-008")).toEqual(["WRONG_PHI_HOA"]);
