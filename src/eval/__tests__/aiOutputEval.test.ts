@@ -263,6 +263,21 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       ).toEqual(["TPTC_VIOLATION"]);
     });
 
+    it("case-041: vẫn bắt TPTC_VIOLATION khi chiếu về Tài Bạch và Phu Thê", () => {
+      expect(
+        run("Thiên Việt chiếu về Tài Bạch và Phu Thê [F.ZW.TPTC.Mùi]", "case-041")
+      ).toEqual(["TPTC_VIOLATION"]);
+    });
+
+    it("case-041: vẫn bắt TPTC_VIOLATION khi sao ở Phu Thê chiếu về Tài Bạch dù có 'tam hợp với Mệnh'", () => {
+      expect(
+        run(
+          "Liêm Trinh, Phá Quân chiếu về Tài Bạch, tam hợp với Mệnh [F.ZW.TPTC.Mùi]",
+          "case-041"
+        )
+      ).toEqual(["TPTC_VIOLATION"]);
+    });
+
     it("subClaimRe vẫn bắt lỗi khi nêu cung owner nhưng sao không nằm ở owner", () => {
       expect(
         run(
