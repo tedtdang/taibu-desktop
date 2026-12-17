@@ -1,7 +1,7 @@
 ---
 id: zw.star.liem-trinh.menh.ham
 system: tuvi
-status: draft
+status: reviewed
 priority: 85
 when:
   stars: [Liêm Trinh]

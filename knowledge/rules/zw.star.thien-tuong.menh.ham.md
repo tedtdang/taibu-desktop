@@ -1,7 +1,7 @@
 ---
 id: zw.star.thien-tuong.menh.ham
 system: tuvi
-status: draft
+status: reviewed
 priority: 85
 when:
   stars: [Thiên Tướng]

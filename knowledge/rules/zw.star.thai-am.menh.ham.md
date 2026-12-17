@@ -1,7 +1,7 @@
 ---
 id: zw.star.thai-am.menh.ham
 system: tuvi
-status: draft
+status: reviewed
 priority: 85
 when:
   stars: [Thái Âm]

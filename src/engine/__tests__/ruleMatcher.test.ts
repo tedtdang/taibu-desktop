@@ -86,15 +86,26 @@ describe("selectRules & promptBuilder", () => {
   const facts = buildChartFacts(bazi, ziwei);
 
   it("case-017: không chọn quy tắc draft khi includeDraft=false, chọn đúng Tham Lang khi includeDraft=true", () => {
-    const reviewedOnly = selectRules(committedBundle, { bazi, ziwei, facts }, { includeDraft: false });
-    expect(reviewedOnly.every((r) => r.status === "reviewed")).toBe(true);
-    expect(reviewedOnly.some((r) => r.id === "zw.star.tham-lang.menh")).toBe(false);
+    const syntheticDraft = {
+      id: "test.draft.rule",
+      system: "tuvi" as const,
+      status: "draft" as const,
+      priority: 90,
+      when: { palaces: ["Mệnh"] },
+      body: "Quy tắc nháp kiểm thử.",
+    };
+    const testBundle = { ...committedBundle, rules: [...committedBundle.rules, syntheticDraft] };
 
-    const withDraft = selectRules(committedBundle, { bazi, ziwei, facts }, { includeDraft: true });
-    expect(withDraft.some((r) => r.id === "zw.star.tham-lang.menh")).toBe(true);
-    expect(withDraft.some((r) => r.id === "zw.star.tham-lang.menh.sang")).toBe(true);
-    expect(withDraft.some((r) => r.id === "zw.star.tham-lang.menh.ham")).toBe(false);
-    expect(withDraft.some((r) => r.id === "zw.star.tu-vi.menh")).toBe(false);
+    const reviewedOnly = selectRules(testBundle, { bazi, ziwei, facts }, { includeDraft: false });
+    expect(reviewedOnly.every((r) => r.status === "reviewed")).toBe(true);
+    expect(reviewedOnly.some((r) => r.id === "test.draft.rule")).toBe(false);
+    expect(reviewedOnly.some((r) => r.id === "zw.star.tham-lang.menh")).toBe(true);
+    expect(reviewedOnly.some((r) => r.id === "zw.star.tham-lang.menh.sang")).toBe(true);
+    expect(reviewedOnly.some((r) => r.id === "zw.star.tham-lang.menh.ham")).toBe(false);
+    expect(reviewedOnly.some((r) => r.id === "zw.star.tu-vi.menh")).toBe(false);
+
+    const withDraft = selectRules(testBundle, { bazi, ziwei, facts }, { includeDraft: true });
+    expect(withDraft.some((r) => r.id === "test.draft.rule")).toBe(true);
   });
 
   it("tôn trọng giới hạn maxChars", () => {

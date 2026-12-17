@@ -1,7 +1,7 @@
 ---
 id: zw.star.thien-dong.menh
 system: tuvi
-status: draft
+status: reviewed
 priority: 80
 when:
   stars: [Thiên Đồng]

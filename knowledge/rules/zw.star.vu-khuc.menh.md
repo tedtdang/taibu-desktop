@@ -1,7 +1,7 @@
 ---
 id: zw.star.vu-khuc.menh
 system: tuvi
-status: draft
+status: reviewed
 priority: 80
 when:
   stars: [Vũ Khúc]
