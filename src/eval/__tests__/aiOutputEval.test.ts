@@ -236,6 +236,15 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       ]);
     });
 
+    it("tiêu đề 'Thân Vượng / Nhược' có khoảng trắng trước '/' không báo sai STRENGTH_CONTRADICTION", () => {
+      expect(
+        run("* Thân Vượng / Nhược: Thân Nhược [F.BZ.STRENGTH].", "case-060")
+      ).toEqual([]);
+      expect(run("Thân Vượng, dụng Thổ", "case-060")).toEqual([
+        "STRENGTH_CONTRADICTION",
+      ]);
+    });
+
     it("subClaimRe vẫn bắt lỗi khi nêu cung owner nhưng sao không nằm ở owner", () => {
       expect(
         run(
