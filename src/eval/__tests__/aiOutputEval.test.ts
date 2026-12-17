@@ -11,7 +11,7 @@ const charts: Record<string, EvalChart> = {};
 
 beforeAll(() => {
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
-  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-008", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-048", "case-053", "case-056", "case-060"]) {
+  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-008", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-041", "case-048", "case-053", "case-056", "case-060"]) {
     charts[id] = computeEvalChart(EVAL_CASES.find((c) => c.id === id)!);
   }
   vi.useRealTimers();
@@ -243,6 +243,24 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       expect(run("Thân Vượng, dụng Thổ", "case-060")).toEqual([
         "STRENGTH_CONTRADICTION",
       ]);
+    });
+
+    it("case-041: cắt cụm 'và tam hợp với <cung>' sau claim để không báo sai TPTC_VIOLATION", () => {
+      expect(
+        run(
+          "Thêm vào đó, theo phi hóa can cung, Mệnh (Qúy) Phi Hóa Kỵ nhập Tham Lang tại Phúc Đức [F.ZW.PHI_HOA] (chiếu về Tài Bạch và tam hợp với Phu Thê), dễ khiến đương số có những lo nghĩ",
+          "case-041"
+        )
+      ).toEqual([]);
+      expect(
+        run("Thiên Việt chiếu về Tài Bạch và Phu Thê [F.ZW.TPTC.Mùi]", "case-041")
+      ).toEqual(["TPTC_VIOLATION"]);
+      expect(
+        run(
+          "Liêm Trinh, Phá Quân chiếu về Tài Bạch, tam hợp với Mệnh [F.ZW.TPTC.Mùi]",
+          "case-041"
+        )
+      ).toEqual(["TPTC_VIOLATION"]);
     });
 
     it("subClaimRe vẫn bắt lỗi khi nêu cung owner nhưng sao không nằm ở owner", () => {

@@ -323,15 +323,22 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
     const offenders = new Set<string>();
     for (const i of [...picked].sort((a, b) => a - b)) {
       const seg = segments[i].replace(new RegExp(`(?:Mệnh|Thân)\\s+chủ\\s*:?\\s*(?:${starAlt})`, "gu"), " ");
+      const segClaim = CLAIM_RE.exec(seg);
+      let scanSeg = seg;
+      if (segClaim) {
+        const afterStart = segClaim.index + segClaim[0].length;
+        const cut = /(?:\s|^)(?:và\s+)?(?:tam hợp|hợp)\s+(?:với|cùng)\s/iu.exec(seg.slice(afterStart));
+        if (cut) scanSeg = seg.slice(0, afterStart + cut.index);
+      }
       const phi = phiBySeg[i];
       const mutagenStars = new Set(phi.pairs.map((p) => p.star));
-      for (const m of seg.matchAll(palaceRe)) {
+      for (const m of scanSeg.matchAll(palaceRe)) {
         const name = canonical(m[1]);
         if (phi.pairs.length > 0 && name === phi.source) continue;
         if (!allowed.has(name)) offenders.add(`cung ${name}`);
       }
-      for (const m of seg.matchAll(starRe)) {
-        if (m[1] === "Tử Vi" && !STAR_CONTEXT_AFTER_TU_VI.test(seg.slice(m.index + m[0].length))) continue;
+      for (const m of scanSeg.matchAll(starRe)) {
+        if (m[1] === "Tử Vi" && !STAR_CONTEXT_AFTER_TU_VI.test(scanSeg.slice(m.index + m[0].length))) continue;
         const home = starPalace.get(m[1]);
         if (phi.source && mutagenStars.has(m[1]) && home === target) continue;
         if (home && !allowed.has(home)) offenders.add(`${m[1]} (ở ${home})`);
