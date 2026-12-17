@@ -1,7 +1,7 @@
 ---
 id: zw.star.tham-lang.menh
 system: tuvi
-status: draft
+status: reviewed
 priority: 80
 when:
   stars: [Tham Lang]

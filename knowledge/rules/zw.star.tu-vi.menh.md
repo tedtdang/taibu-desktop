@@ -1,7 +1,7 @@
 ---
 id: zw.star.tu-vi.menh
 system: tuvi
-status: draft
+status: reviewed
 priority: 80
 when:
   stars: [Tử Vi]

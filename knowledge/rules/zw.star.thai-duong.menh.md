@@ -1,7 +1,7 @@
 ---
 id: zw.star.thai-duong.menh
 system: tuvi
-status: draft
+status: reviewed
 priority: 80
 when:
   stars: [Thái Dương]
