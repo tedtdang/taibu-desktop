@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Miếu, Vượng, Đắc]
 ---
-[Nam Phái] Tử Vi sáng tại Mệnh: Khí chất vững vàng, dễ tạo uy tín và vị thế. Khi hội Tả Phụ, Hữu Bật, Thiên Khôi, Thiên Việt càng thuận lợi nắm quyền điều hành và được người dưới nể trọng.
+[Nam Phái] Tử Vi sáng tại Mệnh: Khí chất vững vàng, dễ tạo uy tín và vị thế. Chỉ nhắc Tả Phụ, Hữu Bật, Thiên Khôi, Thiên Việt nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc.

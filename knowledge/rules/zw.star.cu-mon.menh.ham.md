@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Hãm]
 ---
-[Nam Phái] Cự Môn hãm tại Mệnh: Dễ vướng thị phi, hiểu lầm trong giao tiếp hoặc tự tạo áp lực tâm lý; khi gặp Hóa Kỵ hay Sát tinh cần cẩn trọng lời ăn tiếng nói.
+[Nam Phái] Cự Môn hãm tại Mệnh: Dễ vướng thị phi, hiểu lầm trong giao tiếp hoặc tự tạo áp lực tâm lý. Chỉ nhắc Hóa Kỵ, Sát tinh nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc.
