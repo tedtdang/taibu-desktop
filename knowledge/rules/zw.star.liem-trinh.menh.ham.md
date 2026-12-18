@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Hãm]
 ---
-[Nam Phái] Liêm Trinh hãm tại Mệnh: Dễ nóng nảy, cố chấp hoặc vướng thị phi, rắc rối giấy tờ; khi gặp Hóa Kỵ hay Sát tinh cần kiểm soát cảm xúc và tuân thủ quy tắc.
+[Nam Phái] Liêm Trinh hãm tại Mệnh: Dễ nóng nảy, cố chấp hoặc vướng thị phi, rắc rối giấy tờ. Chỉ nhắc Hóa Kỵ, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc.

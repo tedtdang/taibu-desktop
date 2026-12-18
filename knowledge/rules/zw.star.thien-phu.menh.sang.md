@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Miếu, Vượng, Đắc]
 ---
-[Nam Phái] Thiên Phủ sáng tại Mệnh: Cuộc sống tương đối ổn định, có khả năng tích sản, quản lý tài chính và giữ vị thế vững chắc khi hội Lộc Tồn hoặc Hóa Lộc.
+[Nam Phái] Thiên Phủ sáng tại Mệnh: Cuộc sống tương đối ổn định, có khả năng tích sản, quản lý tài chính và giữ vị thế vững chắc. Chỉ nhắc Lộc Tồn, Hóa Lộc nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc.
