@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Hãm]
 ---
-[Nam Phái] Thiên Tướng hãm tại Mệnh: Dễ bị ràng buộc bởi trách nhiệm hoặc chịu áp lực thay người khác; khi gặp Kình Dương, Hóa Kỵ cần giữ ranh giới rõ ràng trong cam kết.
+[Nam Phái] Thiên Tướng hãm tại Mệnh: Dễ bị ràng buộc bởi trách nhiệm hoặc chịu áp lực thay người khác. Chỉ nhắc Kình Dương, Hóa Kỵ nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc.

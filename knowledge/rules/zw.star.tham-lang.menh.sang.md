@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Miếu, Vượng, Đắc]
 ---
-[Nam Phái] Tham Lang sáng tại Mệnh: Năng lực giao tế mạnh, nhạy bén cơ hội; khi đồng cung với Hỏa Tinh hoặc Linh Tinh dễ tạo bước bứt phá lớn về danh tài.
+[Nam Phái] Tham Lang sáng tại Mệnh: Năng lực giao tế mạnh, nhạy bén cơ hội. Chỉ nhắc Hỏa Tinh, Linh Tinh nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc.
