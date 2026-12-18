@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Miếu, Vượng, Đắc]
 ---
-[Nam Phái] Thái Âm sáng tại Mệnh: Tài lộc êm ả, có duyên với bất động sản, nghệ thuật hoặc tài chính dài hạn, đặc biệt thuận lợi khi sinh ban đêm.
+[Nam Phái] Thái Âm sáng tại Mệnh: Tài lộc êm ả, có duyên với bất động sản, nghệ thuật hoặc tài chính dài hạn.

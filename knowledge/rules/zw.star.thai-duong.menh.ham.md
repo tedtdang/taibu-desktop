@@ -8,4 +8,4 @@ when:
   palaces: [Mệnh]
   brightness: [Hãm]
 ---
-[Nam Phái] Thái Dương hãm tại Mệnh: Dễ vất vả, hao tâm tổn sức vì người khác mà ít được ghi nhận tương xứng; cần chú ý giữ gìn thị lực và sức khỏe tim mạch.
+[Nam Phái] Thái Dương hãm tại Mệnh: Dễ vất vả, hao tâm tổn sức vì người khác mà ít được ghi nhận tương xứng; cần chú ý giữ gìn sức khỏe.
