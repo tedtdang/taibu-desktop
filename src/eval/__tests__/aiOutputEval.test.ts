@@ -11,7 +11,7 @@ const charts: Record<string, EvalChart> = {};
 
 beforeAll(() => {
   vi.useFakeTimers({ now: EVAL_FROZEN_NOW, toFake: ["Date"] });
-  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-008", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-041", "case-048", "case-053", "case-056", "case-060"]) {
+  for (const id of ["case-001", "case-002", "case-003", "case-004", "case-005", "case-007", "case-008", "case-013", "case-017", "case-018", "case-020", "case-022", "case-023", "case-041", "case-048", "case-049", "case-052", "case-053", "case-056", "case-060"]) {
     charts[id] = computeEvalChart(EVAL_CASES.find((c) => c.id === id)!);
   }
   vi.useRealTimers();
@@ -275,6 +275,63 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
           "Liêm Trinh, Phá Quân chiếu về Tài Bạch, tam hợp với Mệnh [F.ZW.TPTC.Mùi]",
           "case-041"
         )
+      ).toEqual(["TPTC_VIOLATION"]);
+    });
+
+    it("case-049: 'chiếu/giáp' không báo sai TPTC_VIOLATION", () => {
+      expect(
+        run(
+          "- Mệnh Thiên Tướng hãm ngộ Lộc Tồn, Linh Tinh [F.ZW.TPTC.Mão]: Bản tính bên ngoài đôn hậu, trọng nghĩa khí, biết tính toán tài chính nhưng nội tâm nhiều trăn trở, lo toan, dễ bị áp lực tinh thần chi phối (ảnh hưởng của Linh Tinh và Kình Dương - Đà La chiếu/giáp).",
+          "case-049"
+        )
+      ).toEqual([]);
+    });
+
+    it("case-052: subClaimRe không nuốt sang 'đối cung có ...' cùng câu", () => {
+      expect(
+        run(
+          "- Mệnh tại Sửu có **Linh Tinh** tọa thủ, tam hợp có **Đà La** tại Quan Lộc, đối cung có **Kình Dương** tại Thiên Di [F.ZW.TPTC.Sửu]. Sự giáp hội của các sát tinh này nhắc nhở đương số tính cách đôi khi trầm mặc.",
+          "case-052"
+        )
+      ).toEqual([]);
+    });
+
+    it("case-052: Phi Hóa có [F.ZW.PHI_HOA] và 'chiếu/nhập' không báo sai TPTC_VIOLATION", () => {
+      expect(
+        run(
+          "- Cung Phu Thê tại Hợi có Liêm Trinh (Hãm), Tham Lang (Hãm) [F.ZW.TPTC.Hợi], lại chịu phi hóa từ Mệnh (Can Quý khiến Tham Lang Hóa Kỵ chiếu/nhập Phu Thê [F.ZW.PHI_HOA])",
+          "case-052"
+        )
+      ).toEqual([]);
+    });
+
+    it("case-052: Phi Hóa có [F.ZW.PHI_HOA] và 'chiếu vào' không báo sai TPTC_VIOLATION", () => {
+      expect(
+        run(
+          "Cung Phu Thê tại Hợi có Tham Lang (Hãm) [F.ZW.TPTC.Hợi], lại bị Phi Hóa Kỵ từ cung Mệnh chiếu vào (Can Quý làm Tham Lang Hóa Kỵ [F.ZW.PHI_HOA])",
+          "case-052"
+        )
+      ).toEqual([]);
+    });
+
+    it("case-049: vẫn bắt TPTC_VIOLATION khi nói Kình Dương (ở Phụ Mẫu) chiếu về Mệnh", () => {
+      expect(
+        run("Kình Dương chiếu về Mệnh [F.ZW.TPTC.Mão]", "case-049")
+      ).toEqual(["TPTC_VIOLATION"]);
+    });
+
+    it("case-052: vẫn bắt TPTC_VIOLATION khi nói tam hợp có Kình Dương tại Thiên Di", () => {
+      expect(
+        run(
+          "Mệnh tại Sửu có Linh Tinh, tam hợp có Kình Dương tại Thiên Di [F.ZW.TPTC.Sửu]",
+          "case-052"
+        )
+      ).toEqual(["TPTC_VIOLATION"]);
+    });
+
+    it("case-052: vẫn bắt TPTC_VIOLATION khi nói Tham Lang (ở Phu Thê) chiếu về Mệnh", () => {
+      expect(
+        run("Tham Lang chiếu về Mệnh [F.ZW.TPTC.Sửu]", "case-052")
       ).toEqual(["TPTC_VIOLATION"]);
     });
 
