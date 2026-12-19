@@ -335,6 +335,15 @@ describe("Gate 3 — AI output contract (golden outputs)", () => {
       ).toEqual(["TPTC_VIOLATION"]);
     });
 
+    it("case-052: vẫn bắt TPTC_VIOLATION khi có [F.ZW.PHI_HOA] kèm Tham Lang (ở Phu Thê) chiếu về Mệnh", () => {
+      expect(
+        run(
+          "Phi Hóa Kỵ từ Mệnh chiếu vào Phu Thê [F.ZW.PHI_HOA], đồng thời Tham Lang chiếu về Mệnh [F.ZW.TPTC.Sửu]",
+          "case-052"
+        )
+      ).toEqual(["TPTC_VIOLATION"]);
+    });
+
     it("subClaimRe vẫn bắt lỗi khi nêu cung owner nhưng sao không nằm ở owner", () => {
       expect(
         run(
