@@ -271,7 +271,7 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
 
   const branchPalace = new Map(ziwei.palaces.map((p) => [p.earthlyBranch, p.name]));
   const subClaimRe = new RegExp(
-    `(?:và\\s+)?(tam hợp|đối cung|xung chiếu)\\s+(?:có|là|gồm)\\s+((?:[^\\[]|\\[(?!F\\.ZW\\.TPTC))*?)\\[F\\.ZW\\.TPTC\\.(\\p{L}+)\\]`,
+    `(?:và\\s+)?(tam hợp|đối cung|xung chiếu)\\s+(?:có|là|gồm)\\s+((?:(?!(?:và\\s+)?(?:tam hợp|đối cung|xung chiếu)\\s+(?:có|là|gồm))(?:[^\\[]|\\[(?!F\\.ZW\\.TPTC)))*?)\\[F\\.ZW\\.TPTC\\.(\\p{L}+)\\]`,
     "giu"
   );
 
@@ -304,9 +304,19 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
     const phiBySeg = segments.map((seg) => parsePhiHoa(seg, palaceAlt, starAlt));
     segments.forEach((seg, i) => checkPhiHoa(seg, phiBySeg[i], ziwei, palaceAlt, add));
 
-    const clause = rawClause.replace(new RegExp(`(?:Mệnh|Thân)\\s+chủ\\s*:?\\s*(?:${starAlt})`, "gu"), " ");
+    const clause = rawClause
+      .replace(new RegExp(`(?:Mệnh|Thân)\\s+chủ\\s*:?\\s*(?:${starAlt})`, "gu"), " ")
+      .replace(/chiếu\s*\/\s*giáp|giáp\s*\/\s*chiếu/giu, " ");
     const claim = CLAIM_RE.exec(clause);
     if (!claim || NEGATION_RE.test(clause.slice(0, claim.index))) continue;
+    if (
+      clause.includes("[F.ZW.PHI_HOA]") &&
+      /phi\s+hóa|Hóa\s+(?:Lộc|Quyền|Khoa|Kỵ)/iu.test(
+        clause.slice(Math.max(0, claim.index - 60), claim.index + claim[0].length)
+      )
+    ) {
+      continue;
+    }
     const target = findTarget(clause);
     const allowed = tptcByName.get(target);
     if (!allowed) continue;
@@ -322,7 +332,9 @@ function checkTptc(text: string, { ziwei, facts }: AiOutputEvalInput, add: (f: A
 
     const offenders = new Set<string>();
     for (const i of [...picked].sort((a, b) => a - b)) {
-      const seg = segments[i].replace(new RegExp(`(?:Mệnh|Thân)\\s+chủ\\s*:?\\s*(?:${starAlt})`, "gu"), " ");
+      const seg = segments[i]
+        .replace(new RegExp(`(?:Mệnh|Thân)\\s+chủ\\s*:?\\s*(?:${starAlt})`, "gu"), " ")
+        .replace(/chiếu\s*\/\s*giáp|giáp\s*\/\s*chiếu/giu, " ");
       const segClaim = CLAIM_RE.exec(seg);
       let scanSeg = seg;
       if (segClaim) {
