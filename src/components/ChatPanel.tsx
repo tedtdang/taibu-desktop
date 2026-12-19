@@ -7,6 +7,7 @@ import { buildChartFacts } from "../engine/chartFacts";
 import { selectDisplayFindings } from "../engine/evalDisplay";
 import { PALACE_NAMES, palaceDisplayPrompt } from "../engine/palacePrompt";
 import { buildSystemPrompt } from "../engine/promptBuilder";
+import { stripFactIds } from "../engine/displayText";
 import {
   formatSelectedRules,
   selectRules,
@@ -118,6 +119,7 @@ export function ChatPanel({
       chartContext,
       knowledgeMode: settings.knowledgeMode,
       selectedRulesText,
+      audience: settings.audience,
     });
 
     let acc = "";
@@ -279,7 +281,10 @@ export function ChatPanel({
                 <>
                   <div className="prose prose-xs max-w-none prose-headings:text-stone-900 prose-strong:text-stone-900">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {cleanAiMarkdown(m.content) || (isStreaming ? "Đang luận giải..." : "")}
+                      {(settings.audience === "layperson"
+                        ? stripFactIds(cleanAiMarkdown(m.content))
+                        : cleanAiMarkdown(m.content)) ||
+                        (isStreaming ? "Đang luận giải..." : "")}
                     </ReactMarkdown>
                   </div>
                   {!isStreaming && m.servedBy && (

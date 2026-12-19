@@ -10,6 +10,13 @@ export const OUTPUT_CONTRACT_PROMPT = `QUY TẮC ĐẦU RA BẮT BUỘC (KIỂM 
 6. Khi dùng một dữ kiện đã tính sẵn, ghi Fact ID trong ngoặc vuông ngay sau, ví dụ [F.BZ.STRENGTH], [F.ZW.TPTC.Dậu].
 7. Chỉ dùng Markdown. Không dùng thẻ HTML (như <br>) và không dùng LaTeX.`;
 
+export const LAYPERSON_STYLE_PROMPT = `CHẾ ĐỘ NGƯỜI ĐỌC KHÔNG CÓ KIẾN THỨC TỬ VI, BÁT TỰ:
+- Viết cho người chưa biết gì về Tử Vi và Bát Tự. Câu ngắn, giọng gần gũi, có ví dụ đời sống.
+- Không dùng thuật ngữ trần. Khi buộc phải nêu một thuật ngữ (Nhật chủ, Dụng Thần, Thập Thần, tên sao, tên cung), nêu lần đầu kèm một câu giải thích ngắn bằng lời thường; các lần sau chỉ dùng cách gọi đã giải thích.
+- Ưu tiên nói về con người và đời sống: tính cách, thế mạnh, điểm cần chú ý, lời khuyên cụ thể. Không liệt kê dài dòng các sao.
+- Không đưa ra khẳng định tuyệt đối hay dọa dẫm; nói theo xu hướng và khả năng.
+- Vẫn bám đúng dữ kiện đã tính, vẫn tuân thủ mọi quy tắc đầu ra bắt buộc bên dưới, và vẫn ghi Fact ID trong ngoặc vuông sau mỗi dữ kiện (ứng dụng sẽ tự ẩn khi hiển thị).`;
+
 export interface SystemPromptParts {
   systemPrompt: string;
   dynamicKnowledge?: string;
@@ -17,6 +24,7 @@ export interface SystemPromptParts {
   chartContext: string;
   knowledgeMode?: "legacy" | "structured";
   selectedRulesText?: string;
+  audience?: "expert" | "layperson";
 }
 
 export function buildSystemPrompt({
@@ -26,6 +34,7 @@ export function buildSystemPrompt({
   chartContext,
   knowledgeMode = "legacy",
   selectedRulesText,
+  audience = "expert",
 }: SystemPromptParts): string {
   const baseKnowledge =
     knowledgeMode === "structured" ? selectedRulesText : dynamicKnowledge;
@@ -37,6 +46,7 @@ export function buildSystemPrompt({
     CLASSIC_KNOWLEDGE_PROMPT,
     extraKnowledge ? `KIẾN THỨC CẬP NHẬT BỔ SUNG:\n${extraKnowledge}` : "",
     `DỮ LIỆU LÁ SỐ ĐÃ TÍNH SẴN (KHÔNG TỰ TÍNH LẠI):\n${chartContext}`,
+    audience === "layperson" ? LAYPERSON_STYLE_PROMPT : "",
     OUTPUT_CONTRACT_PROMPT,
   ]
     .filter(Boolean)

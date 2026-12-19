@@ -134,6 +134,7 @@ export interface AppSettings {
   systemPrompt: string;
   customKnowledge?: string;
   knowledgeMode?: "legacy" | "structured";
+  audience?: "expert" | "layperson";
 }
 
 export interface ChatMessage {

@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   apiKey: "",
   systemPrompt: DEFAULT_SYSTEM_PROMPT,
   customKnowledge: "",
+  audience: "expert",
 };
 
 export function isBuiltInProxy(settings: AppSettings): boolean {
