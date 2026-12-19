@@ -68,6 +68,9 @@ export function SettingsModal({
   const [knowledgeMode, setKnowledgeMode] = useState<"legacy" | "structured">(
     settings.knowledgeMode ?? "legacy"
   );
+  const [audience, setAudience] = useState<"expert" | "layperson">(
+    settings.audience ?? "expert"
+  );
   const [savedKnowledge, setSavedKnowledge] = useState(
     settings.customKnowledge ?? ""
   );
@@ -199,6 +202,7 @@ export function SettingsModal({
       systemPrompt: systemPrompt.trim() || DEFAULT_SYSTEM_PROMPT,
       customKnowledge: combinedKnowledge,
       knowledgeMode,
+      audience,
     });
   };
 
@@ -349,6 +353,22 @@ export function SettingsModal({
             >
               <option value="legacy">Cổ điển (mặc định)</option>
               <option value="structured">Có cấu trúc (thử nghiệm)</option>
+            </select>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-xs font-medium text-stone-700">
+              Đối tượng đọc
+            </label>
+            <select
+              value={audience}
+              onChange={(e) =>
+                setAudience(e.target.value === "layperson" ? "layperson" : "expert")
+              }
+              className="w-full rounded-lg border border-stone-300 px-3 py-2 text-sm focus:border-emerald-600 focus:outline-none"
+            >
+              <option value="expert">Chuyên môn (mặc định)</option>
+              <option value="layperson">Người ngoài ngành</option>
             </select>
           </div>
 
