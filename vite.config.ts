@@ -11,9 +11,20 @@ const appVersion: string = JSON.parse(
   readFileSync(new URL("./package.json", import.meta.url), "utf8")
 ).version;
 
+const emitVersionJson = () => ({
+  name: "emit-version-json",
+  generateBundle(this: { emitFile: (file: { type: "asset"; fileName: string; source: string }) => void }) {
+    this.emitFile({
+      type: "asset",
+      fileName: "version.json",
+      source: JSON.stringify({ version: appVersion }) + "\n",
+    });
+  },
+});
+
 export default defineConfig({
   base: "./",
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), emitVersionJson()],
   define: {
     __APP_VERSION__: JSON.stringify(appVersion),
     __IZTRO_VERSION__: JSON.stringify(pkgVersion("iztro")),

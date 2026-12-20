@@ -1,4 +1,4 @@
-import { Compass, FileDown, Settings, Sparkles } from "lucide-react";
+import { Compass, Download, FileDown, Settings, Sparkles, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import ReactMarkdown from "react-markdown";
@@ -17,6 +17,7 @@ import { CLASSIC_KNOWLEDGE_PROMPT } from "./engine/knowledgeBase";
 import { calculateZiwei } from "./engine/ziwei";
 import {
   DEFAULT_SETTINGS,
+  isTauri,
   loadChatHistory,
   loadDynamicKnowledge,
   loadProfiles,
@@ -26,6 +27,7 @@ import {
   saveSettings,
 } from "./lib/tauriApi";
 import { BUILD_INFO, formatPrintFooter } from "./lib/buildInfo";
+import { checkForDesktopUpdate, RELEASES_LATEST_URL } from "./lib/updateCheck";
 import type { AppSettings, ChatMessage, Profile } from "./types/chart";
 
 const SAMPLE_PROFILE: Profile = {
@@ -75,9 +77,13 @@ export default function App() {
 
   const [dynamicKnowledge, setDynamicKnowledge] = useState("");
   const [printedAt, setPrintedAt] = useState(() => new Date());
+  const [availableUpdate, setAvailableUpdate] = useState<string | null>(null);
 
   useEffect(() => {
     void loadDynamicKnowledge().then(setDynamicKnowledge);
+    if (isTauri()) {
+      void checkForDesktopUpdate(BUILD_INFO.app).then(setAvailableUpdate);
+    }
     const onBeforePrint = () => flushSync(() => setPrintedAt(new Date()));
     window.addEventListener("beforeprint", onBeforePrint);
     return () => window.removeEventListener("beforeprint", onBeforePrint);
@@ -261,6 +267,34 @@ export default function App() {
             </button>
           </div>
         </header>
+
+        {availableUpdate && (
+          <div className="flex items-center justify-between gap-2 border-b border-emerald-200 bg-emerald-50 px-5 py-2 text-xs text-emerald-900 print:hidden">
+            <span>
+              Đã có phiên bản mới <strong>v{availableUpdate}</strong> (đang dùng v
+              {BUILD_INFO.app}).
+            </span>
+            <div className="flex items-center gap-2">
+              <a
+                href={RELEASES_LATEST_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-700 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-800"
+              >
+                <Download className="h-3 w-3" />
+                Tải bản mới
+              </a>
+              <button
+                type="button"
+                onClick={() => setAvailableUpdate(null)}
+                aria-label="Đóng thông báo cập nhật"
+                className="rounded p-0.5 text-emerald-700 hover:bg-emerald-100"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+        )}
 
         <div className="flex-1 overflow-y-auto p-5 print:overflow-visible print:p-0">
           {activeProfile && (
