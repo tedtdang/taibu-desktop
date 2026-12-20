@@ -1,7 +1,7 @@
 ---
 id: zw.nguyen-ly.thai-tue
 system: tuvi
-status: reviewed
+status: draft
 priority: 100
 when: {}
 ---
