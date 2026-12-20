@@ -2,7 +2,7 @@ import { Channel, invoke } from "@tauri-apps/api/core";
 import type { AppSettings, ChatMessage, Profile } from "../types/chart";
 import { migrateProfile } from "./profileMigration";
 
-const isTauri = () =>
+export const isTauri = () =>
   typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
 
 const LS_PROFILES = "taibu_profiles_v1";
