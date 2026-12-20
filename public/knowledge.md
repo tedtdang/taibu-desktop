@@ -10,6 +10,4 @@
 
 ## 2. Tử Vi Đẩu Số
 - `[Nam Phái]` **Nguyên tắc Tam Phương Tứ Chính:** Chỉ sao ở Bản cung, 2 cung Tam hợp và Đối cung mới chiếu trực tiếp vào cung đang xét. Tuyệt đối tuân theo bảng `F.ZW.TPTC.*` đã tính sẵn.
-- `[Nam Phái]` **Tuần – Triệt:** Án ngữ 2 cung liền kề. Triệt mạnh tiền vận (trước 30 tuổi), Tuần xuyên suốt; đóng cung hãm hoặc gặp Sát tinh giúp chế hung, gặp Lộc/Tài tinh dễ làm hao tán hoặc chậm phát.
-- `[Nam Phái]` **Vòng Thái Tuế:** Phân biệt Tam hợp Thái Tuế – Quan Phù – Bạch Hổ (chính trực, tự lực) với Tang – Tuế – Điếu (biến động, bôn ba).
 - `[Bắc Phái]` **Tứ Hóa & Phi Tinh:** *"Sao định hình, Cung định việc, Hóa định khí, Phi định đường, Vận định thời."* Lộc = Sinh, Quyền = Động, Khoa = Hiển/Giải, Kỵ = Kết/Nợ. Chú ý Nghịch thủy Kỵ, Nhập khố Kỵ (Thìn/Tuất/Sửu/Mùi), Sách mã Kỵ (Dần/Thân/Tỵ/Hợi), Tuần hoàn Kỵ và Thị phi Kỵ.
