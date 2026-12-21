@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronDown, ChevronUp, Send, Sparkles, Trash2, AlertCircle, Settings } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, Send, Sparkles, Trash2, AlertCircle, Settings, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -269,12 +269,29 @@ export function ChatPanel({
           messages.map((m) => (
             <div
               key={m.id}
-              className={`rounded-xl px-3 py-2.5 text-xs leading-relaxed ${
+              className={`group relative rounded-xl px-3 py-2.5 pr-7 text-xs leading-relaxed ${
                 m.role === "user"
                   ? "ml-6 bg-emerald-700 text-white"
                   : "mr-2 border border-stone-200 bg-stone-50 text-stone-800"
               }`}
             >
+              {!isStreaming && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    onMessagesChange(messages.filter((msg) => msg.id !== m.id))
+                  }
+                  aria-label="Xóa phần này"
+                  title="Bỏ phần này"
+                  className={`absolute right-1.5 top-1.5 rounded p-0.5 opacity-40 transition-opacity group-hover:opacity-100 print:hidden ${
+                    m.role === "user"
+                      ? "text-emerald-100 hover:bg-emerald-600 hover:text-white"
+                      : "text-stone-400 hover:bg-stone-200 hover:text-stone-700"
+                  }`}
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
               {m.role === "user" ? (
                 <div>{m.content}</div>
               ) : (
