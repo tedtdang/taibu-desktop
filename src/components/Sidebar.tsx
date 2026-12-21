@@ -46,6 +46,7 @@ export function Sidebar({
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            aria-label="Tìm hồ sơ theo tên"
             placeholder="Tìm theo tên..."
             className="w-full rounded-lg border border-stone-200 bg-stone-50 py-1.5 pl-8 pr-3 text-xs text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:bg-white focus:outline-none"
           />
@@ -63,14 +64,18 @@ export function Sidebar({
             return (
               <div
                 key={p.id}
-                onClick={() => onSelect(p.id)}
-                className={`group flex cursor-pointer items-center justify-between rounded-lg px-2.5 py-2 transition ${
+                className={`group flex items-center justify-between rounded-lg transition ${
                   active
                     ? "bg-emerald-50 text-emerald-950 ring-1 ring-emerald-200"
                     : "text-stone-700 hover:bg-stone-100"
                 }`}
               >
-                <div className="flex min-w-0 items-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => onSelect(p.id)}
+                  aria-current={active ? "true" : undefined}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2.5 py-2 text-left"
+                >
                   <div
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-medium ${
                       active
@@ -90,25 +95,23 @@ export function Sidebar({
                       {p.birth.isLunar ? " (ÂL)" : ""}
                     </div>
                   </div>
-                </div>
+                </button>
 
-                <div className="flex shrink-0 items-center gap-0.5 opacity-0 group-hover:opacity-100 transition">
+                <div className="flex shrink-0 items-center gap-0.5 pr-1.5 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition">
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onEdit(p);
-                    }}
+                    type="button"
+                    onClick={() => onEdit(p)}
                     className="rounded p-1 text-stone-400 hover:bg-stone-200 hover:text-stone-700"
+                    aria-label={`Sửa hồ sơ ${p.name}`}
                     title="Sửa hồ sơ"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
                   <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      onDelete(p.id);
-                    }}
+                    type="button"
+                    onClick={() => onDelete(p.id)}
                     className="rounded p-1 text-stone-400 hover:bg-red-100 hover:text-red-600"
+                    aria-label={`Xóa hồ sơ ${p.name}`}
                     title="Xóa hồ sơ"
                   >
                     <Trash2 className="h-3.5 w-3.5" />

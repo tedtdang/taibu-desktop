@@ -42,7 +42,7 @@ export function BaziBoard({ chart }: BaziBoardProps) {
             key={p.label}
             className="flex flex-col rounded-xl border border-stone-200 bg-white p-3 text-center shadow-xs"
           >
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-stone-400">
+            <div className="text-[11px] font-semibold text-stone-500">
               Trụ {p.label}
             </div>
             <div className="mt-1 text-[11px] font-medium text-emerald-700">

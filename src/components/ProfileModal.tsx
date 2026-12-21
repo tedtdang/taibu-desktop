@@ -109,7 +109,9 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
             {initial ? "Chỉnh sửa hồ sơ" : "Tạo hồ sơ lá số mới"}
           </h2>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng"
             className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
           >
             <X className="h-4 w-4" />
@@ -118,10 +120,11 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
 
         <form onSubmit={handleSubmit} className="space-y-4 text-sm">
           <div>
-            <label className="mb-1 block text-xs font-medium text-stone-700">
+            <label htmlFor="profile-name" className="mb-1 block text-xs font-medium text-stone-700">
               Họ và tên
             </label>
             <input
+              id="profile-name"
               type="text"
               required
               value={name}
@@ -280,10 +283,11 @@ export function ProfileModal({ initial, onClose, onSave }: ProfileModalProps) {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-stone-700">
+            <label htmlFor="profile-note" className="mb-1 block text-xs font-medium text-stone-700">
               Ghi chú
             </label>
             <input
+              id="profile-note"
               type="text"
               value={note}
               onChange={(e) => setNote(e.target.value)}

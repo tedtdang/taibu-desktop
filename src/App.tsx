@@ -1,4 +1,4 @@
-import { Compass, Download, FileDown, Settings, Sparkles, X } from "lucide-react";
+import { Compass, Download, FileDown, Settings, X } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { flushSync } from "react-dom";
 import ReactMarkdown from "react-markdown";
@@ -213,7 +213,7 @@ export default function App() {
             </div>
             <div>
               <h1 className="text-sm font-bold text-stone-900">
-                Thái Bốc — Tử Vi & Bát Tự
+                Thái Bốc: Tử Vi & Bát Tự
               </h1>
               <p className="text-[11px] text-stone-500">
                 {activeProfile
@@ -318,7 +318,7 @@ export default function App() {
           )}
           {!activeProfile ? (
             <div className="flex h-full flex-col items-center justify-center text-center text-stone-500">
-              <Sparkles className="mb-2 h-8 w-8 text-emerald-700" />
+              <Compass className="mb-2 h-8 w-8 text-emerald-700" />
               <p className="text-sm font-medium">
                 Chưa có hồ sơ lá số được chọn
               </p>
@@ -357,7 +357,7 @@ export default function App() {
           {activeProfile && chatMessages.length > 0 && (
             <section className="mt-6 hidden border-t border-stone-300 pt-4 print:block">
               <h3 className="mb-3 text-sm font-bold text-stone-900">
-                Phần Luận Giải AI — {activeProfile.name}
+                Phần Luận Giải AI: {activeProfile.name}
               </h3>
               <div className="space-y-3">
                 {chatMessages.map((m) => (
@@ -369,7 +369,7 @@ export default function App() {
                         : "border-stone-200 bg-white text-stone-800"
                     }`}
                   >
-                    <div className="mb-1 text-[10px] font-bold uppercase tracking-wide text-stone-500">
+                    <div className="mb-1 text-[11px] font-semibold text-stone-500">
                       {m.role === "user" ? "Câu hỏi" : "Luận giải AI"}
                     </div>
                     {m.role === "user" ? (
