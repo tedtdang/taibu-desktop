@@ -1,4 +1,31 @@
-import type { ZiweiChart, ZiweiPalace } from "../types/chart";
+import { getStarElement } from "../engine/starElements";
+import type { ElementName, ZiweiChart, ZiweiPalace } from "../types/chart";
+
+const STAR_ELEMENT_TEXT: Record<ElementName, string> = {
+  Kim: "text-yellow-700",
+  Mộc: "text-emerald-700",
+  Thủy: "text-sky-700",
+  Hỏa: "text-rose-700",
+  Thổ: "text-amber-900",
+};
+
+const STAR_ELEMENT_DOT: Record<ElementName, string> = {
+  Kim: "bg-yellow-600",
+  Mộc: "bg-emerald-600",
+  Thủy: "bg-sky-600",
+  Hỏa: "bg-rose-600",
+  Thổ: "bg-amber-800",
+};
+
+function starElementClass(starName: string, fallback = "text-stone-700"): string {
+  const el = getStarElement(starName);
+  return el ? STAR_ELEMENT_TEXT[el] : fallback;
+}
+
+function starTitle(starName: string): string | undefined {
+  const el = getStarElement(starName);
+  return el ? `${starName} (${el})` : undefined;
+}
 
 interface ZiweiBoardProps {
   chart: ZiweiChart;
@@ -166,7 +193,10 @@ function PalaceCard({
           ) : (
             palace.majorStars.map((s, idx) => (
               <div key={idx} className="flex items-center justify-between gap-1">
-                <span className="font-semibold text-rose-700">
+                <span
+                  title={starTitle(s.name)}
+                  className={`font-semibold ${starElementClass(s.name, "text-stone-800")}`}
+                >
                   {s.name}
                   {s.brightness ? (
                     <span className="ml-1 text-[10px] font-normal text-stone-500">
@@ -230,13 +260,10 @@ function PalaceCard({
                 {goodStars.map((s, idx) => (
                   <div
                     key={idx}
+                    title={starTitle(s.name)}
                     className={`flex items-center gap-0.5 ${
-                      s.isThaiTue
-                        ? "font-semibold text-emerald-700"
-                        : s.isMinor
-                          ? "font-semibold text-emerald-800"
-                          : "text-stone-700"
-                    }`}
+                      s.isThaiTue || s.isMinor ? "font-semibold " : ""
+                    }${starElementClass(s.name)}`}
                   >
                     <span>{s.name}</span>
                     {s.mutagen && (
@@ -254,11 +281,10 @@ function PalaceCard({
                 {neutralStars.map((s, idx) => (
                   <div
                     key={idx}
+                    title={starTitle(s.name)}
                     className={`flex items-center justify-center gap-0.5 ${
-                      s.isThaiTue
-                        ? "font-semibold text-amber-800"
-                        : "text-stone-500"
-                    }`}
+                      s.isThaiTue ? "font-semibold " : ""
+                    }${starElementClass(s.name, "text-stone-500")}`}
                   >
                     <span>{s.name}</span>
                     {s.mutagen && (
@@ -276,11 +302,10 @@ function PalaceCard({
                 {badStars.map((s, idx) => (
                   <div
                     key={idx}
+                    title={starTitle(s.name)}
                     className={`flex items-center justify-end gap-0.5 ${
-                      s.isMinor
-                        ? "font-semibold text-rose-700"
-                        : "text-stone-500"
-                    }`}
+                      s.isMinor ? "font-semibold " : ""
+                    }${starElementClass(s.name, "text-stone-500")}`}
                   >
                     <span>{s.name}</span>
                     {s.mutagen && (
@@ -384,7 +409,17 @@ export function ZiweiBoard({
                       </div>
                     </div>
 
-                    <div className="mt-3 border-t border-amber-200/80 pt-2.5">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[10px]">
+                      <span className="font-medium text-stone-500">Ngũ hành sao:</span>
+                      {(["Kim", "Mộc", "Thủy", "Hỏa", "Thổ"] as ElementName[]).map((el) => (
+                        <span key={el} className={`inline-flex items-center gap-1 font-medium ${STAR_ELEMENT_TEXT[el]}`}>
+                          <span className={`inline-block h-2 w-2 rounded-full ${STAR_ELEMENT_DOT[el]}`} />
+                          {el}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-2 border-t border-amber-200/80 pt-2.5">
                       <div className="flex items-center justify-between gap-2">
                         <label className="text-[11px] font-medium text-stone-700">
                           Xem vận hạn năm:
