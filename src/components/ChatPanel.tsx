@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronDown, ChevronUp, Send, Sparkles, Trash2, AlertCircle, Settings, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, MessageSquareText, Send, Trash2, AlertCircle, Settings, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -188,7 +188,7 @@ export function ChatPanel({
     <aside className="flex h-full w-96 shrink-0 flex-col border-l border-stone-200 bg-white print:hidden">
       <div className="flex items-center justify-between border-b border-stone-200 px-4 py-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-emerald-700" />
+          <MessageSquareText className="h-4 w-4 text-emerald-700" />
           <div>
             <div className="text-sm font-semibold text-stone-900">
               AI Luận Giải
@@ -201,16 +201,20 @@ export function ChatPanel({
         <div className="flex items-center gap-1">
           {messages.length > 0 && (
             <button
+              type="button"
               onClick={() => onMessagesChange([])}
               className="rounded-lg p-1.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+              aria-label="Xóa lịch sử chat"
               title="Xóa lịch sử chat"
             >
               <Trash2 className="h-3.5 w-3.5" />
             </button>
           )}
           <button
+            type="button"
             onClick={onOpenSettings}
             className="rounded-lg p-1.5 text-stone-500 hover:bg-stone-100 hover:text-stone-800"
+            aria-label="Cài đặt AI Luận Giải"
             title="Cài đặt API Key"
           >
             <Settings className="h-4 w-4" />
@@ -363,6 +367,7 @@ export function ChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           disabled={isStreaming}
+          aria-label="Hỏi về sự nghiệp, tình duyên, vận hạn"
           placeholder="Hỏi về sự nghiệp, tình duyên, vận hạn..."
           className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none disabled:bg-stone-50"
         />
@@ -370,6 +375,7 @@ export function ChatPanel({
           type="submit"
           disabled={isStreaming || !input.trim()}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50 transition"
+          aria-label="Gửi câu hỏi"
           title="Gửi"
         >
           <Send className="h-3.5 w-3.5" />

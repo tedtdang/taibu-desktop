@@ -214,7 +214,9 @@ export function SettingsModal({
             Cài đặt AI Luận Giải
           </h2>
           <button
+            type="button"
             onClick={onClose}
+            aria-label="Đóng"
             className="rounded-lg p-1 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
           >
             <X className="h-4 w-4" />
@@ -307,10 +309,11 @@ export function SettingsModal({
             )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-stone-700">
+            <label htmlFor="settings-api-key" className="mb-1 block text-xs font-medium text-stone-700">
               API Key (lưu cục bộ trên máy)
             </label>
             <input
+              id="settings-api-key"
               type="password"
               value={apiKey}
               onChange={(e) => setApiKey(e.target.value)}
@@ -420,6 +423,7 @@ export function SettingsModal({
               rows={2}
               value={pendingNote}
               onChange={(e) => setPendingNote(e.target.value)}
+              aria-label="Ghi chú tri thức bổ sung"
               placeholder="Dán ghi chú mới tại đây (sau khi lưu ô này sẽ trống lại như cũ)..."
               className="w-full rounded-lg border border-stone-300 px-3 py-2 text-xs focus:border-emerald-600 focus:outline-none"
             />
@@ -428,6 +432,7 @@ export function SettingsModal({
                 type="url"
                 value={knowledgeUrl}
                 onChange={(e) => setKnowledgeUrl(e.target.value)}
+                aria-label="Đường dẫn file tri thức .md hoặc .txt"
                 placeholder="Hoặc dán link file .md/.txt trên web (vd: GitHub link)..."
                 className="flex-1 rounded-lg border border-stone-300 px-2.5 py-1.5 text-xs focus:border-emerald-600 focus:outline-none"
               />
