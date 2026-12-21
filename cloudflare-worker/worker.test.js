@@ -221,4 +221,101 @@ describe("taibu proxy worker", () => {
     expect(modelsResp.status).toBe(200);
     expect(limitMock).not.toHaveBeenCalled();
   });
+
+  it("falls back to next Gemini model when the first times out", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url, init) => {
+        const body = JSON.parse(init.body);
+        if (body.model === "gemini-3.6-flash") {
+          return new Promise((_resolve, reject) => {
+            init.signal.addEventListener("abort", () =>
+              reject(new DOMException("Aborted", "AbortError"))
+            );
+          });
+        }
+        return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+      })
+    );
+    const resp = await worker.fetch(
+      chat({ model: "gemini-3.6-flash", messages: [] }),
+      { ...env, GEMINI_TIMEOUT_MS: "50" }
+    );
+    expect(resp.status).toBe(200);
+    expect(resp.headers.get("X-Taibu-Model")).toBe("gemini-3.7-flash");
+  });
+
+  it("falls back from 400 DEGRADED on Gemma to Nemotron", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url, init) => {
+        const body = JSON.parse(init.body);
+        if (String(url).includes("googleapis")) {
+          return new Promise((_resolve, reject) => {
+            init.signal.addEventListener("abort", () =>
+              reject(new DOMException("Aborted", "AbortError"))
+            );
+          });
+        }
+        if (body.model === DEFAULT_FALLBACK_MODELS[0]) {
+          return Promise.resolve(
+            new Response(
+              JSON.stringify({ error: { message: "Provider returned error", code: 400, metadata: { raw: "DEGRADED function cannot be invoked" } } }),
+              { status: 400 }
+            )
+          );
+        }
+        return Promise.resolve(new Response(JSON.stringify({ ok: true }), { status: 200 }));
+      })
+    );
+    const resp = await worker.fetch(
+      chat({ model: "gemini-3.6-flash", messages: [] }),
+      { ...env, GEMINI_TIMEOUT_MS: "50" }
+    );
+    expect(resp.status).toBe(200);
+    expect(resp.headers.get("X-Taibu-Model")).toBe(DEFAULT_FALLBACK_MODELS[1]);
+  });
+
+  it("returns friendly Vietnamese 503 without X-Taibu-Model when every model fails", async () => {
+    mockUpstream((url) =>
+      String(url).includes("googleapis")
+        ? [429, { error: "quota" }]
+        : [400, { error: { message: "DEGRADED function cannot be invoked" } }]
+    );
+    const resp = await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), env);
+    expect(resp.status).toBe(503);
+    expect(resp.headers.get("X-Taibu-Model")).toBeNull();
+    const data = await resp.json();
+    expect(data.error).toBe("Các model AI đang quá tải hoặc tạm ngưng. Vui lòng thử lại sau ít phút.");
+  });
+
+  it("does not abort an active stream body after headers arrive", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        const stream = new ReadableStream({
+          start(controller) {
+            setTimeout(() => {
+              controller.enqueue(new TextEncoder().encode("data: hello\n\n"));
+              controller.close();
+            }, 100);
+          },
+        });
+        return new Response(stream, { status: 200, headers: { "Content-Type": "text/event-stream" } });
+      })
+    );
+    const resp = await worker.fetch(
+      chat({ model: "gemini-3.6-flash", messages: [], stream: true }),
+      { ...env, GEMINI_TIMEOUT_MS: "30" }
+    );
+    expect(resp.status).toBe(200);
+    expect(await resp.text()).toBe("data: hello\n\n");
+  });
+
+  it("returns real 400 from Gemini without falling back", async () => {
+    const calls = mockUpstream(() => [400, { error: { message: "Invalid argument: bad schema" } }]);
+    const resp = await worker.fetch(chat({ model: "gemini-3.6-flash", messages: [] }), env);
+    expect(resp.status).toBe(400);
+    expect(calls).toHaveLength(1);
+  });
 });
