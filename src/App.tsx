@@ -13,6 +13,7 @@ import { calculateBazi } from "./engine/bazi";
 import { buildChartFacts } from "./engine/chartFacts";
 import { buildChartContext } from "./engine/contextBuilder";
 import { buildPalaceAnalysisPrompt } from "./engine/palacePrompt";
+import { resolvePromptTargetYear } from "./engine/targetYearResolver";
 import { CLASSIC_KNOWLEDGE_PROMPT } from "./engine/knowledgeBase";
 import { calculateZiwei } from "./engine/ziwei";
 import {
@@ -153,6 +154,25 @@ export default function App() {
     const facts = buildChartFacts(baziChart, ziweiChart);
     return (palaceName: string) => buildPalaceAnalysisPrompt(ziweiChart, facts, palaceName);
   }, [baziChart, ziweiChart]);
+
+  const resolveChartForPrompt = (prompt: string) => {
+    if (!activeProfile) {
+      return { chartContext, baziChart, ziweiChart };
+    }
+    const nextYear = resolvePromptTargetYear(prompt);
+    if (nextYear === undefined || nextYear === targetYear) {
+      return { chartContext, baziChart, ziweiChart };
+    }
+    try {
+      const nextBazi = calculateBazi(activeProfile.birth, nextYear);
+      const nextZiwei = calculateZiwei(activeProfile.birth, nextYear);
+      const nextContext = buildChartContext(activeProfile, nextBazi, nextZiwei);
+      setTargetYear(nextYear);
+      return { chartContext: nextContext, baziChart: nextBazi, ziweiChart: nextZiwei };
+    } catch {
+      return { chartContext, baziChart, ziweiChart };
+    }
+  };
 
   const handleSaveProfile = async (profile: Profile) => {
     const exists = profiles.some((p) => p.id === profile.id);
@@ -407,6 +427,7 @@ export default function App() {
           onMessagesChange={handleMessagesChange}
           onOpenSettings={() => setShowSettingsModal(true)}
           buildPalacePrompt={buildPalacePrompt}
+          resolveChartForPrompt={resolveChartForPrompt}
         />
       )}
 
