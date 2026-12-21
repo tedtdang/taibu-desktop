@@ -28,6 +28,8 @@ const GEMINI_MAX_TOKENS_CAP = 8192;
 
 const DEFAULT_RATE_LIMIT = 20;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
+const DEFAULT_GEMINI_TIMEOUT_MS = 20000;
+const DEFAULT_OPENROUTER_TIMEOUT_MS = 45000;
 
 /**
  * Bộ đếm cửa sổ trượt trong bộ nhớ của isolate (cố gắng tối đa, không toàn cục).
@@ -83,6 +85,24 @@ function parseRateLimit(env) {
 const isGeminiModel = (m) => /^gemini-[\w.-]+$/.test(m);
 const isFreeModel = (m) => m.endsWith(":free") || m === "openrouter/free";
 const shouldFallBack = (status) => status === 429 || status >= 500;
+const isDegraded = (status, text) =>
+  (status === 400 || status === 404) &&
+  /DEGRADED|temporarily rate-limited|overloaded|unavailable/i.test(text);
+
+function parsePositiveInt(raw, fallback) {
+  const n = Number(raw);
+  return Number.isInteger(n) && n > 0 ? n : fallback;
+}
+
+async function fetchWithTimeout(url, init, ms) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), ms);
+  try {
+    return await fetch(url, { ...init, signal: ctrl.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 function json(status, body, corsHeaders) {
   return new Response(JSON.stringify(body), {
@@ -112,8 +132,9 @@ function geminiChain(env, requested) {
 const lowReasoningModels = new Set();
 const isThinkingLevelError = (status, text) => status === 400 && /thinking level|reasoning[_ ]effort/i.test(text);
 
-async function callOpenRouter(env, pathAndQuery, method, body) {
-  return fetch(OPENROUTER_BASE + pathAndQuery, {
+async function callOpenRouter(env, pathAndQuery, method, body, timeoutMs) {
+  const fetcher = timeoutMs ? (u, i) => fetchWithTimeout(u, i, timeoutMs) : fetch;
+  return fetcher(OPENROUTER_BASE + pathAndQuery, {
     method,
     headers: {
       "Content-Type": "application/json",
@@ -133,11 +154,16 @@ async function postGemini(env, payload, model, effort) {
     reasoning_effort: effort,
   };
   delete body.reasoning;
-  return fetch(GEMINI_URL, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.GEMINI_API_KEY}` },
-    body: JSON.stringify(body),
-  });
+  const timeoutMs = parsePositiveInt(env?.GEMINI_TIMEOUT_MS, DEFAULT_GEMINI_TIMEOUT_MS);
+  return fetchWithTimeout(
+    GEMINI_URL,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: `Bearer ${env.GEMINI_API_KEY}` },
+      body: JSON.stringify(body),
+    },
+    timeoutMs
+  );
 }
 
 async function callGemini(env, payload, model) {
@@ -245,17 +271,39 @@ export default {
       }
     }
 
-    const candidates = gemini ? fallbackModels(env) : [model];
-    let last;
-    for (const candidate of candidates) {
+    if (!gemini) {
+      const body = JSON.stringify({
+        ...parsed,
+        model,
+        max_tokens: Math.min(Number(parsed.max_tokens) || 2048, MAX_TOKENS_CAP),
+      });
+      const resp = await callOpenRouter(env, "/chat/completions", "POST", body);
+      return withCors(resp, corsHeaders, model);
+    }
+
+    const orTimeoutMs = parsePositiveInt(env?.OPENROUTER_TIMEOUT_MS, DEFAULT_OPENROUTER_TIMEOUT_MS);
+    for (const candidate of fallbackModels(env)) {
       const body = JSON.stringify({
         ...parsed,
         model: candidate,
         max_tokens: Math.min(Number(parsed.max_tokens) || 2048, MAX_TOKENS_CAP),
       });
-      last = await callOpenRouter(env, "/chat/completions", "POST", body);
-      if (!gemini || !shouldFallBack(last.status)) return withCors(last, corsHeaders, candidate);
+      try {
+        const resp = await callOpenRouter(env, "/chat/completions", "POST", body, orTimeoutMs);
+        if (shouldFallBack(resp.status)) continue;
+        if (resp.status === 400 || resp.status === 404) {
+          const text = await resp.clone().text();
+          if (isDegraded(resp.status, text)) continue;
+        }
+        return withCors(resp, corsHeaders, candidate);
+      } catch {
+        // network error or timeout → next candidate
+      }
     }
-    return withCors(last, corsHeaders, candidates.at(-1));
+    return json(
+      503,
+      { error: "Các model AI đang quá tải hoặc tạm ngưng. Vui lòng thử lại sau ít phút." },
+      corsHeaders
+    );
   },
 };
