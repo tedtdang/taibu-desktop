@@ -30,6 +30,11 @@ interface ChatPanelProps {
   onMessagesChange: (next: ChatMessage[]) => void;
   onOpenSettings: () => void;
   buildPalacePrompt?: (palaceName: string) => string;
+  resolveChartForPrompt?: (prompt: string) => {
+    chartContext: string;
+    baziChart: BaziChart | null;
+    ziweiChart: ZiweiChart | null;
+  };
 }
 
 const QUICK_PROMPTS = [
@@ -55,6 +60,7 @@ export function ChatPanel({
   onMessagesChange,
   onOpenSettings,
   buildPalacePrompt,
+  resolveChartForPrompt,
 }: ChatPanelProps) {
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
@@ -97,14 +103,21 @@ export function ChatPanel({
     setInput("");
     setIsStreaming(true);
 
+    const resolved = resolveChartForPrompt
+      ? resolveChartForPrompt(trimmed)
+      : { chartContext, baziChart: baziChart ?? null, ziweiChart: ziweiChart ?? null };
+    const effectiveContext = resolved.chartContext;
+    const effectiveBazi = resolved.baziChart;
+    const effectiveZiwei = resolved.ziweiChart;
+
     let selectedRulesText: string | undefined;
-    if (settings.knowledgeMode === "structured" && baziChart && ziweiChart) {
+    if (settings.knowledgeMode === "structured" && effectiveBazi && effectiveZiwei) {
       try {
         const res = await fetch("./knowledge.bundle.json");
         if (res.ok) {
           const bundle = (await res.json()) as KnowledgeBundle;
-          const facts = buildChartFacts(baziChart, ziweiChart);
-          const rules = selectRules(bundle, { bazi: baziChart, ziwei: ziweiChart, facts });
+          const facts = buildChartFacts(effectiveBazi, effectiveZiwei);
+          const rules = selectRules(bundle, { bazi: effectiveBazi, ziwei: effectiveZiwei, facts });
           selectedRulesText = formatSelectedRules(rules);
         }
       } catch {
@@ -116,7 +129,7 @@ export function ChatPanel({
       systemPrompt: settings.systemPrompt,
       dynamicKnowledge,
       customKnowledge: settings.customKnowledge,
-      chartContext,
+      chartContext: effectiveContext,
       knowledgeMode: settings.knowledgeMode,
       selectedRulesText,
       audience: settings.audience,
@@ -146,11 +159,11 @@ export function ChatPanel({
       },
       onDone: () => {
         let evalFindings: ReturnType<typeof selectDisplayFindings> = [];
-        if (baziChart && ziweiChart && acc.trim()) {
+        if (effectiveBazi && effectiveZiwei && acc.trim()) {
           try {
             const clean = cleanAiMarkdown(acc);
-            const facts = buildChartFacts(baziChart, ziweiChart);
-            const evalRes = evaluateAiOutput(clean, { bazi: baziChart, ziwei: ziweiChart, facts });
+            const facts = buildChartFacts(effectiveBazi, effectiveZiwei);
+            const evalRes = evaluateAiOutput(clean, { bazi: effectiveBazi, ziwei: effectiveZiwei, facts });
             evalFindings = selectDisplayFindings(evalRes.findings);
           } catch (err) {
             console.warn("evaluateAiOutput failed", err);
