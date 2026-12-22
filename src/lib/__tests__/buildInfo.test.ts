@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   BUILD_INFO,
   fingerprint,
+  formatAppLabel,
   formatKnowledgeVersion,
   formatPrintFooter,
   formatPrintTimestamp,
@@ -11,7 +12,10 @@ const CJK = /[぀-ヿ㐀-䶿一-鿿가-힯]/;
 
 describe("buildInfo (PDF footer)", () => {
   it("injects real semver versions at build time", () => {
-    for (const v of Object.values(BUILD_INFO)) expect(v).toMatch(/^\d+\.\d+\.\d+/);
+    for (const v of [BUILD_INFO.app, BUILD_INFO.iztro, BUILD_INFO.lunarJavascript]) {
+      expect(v).toMatch(/^\d+\.\d+\.\d+/);
+    }
+    expect(BUILD_INFO.commit).toBeTruthy();
   });
 
   it("fingerprint is FNV-1a 32-bit over UTF-8 and stable", () => {
@@ -42,5 +46,21 @@ describe("buildInfo (PDF footer)", () => {
       )} · knowledge.md ${fingerprint("md")} (2 ký tự) · không có tùy chỉnh | In lúc 05/01/2026 07:03`
     );
     expect(CJK.test(footer)).toBe(false);
+  });
+
+  it("formatAppLabel includes commit except when missing or 'dev'", () => {
+    expect(formatAppLabel({ app: "0.3.0", commit: "a203db7" })).toBe("0.3.0 · a203db7");
+    expect(formatAppLabel({ app: "0.3.0" })).toBe("0.3.0");
+    expect(formatAppLabel({ app: "0.3.0", commit: "dev" })).toBe("0.3.0");
+  });
+
+  it("formatPrintFooter includes commit when present", () => {
+    const at = new Date(2026, 0, 5, 7, 3);
+    const footer = formatPrintFooter(
+      { app: "0.3.0", commit: "abc1234", iztro: "2.6.5", lunarJavascript: "1.7.8" },
+      { builtin: "lõi", dynamic: "md" },
+      at
+    );
+    expect(footer).toContain("v0.3.0 · abc1234");
   });
 });
