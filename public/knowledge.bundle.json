@@ -53,6 +53,36 @@
                       "body":  "[Nam Phái] Vị trí an thân \u0026 Nghề nghiệp: Tài Bạch có Hóa Kỵ hợp công quyền, tránh tự buôn bán; Tài có Thiên Cơ hợp doanh nghiệp tư; Tài có Cự Môn hợp nhà nước; Tài có Tử Vi hợp tự lập sự nghiệp; Tài có Liêm Phá tránh tự kinh doanh. Quan Lộc trống hợp tư nhân; Quan có Không Kiếp không hợp làm quan; Quan có Khoa dễ đỗ đạt, hợp giảng dạy. Nô Bộc có Lộc hợp hùn hạp; có Kỵ tránh hùn hạp anh em hay bạn bè."
                   },
                   {
+                      "id":  "zw.nguyen-ly.nhan-tuong-chi-tay",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  45,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Nhân tướng \u0026 Chỉ tay Bát Quái (tham chiếu khi có mô tả): Tam Đình ứng 3 chặng đời (Thượng đình trán, Trung đình mũi, Hạ đình hàm cằm). Bọng mắt dưới xem Tử Tức (trái trai, phải gái); đuôi mắt Gian Môn xem Phu Thê; lông mày xem Huynh Đệ (trái anh em, phải chị em). Khí sắc: vàng nhuận như ngọc là thuận lợi, đen tối hoặc xanh trên đuôi mày cần giữ sức khỏe và đi lại. Bàn tay trái đặt Bát Quái: Tốn Tài lộc, Ly Quan lộc, Khôn Con cái, Khảm Tổ nghiệp, Minh Đường giữa lòng tay trũng giữ nước là tốt."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.phu-the-hop-cung",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  52,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Phu Thê \u0026 Hợp cung: Thiên Phủ ở Phu Thê vợ hiền chồng thật thà; Thiên Tướng trợ thủ đắc lực; Hỏa Linh dễ gây gổ, thêm Cự Môn dễ kiện tụng; Phúc Đức có Hồng Loan/Thiên Hỷ dễ đa hôn. Kết hôn thường ứng Lưu niên vào Phu Thê, Phụ Mẫu hoặc tuổi 20–35 hội cát tinh, không bắt buộc phải có Hồng Loan. Kỹ thuật hợp cung: đặt Mệnh đối phương lên lá số mình — trùng Phụ Mẫu hợp kiểu mẹ con, trùng Huynh Đệ kiểu anh em, trùng Nô Bộc dễ hòa thuận nhưng khó cưới. So sánh hai vợ chồng: năm cả hai xấu nên phòng thủ, một tốt một xấu thì người tốt gánh vác."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tam-tai-cai-menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  75,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Công thức Tam Tài \u0026 Đạo đức tư vấn: Mệnh (Tử Vi) = 1/3, Địa (Phong Thủy) = 1/3, Nhân (Y học, Tâm tính, Hành động) = 1/3; con người nắm 2/3 vận mệnh. Nguyên tắc biến dịch: Sinh chưa chắc tốt, Khắc chưa chắc xấu, Hợp có thể hóa họa, Hình có thể sinh phúc; không võ đoán cực đoan khi chỉ thấy một sao xấu. Không hù dọa, không phán tử vong khi chỉ có Hóa Kỵ đơn lẻ; nói giảm nói tránh theo hướng tích cực (thay vì nói \"lục thân bất kháo\", hãy khuyên đương số tự lập nên sự nghiệp và giữ tâm an)."
+                  },
+                  {
                       "id":  "zw.nguyen-ly.tat-ach-noi-kinh",
                       "system":  "tuvi",
                       "status":  "reviewed",
@@ -113,6 +143,16 @@
                       "body":  "[Nam Phái] Tứ Hóa thực chiến: Hóa Lộc và Lộc Tồn chủ tiền bạc, tính tiết kiệm; gặp Thiên Mã (Lộc Mã giao trì) mới phát lớn qua giao dịch, di chuyển. Có Hóa Quyền thiếu Hóa Lộc hợp làm quản lý thuê; đủ Quyền và Lộc hợp tự làm chủ. Có Hóa Khoa thiếu Quyền hợp làm cố vấn, tham mưu, giảng dạy. Hóa Kỵ chủ trắc trở, nghĩ quẩn, công gấp đôi quả một nửa; Kỵ xung nặng hơn Kỵ tọa; Kỵ không kèm sát tinh chưa tới mức hiểm họa."
                   },
                   {
+                      "id":  "zw.nguyen-ly.tu-tuc-phu-mau",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  52,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Cung Tử Tức \u0026 Phụ Mẫu: Tử Tức vô chính diệu đối cung có Hóa Kỵ khó có con trai (dùng Địa và Y học hỗ trợ); Tả Phụ hoặc Hữu Bật đơn thủ khó có con, đồng cung vẫn có con trai; Tham Lang Hóa Lộc con trai làm chủ; Thất Sát Thiên Mã con ở xa; Phủ Vũ Hóa Kỵ cha con dễ xung đột; Thái Dương hãm ở Tử Tức con ở xa, thêm Kỵ Sát cần giữ an toàn; Hóa Quyền ứng con trưởng. Phụ Mẫu có Lộc buôn bán, Vũ Khúc ngành võ quý, Thất Sát cha theo võ; Cự Nhật giàu sang; Thái Dương có Kỵ xung cần lưu ý cha; Liêm Phá hoặc Hữu Bật đơn thủ cha mẹ dễ ly tán."
+                  },
+                  {
                       "id":  "zw.nguyen-ly.van-han-khau-quyet",
                       "system":  "tuvi",
                       "status":  "reviewed",
@@ -121,6 +161,16 @@
 
                                },
                       "body":  "[Nam Phái] Vận hạn \u0026 Hôn nhân: Mệnh tốt không bằng Vận tốt; vận lên quá nhanh dễ ẩn họa. Muốn xét năm nay phải ngó cả năm sau (năm sau có Hóa Kỵ thì quyết định năm nay dễ sai). Đại hạn và tiểu hạn trùng cung hung là đại hung, trùng Hồng Loan dễ thành hôn; đại vận đang có Hóa Kỵ thì Hồng Loan mất linh, qua Kỵ mới thuận. Phúc Đức là gốc của hôn nhân; Phụ Mẫu và Huynh Đệ cùng tụ Sát hoặc Kỵ là thế lục thân khó nhờ cậy."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.van-han-quy-tac-9",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  58,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Kích hoạt Vận hạn \u0026 Quy tắc số 9: Đại vận vào cung nào khí trường sao đó tự ứng; Tiểu hạn/Lưu niên đối xung Hóa Kỵ Đại vận dễ rạn nứt hôn nhân trong năm đó; Lưu niên đối xung Sát tinh lạc hãm là năm nặng trong Đại vận; hai Đại vận hung liền kề cần xem kèm lá số người thân. Chu kỳ 12 năm lặp lại hạn; nam giới gặp tuổi có số 9 thường tất toán nợ nghiệp (cộng 9 suy năm ứng như 35, 44, 53). Tuổi dùng Tuổi mụ (Năm xem - Năm sinh + 1) theo năm Âm lịch. Khoảng 70–80% người đi xem số đang ở Lưu niên gặp Hóa Kỵ."
                   },
                   {
                       "id":  "zw.star.cu-mon.menh",
@@ -791,56 +841,6 @@
                                                   ]
                                },
                       "body":  "[Nam Phái] Vũ Khúc sáng tại Mệnh: Hợp tài chính, quản trị, kỹ nghệ và kinh doanh; có khả năng tích lũy bền vững và giữ kỷ luật tài chính tốt."
-                  },
-                  {
-                      "id":  "zw.nguyen-ly.tu-tuc-phu-mau",
-                      "system":  "tuvi",
-                      "status":  "reviewed",
-                      "priority":  52,
-                      "when":  {
-
-                               },
-                      "body":  "[Nghê Hải Hạ] Cung Tử Tức \u0026 Phụ Mẫu: Tử Tức vô chính diệu đối cung có Hóa Kỵ khó có con trai (dùng Địa và Y học hỗ trợ); Tả Phụ hoặc Hữu Bật đơn thủ khó có con, đồng cung vẫn có con trai; Tham Lang Hóa Lộc con trai làm chủ; Thất Sát Thiên Mã con ở xa; Phủ Vũ Hóa Kỵ cha con dễ xung đột; Thái Dương hãm ở Tử Tức con ở xa, thêm Kỵ Sát cần giữ an toàn; Hóa Quyền ứng con trưởng. Phụ Mẫu có Lộc buôn bán, Vũ Khúc ngành võ quý, Thất Sát cha theo võ; Cự Nhật giàu sang; Thái Dương có Kỵ xung cần lưu ý cha; Liêm Phá hoặc Hữu Bật đơn thủ cha mẹ dễ ly tán."
-                  },
-                  {
-                      "id":  "zw.nguyen-ly.van-han-quy-tac-9",
-                      "system":  "tuvi",
-                      "status":  "reviewed",
-                      "priority":  58,
-                      "when":  {
-
-                               },
-                      "body":  "[Nghê Hải Hạ] Kích hoạt Vận hạn \u0026 Quy tắc số 9: Đại vận vào cung nào khí trường sao đó tự ứng; Tiểu hạn/Lưu niên đối xung Hóa Kỵ Đại vận dễ rạn nứt hôn nhân trong năm đó; Lưu niên đối xung Sát tinh lạc hãm là năm nặng trong Đại vận; hai Đại vận hung liền kề cần xem kèm lá số người thân. Chu kỳ 12 năm lặp lại hạn; nam giới gặp tuổi có số 9 thường tất toán nợ nghiệp (cộng 9 suy năm ứng như 35, 44, 53). Tuổi dùng Tuổi mụ (Năm xem - Năm sinh + 1) theo năm Âm lịch. Khoảng 70–80% người đi xem số đang ở Lưu niên gặp Hóa Kỵ."
-                  },
-                  {
-                      "id":  "zw.nguyen-ly.tam-tai-cai-menh",
-                      "system":  "tuvi",
-                      "status":  "reviewed",
-                      "priority":  75,
-                      "when":  {
-
-                               },
-                      "body":  "[Nghê Hải Hạ] Công thức Tam Tài \u0026 Đạo đức tư vấn: Mệnh (Tử Vi) = 1/3, Địa (Phong Thủy) = 1/3, Nhân (Y học, Tâm tính, Hành động) = 1/3; con người nắm 2/3 vận mệnh. Nguyên tắc biến dịch: Sinh chưa chắc tốt, Khắc chưa chắc xấu, Hợp có thể hóa họa, Hình có thể sinh phúc; không võ đoán cực đoan khi chỉ thấy một sao xấu. Không hù dọa, không phán tử vong khi chỉ có Hóa Kỵ đơn lẻ; nói giảm nói tránh theo hướng tích cực (thay vì nói \"lục thân bất kháo\", hãy khuyên đương số tự lập nên sự nghiệp và giữ tâm an)."
-                  },
-                  {
-                      "id":  "zw.nguyen-ly.nhan-tuong-chi-tay",
-                      "system":  "tuvi",
-                      "status":  "reviewed",
-                      "priority":  45,
-                      "when":  {
-
-                               },
-                      "body":  "[Nghê Hải Hạ] Nhân tướng \u0026 Chỉ tay Bát Quái (tham chiếu khi có mô tả): Tam Đình ứng 3 chặng đời (Thượng đình trán, Trung đình mũi, Hạ đình hàm cằm). Bọng mắt dưới xem Tử Tức (trái trai, phải gái); đuôi mắt Gian Môn xem Phu Thê; lông mày xem Huynh Đệ (trái anh em, phải chị em). Khí sắc: vàng nhuận như ngọc là thuận lợi, đen tối hoặc xanh trên đuôi mày cần giữ sức khỏe và đi lại. Bàn tay trái đặt Bát Quái: Tốn Tài lộc, Ly Quan lộc, Khôn Con cái, Khảm Tổ nghiệp, Minh Đường giữa lòng tay trũng giữ nước là tốt."
-                  },
-                  {
-                      "id":  "zw.nguyen-ly.phu-the-hop-cung",
-                      "system":  "tuvi",
-                      "status":  "reviewed",
-                      "priority":  52,
-                      "when":  {
-
-                               },
-                      "body":  "[Nghê Hải Hạ] Phu Thê \u0026 Hợp cung: Thiên Phủ ở Phu Thê vợ hiền chồng thật thà; Thiên Tướng trợ thủ đắc lực; Hỏa Linh dễ gây gổ, thêm Cự Môn dễ kiện tụng; Phúc Đức có Hồng Loan/Thiên Hỷ dễ đa hôn. Kết hôn thường ứng Lưu niên vào Phu Thê, Phụ Mẫu hoặc tuổi 20–35 hội cát tinh, không bắt buộc phải có Hồng Loan. Kỹ thuật hợp cung: đặt Mệnh đối phương lên lá số mình — trùng Phụ Mẫu hợp kiểu mẹ con, trùng Huynh Đệ kiểu anh em, trùng Nô Bộc dễ hòa thuận nhưng khó cưới. So sánh hai vợ chồng: năm cả hai xấu nên phòng thủ, một tốt một xấu thì người tốt gánh vác."
                   }
               ]
 }
