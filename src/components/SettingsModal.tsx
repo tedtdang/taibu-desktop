@@ -1,5 +1,6 @@
 import { RefreshCw, X } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
+import { BUILD_INFO, formatAppLabel } from "../lib/buildInfo";
 import {
   exportProfilesToJson,
   findDuplicateIndices,
@@ -555,20 +556,25 @@ export function SettingsModal({
             )}
           </div>
 
-          <div className="sticky bottom-0 -mx-6 -mb-6 flex justify-end gap-2 border-t border-stone-100 bg-white px-6 py-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
-            >
-              Hủy
-            </button>
-            <button
-              type="submit"
-              className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
-            >
-              Lưu cài đặt
-            </button>
+          <div className="sticky bottom-0 -mx-6 -mb-6 flex items-center justify-between gap-2 border-t border-stone-100 bg-white px-6 py-3">
+            <span className="text-[11px] text-stone-500">
+              Phiên bản: {formatAppLabel(BUILD_INFO)}
+            </span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={onClose}
+                className="rounded-lg border border-stone-300 px-4 py-2 text-xs font-medium text-stone-700 hover:bg-stone-50"
+              >
+                Hủy
+              </button>
+              <button
+                type="submit"
+                className="rounded-lg bg-emerald-700 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-800"
+              >
+                Lưu cài đặt
+              </button>
+            </div>
           </div>
         </form>
       </div>

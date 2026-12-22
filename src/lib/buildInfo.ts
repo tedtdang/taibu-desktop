@@ -1,5 +1,6 @@
 export interface BuildInfo {
   app: string;
+  commit?: string;
   iztro: string;
   lunarJavascript: string;
 }
@@ -12,9 +13,14 @@ export interface KnowledgeSources {
 
 export const BUILD_INFO: BuildInfo = {
   app: __APP_VERSION__,
+  commit: __APP_COMMIT__,
   iztro: __IZTRO_VERSION__,
   lunarJavascript: __LUNAR_JS_VERSION__,
 };
+
+export function formatAppLabel(info: Pick<BuildInfo, "app" | "commit">): string {
+  return info.commit && info.commit !== "dev" ? `${info.app} · ${info.commit}` : info.app;
+}
 
 const encoder = new TextEncoder();
 
@@ -47,7 +53,7 @@ export function formatKnowledgeVersion({ builtin, dynamic, custom }: KnowledgeSo
 
 export function formatPrintFooter(info: BuildInfo, knowledge: KnowledgeSources, printedAt: Date): string {
   return [
-    `Thái Bốc v${info.app}`,
+    `Thái Bốc v${formatAppLabel(info)}`,
     `Engine: iztro ${info.iztro}, lunar-javascript ${info.lunarJavascript}`,
     `Tri thức: ${formatKnowledgeVersion(knowledge)}`,
     `In lúc ${formatPrintTimestamp(printedAt)}`,
