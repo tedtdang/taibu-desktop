@@ -1,772 +1,846 @@
 {
-  "version": 1,
-  "ruleCount": 50,
-  "rules": [
-    {
-      "id": "bz.nguyen-ly.dai-van-luu-nien",
-      "system": "batu",
-      "status": "reviewed",
-      "priority": 100,
-      "when": {},
-      "body": "[Tử Bình Chân Thuyên] Đại Vận & Lưu Niên: Trọng Địa Chi hơn Thiên Can; đối chiếu Tam Hội, Tam Hợp, Lục Xung, Tam Hình vào Nhật Trụ và Dụng Thần."
-    },
-    {
-      "id": "bz.nguyen-ly.dung-than",
-      "system": "batu",
-      "status": "reviewed",
-      "priority": 100,
-      "when": {},
-      "body": "[Trích Thiên Tủy] Dụng Thần – Hỷ Thần – Kỵ Thần: Nhật Chủ Vượng ưu tiên Khắc (Quan/Sát), Tiết (Thực/Thương), Hao (Tài); Nhật Chủ Nhược ưu tiên Sinh (Ấn), Trợ (Tỷ/Kiếp)."
-    },
-    {
-      "id": "bz.nguyen-ly.nguyet-lenh",
-      "system": "batu",
-      "status": "reviewed",
-      "priority": 100,
-      "when": {},
-      "body": "[Tử Bình Chân Thuyên] Nguyệt Lệnh làm gốc: Xét độ Vượng/Nhược của Nhật Chủ theo Tiết Khí tháng sinh, kết hợp Thông Căn ở Địa Chi và Thấu Can để lập Cách Cục."
-    },
-    {
-      "id": "bz.nguyen-ly.thong-quan-dieu-hau",
-      "system": "batu",
-      "status": "reviewed",
-      "priority": 100,
-      "when": {},
-      "body": "[Trích Thiên Tủy] Thông Quan & Điều Hậu: Khi hai hành mạnh đối xung, dùng hành trung gian thông quan; sinh mùa Đông (Hợi–Tý–Sửu) ưu tiên Hỏa sưởi ấm, mùa Hạ (Tỵ–Ngọ–Mùi) ưu tiên Thủy nhuận hạ."
-    },
-    {
-      "id": "zw.nguyen-ly.nghe-nghiep-vi-tri",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 55,
-      "when": {},
-      "body": "[Nam Phái] Vị trí an thân & Nghề nghiệp: Tài Bạch có Hóa Kỵ hợp công quyền, tránh tự buôn bán; Tài có Thiên Cơ hợp doanh nghiệp tư; Tài có Cự Môn hợp nhà nước; Tài có Tử Vi hợp tự lập sự nghiệp; Tài có Liêm Phá tránh tự kinh doanh. Quan Lộc trống hợp tư nhân; Quan có Không Kiếp không hợp làm quan; Quan có Khoa dễ đỗ đạt, hợp giảng dạy. Nô Bộc có Lộc hợp hùn hạp; có Kỵ tránh hùn hạp anh em hay bạn bè."
-    },
-    {
-      "id": "zw.nguyen-ly.tat-ach-noi-kinh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 60,
-      "when": {},
-      "body": "[Nghê Hải Hạ] Tật Ách theo 12 Địa Chi Nội Kinh: Tý mật, Sửu gan, Dần phổi, Mão ruột già, Thìn dạ dày, Tỵ tỳ, Ngọ tim bẩm sinh, Mùi ruột non, Thân bàng quang, Dậu thận, Tuất tâm bào (bệnh tim về sau), Hợi tam tiêu (tiểu đường). Cung nào tụ nhiều sát tinh và Hóa Kỵ nhất là tạng yếu nhất, không chỉ xem riêng cung Tật Ách; thời điểm phát bệnh xem Lưu Niên."
-    },
-    {
-      "id": "zw.nguyen-ly.thai-tue",
-      "system": "tuvi",
-      "status": "draft",
-      "priority": 100,
-      "when": {},
-      "body": "[Nam Phái] Vòng Thái Tuế: Phân biệt Tam hợp Thái Tuế – Quan Phù – Bạch Hổ (chính trực, tự lực) với Tang – Tuế – Điếu (biến động, bôn ba)."
-    },
-    {
-      "id": "zw.nguyen-ly.tptc",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 100,
-      "when": {},
-      "body": "[Nam Phái] Nguyên tắc Tam Phương Tứ Chính: Chỉ sao ở Bản cung, 2 cung Tam hợp và Đối cung mới chiếu trực tiếp vào cung đang xét. Tuyệt đối tuân theo bảng `F.ZW.TPTC.*` đã tính sẵn."
-    },
-    {
-      "id": "zw.nguyen-ly.tu-hoa-phi-tinh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 100,
-      "when": {},
-      "body": "[Bắc Phái] Tứ Hóa & Phi Tinh: \"Sao định hình, Cung định việc, Hóa định khí, Phi định đường, Vận định thời.\" Lộc = Sinh, Quyền = Động, Khoa = Hiển/Giải, Kỵ = Kết/Nợ. Chú ý Nghịch thủy Kỵ, Nhập khố Kỵ (Thìn/Tuất/Sửu/Mùi), Sách mã Kỵ (Dần/Thân/Tỵ/Hợi), Tuần hoàn Kỵ và Thị phi Kỵ."
-    },
-    {
-      "id": "zw.nguyen-ly.tu-hoa-thuc-chien",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 70,
-      "when": {},
-      "body": "[Nam Phái] Tứ Hóa thực chiến: Hóa Lộc và Lộc Tồn chủ tiền bạc, tính tiết kiệm; gặp Thiên Mã (Lộc Mã giao trì) mới phát lớn qua giao dịch, di chuyển. Có Hóa Quyền thiếu Hóa Lộc hợp làm quản lý thuê; đủ Quyền và Lộc hợp tự làm chủ. Có Hóa Khoa thiếu Quyền hợp làm cố vấn, tham mưu, giảng dạy. Hóa Kỵ chủ trắc trở, nghĩ quẩn, công gấp đôi quả một nửa; Kỵ xung nặng hơn Kỵ tọa; Kỵ không kèm sát tinh chưa tới mức hiểm họa."
-    },
-    {
-      "id": "zw.nguyen-ly.tuan-triet",
-      "system": "tuvi",
-      "status": "draft",
-      "priority": 100,
-      "when": {},
-      "body": "[Nam Phái] Tuần – Triệt: Án ngữ 2 cung liền kề. Triệt mạnh tiền vận (trước 30 tuổi), Tuần xuyên suốt; đóng cung hãm hoặc gặp Sát tinh giúp chế hung, gặp Lộc/Tài tinh dễ làm hao tán hoặc chậm phát."
-    },
-    {
-      "id": "zw.nguyen-ly.van-han-khau-quyet",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 65,
-      "when": {},
-      "body": "[Nam Phái] Vận hạn & Hôn nhân: Mệnh tốt không bằng Vận tốt; vận lên quá nhanh dễ ẩn họa. Muốn xét năm nay phải ngó cả năm sau (năm sau có Hóa Kỵ thì quyết định năm nay dễ sai). Đại hạn và tiểu hạn trùng cung hung là đại hung, trùng Hồng Loan dễ thành hôn; đại vận đang có Hóa Kỵ thì Hồng Loan mất linh, qua Kỵ mới thuận. Phúc Đức là gốc của hôn nhân; Phụ Mẫu và Huynh Đệ cùng tụ Sát hoặc Kỵ là thế lục thân khó nhờ cậy."
-    },
-    {
-      "id": "zw.star.cu-mon.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Cự Môn"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Cự Môn tọa Mệnh: Ám tinh chủ ngôn ngữ, phân tích sâu, tư duy phản biện mạnh, tính cách thẳng thắn và đôi khi đa nghi."
-    },
-    {
-      "id": "zw.star.cu-mon.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Cự Môn"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Cự Môn hãm tại Mệnh: Dễ vướng thị phi, hiểu lầm trong giao tiếp hoặc tự tạo áp lực tâm lý. Chỉ nhắc Hóa Kỵ, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.cu-mon.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Cự Môn"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Cự Môn sáng tại Mệnh: Giỏi hùng biện, nghiên cứu, luật, giảng dạy hoặc tư vấn. Chỉ nhắc Hóa Lộc, Hóa Quyền, Lộc Tồn nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.liem-trinh.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Liêm Trinh"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Liêm Trinh tọa Mệnh: Thứ đào hoa và tù tinh, tính cách thẳng thắn, nguyên tắc, giàu đam mê, có sức hút và ý chí cạnh tranh cao."
-    },
-    {
-      "id": "zw.star.liem-trinh.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Liêm Trinh"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Liêm Trinh hãm tại Mệnh: Dễ nóng nảy, cố chấp hoặc vướng thị phi, rắc rối giấy tờ. Chỉ nhắc Hóa Kỵ, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.liem-trinh.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Liêm Trinh"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Liêm Trinh sáng tại Mệnh: Hợp pháp luật, quản lý, công nghệ và điều hành; giữ được uy quyền, sự liêm chính và khả năng tổ chức tốt."
-    },
-    {
-      "id": "zw.star.pha-quan.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Phá Quân"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Phá Quân tọa Mệnh: Hao tinh chủ tiên phong, cải cách, không ngại phá cũ lập mới, giàu sáng tạo và thích tự mở lối đi riêng."
-    },
-    {
-      "id": "zw.star.pha-quan.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Phá Quân"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Phá Quân hãm tại Mệnh: Dễ biến động nhiều, hao tán trước khi thành tựu; cần kỷ luật tài chính và tránh thay đổi đột ngột khi chưa có phương án dự phòng."
-    },
-    {
-      "id": "zw.star.pha-quan.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Phá Quân"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Phá Quân sáng tại Mệnh: Dễ tạo bước ngoặt lớn trong sự nghiệp, phù hợp vai trò tái cấu trúc, khởi nghiệp hoặc lĩnh vực đòi hỏi đổi mới liên tục."
-    },
-    {
-      "id": "zw.star.thai-am.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thái Âm"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thái Âm tọa Mệnh: Tài tinh chủ nhu hòa, tinh tế, giàu trực giác, coi trọng đời sống nội tâm, gia đình và tích lũy điền sản."
-    },
-    {
-      "id": "zw.star.thai-am.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thái Âm"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thái Âm hãm tại Mệnh: Dễ đa sầu, hay lo nghĩ, vất vả về tình cảm hoặc chuyện gia đạo; cần giữ cân bằng tâm lý và tránh suy diễn quá mức."
-    },
-    {
-      "id": "zw.star.thai-am.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thái Âm"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thái Âm sáng tại Mệnh: Tài lộc êm ả, có duyên với bất động sản, nghệ thuật hoặc tài chính dài hạn."
-    },
-    {
-      "id": "zw.star.thai-duong.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thái Dương"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thái Dương tọa Mệnh: Chủ quang minh, nhiệt tình, hào sảng, trọng danh dự và tinh thần trách nhiệm với tập thể, gia đình."
-    },
-    {
-      "id": "zw.star.thai-duong.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thái Dương"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thái Dương hãm tại Mệnh: Dễ vất vả, hao tâm tổn sức vì người khác mà ít được ghi nhận tương xứng; cần chú ý giữ gìn sức khỏe."
-    },
-    {
-      "id": "zw.star.thai-duong.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thái Dương"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thái Dương sáng tại Mệnh: Sự nghiệp dễ rạng rỡ, có danh tiếng và sức ảnh hưởng."
-    },
-    {
-      "id": "zw.star.tham-lang.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Tham Lang"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Tham Lang tọa Mệnh: Chính đào hoa và dục vọng tinh, đa tài, giao tiếp khéo, thích trải nghiệm mới và có hoài bão lớn trong sự nghiệp."
-    },
-    {
-      "id": "zw.star.tham-lang.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Tham Lang"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Tham Lang hãm tại Mệnh: Dễ phân tán mục tiêu, ham vui hoặc chạy theo nhiều sở thích nhất thời; cần kỷ luật bản thân để chuyển hóa năng lượng thành thành tựu thực chất."
-    },
-    {
-      "id": "zw.star.tham-lang.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Tham Lang"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Tham Lang sáng tại Mệnh: Năng lực giao tế mạnh, nhạy bén cơ hội. Chỉ nhắc Hỏa Tinh, Linh Tinh nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.that-sat.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thất Sát"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thất Sát tọa Mệnh: Tướng tinh chủ quyết liệt, độc lập, dám nghĩ dám làm, thẳng thắn và chịu được áp lực cạnh tranh lớn."
-    },
-    {
-      "id": "zw.star.that-sat.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thất Sát"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thất Sát sáng tại Mệnh: Có khí phách khai phá, bản lĩnh chỉ huy và sức bật mạnh trong môi trường kinh doanh cạnh tranh hoặc quản trị dự án khó."
-    },
-    {
-      "id": "zw.star.thien-co.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thiên Cơ"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Cơ tọa Mệnh: Thiện tinh chủ trí tuệ, mưu lược, linh hoạt và khéo phân tích, nhạy bén với cái mới và giỏi xoay xở tình huống."
-    },
-    {
-      "id": "zw.star.thien-co.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Cơ"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Cơ hãm tại Mệnh: Dễ suy nghĩ nhiều, hay thay đổi định hướng, thiếu kiên định. Chỉ nhắc Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.thien-co.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Cơ"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Cơ sáng tại Mệnh: Tư duy sắc sảo, sáng tạo, rất hợp công việc tham mưu, kỹ thuật, nghiên cứu, lập kế hoạch hoặc cố vấn chiến lược."
-    },
-    {
-      "id": "zw.star.thien-dong.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thiên Đồng"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Đồng tọa Mệnh: Phúc tinh chủ hiền hòa, lạc quan, giàu cảm xúc, thích sự an nhàn và hòa khí trong các mối quan hệ."
-    },
-    {
-      "id": "zw.star.thien-dong.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Đồng"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Đồng hãm tại Mệnh: Dễ thiếu quyết đoán, hay đổi hướng hoặc phải bôn ba nhiều trước khi ổn định; cần mục tiêu rõ ràng để tránh an phận sớm."
-    },
-    {
-      "id": "zw.star.thien-dong.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Đồng"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Đồng sáng tại Mệnh: Dễ có phúc ấm che chở, cuộc sống ít sóng gió, tâm tính cởi mở và hay gặp may mắn khi chuyển giai đoạn."
-    },
-    {
-      "id": "zw.star.thien-luong.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thiên Lương"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Lương tọa Mệnh: Ấm tinh chủ che chở, đạo đức, điềm tĩnh, thích giúp đỡ người khác và có duyên với y dược, giáo dục, nghiên cứu."
-    },
-    {
-      "id": "zw.star.thien-luong.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Lương"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Lương hãm tại Mệnh: Dễ cô độc, hay lo bao đồng hoặc gặp trắc trở ban đầu trước khi an ổn; nên tránh tự ôm việc ngoài khả năng."
-    },
-    {
-      "id": "zw.star.thien-luong.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Lương"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Lương sáng tại Mệnh: Hay gặp quý nhân giải ách, sống nguyên tắc, có uy tín chuyên môn và được kính trọng về nhân cách."
-    },
-    {
-      "id": "zw.star.thien-phu.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thiên Phủ"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Phủ tọa Mệnh: Tài khố chủ điềm đạm, cẩn trọng, giỏi giữ gìn, bảo toàn nguồn lực và có tinh thần che chở cho người xung quanh."
-    },
-    {
-      "id": "zw.star.thien-phu.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Phủ"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Phủ sáng tại Mệnh: Cuộc sống tương đối ổn định, có khả năng tích sản, quản lý tài chính và giữ vị thế vững chắc. Chỉ nhắc Lộc Tồn, Hóa Lộc nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.thien-tuong.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Thiên Tướng"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Tướng tọa Mệnh: Ấn tinh chủ công bằng, trọng nghĩa khí, lịch thiệp, coi trọng hình thức và có năng lực điều phối, hỗ trợ."
-    },
-    {
-      "id": "zw.star.thien-tuong.menh.ham",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Tướng"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Hãm"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Tướng hãm tại Mệnh: Dễ bị ràng buộc bởi trách nhiệm hoặc chịu áp lực thay người khác. Chỉ nhắc Kình Dương, Hóa Kỵ nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.thien-tuong.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Thiên Tướng"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Thiên Tướng sáng tại Mệnh: Được người trên và đồng nghiệp tín nhiệm, rất hợp vai trò trợ lý cấp cao, quản lý vận hành hoặc đại diện tổ chức."
-    },
-    {
-      "id": "zw.star.tu-vi.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Tử Vi"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Tử Vi tọa Mệnh: Đế tinh chủ tôn quý, tự trọng, có khí chất lãnh đạo, thích làm chủ và có khả năng bao quát."
-    },
-    {
-      "id": "zw.star.tu-vi.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Tử Vi"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Tử Vi sáng tại Mệnh: Khí chất vững vàng, dễ tạo uy tín và vị thế. Chỉ nhắc Tả Phụ, Hữu Bật, Thiên Khôi, Thiên Việt nếu bảng [F.ZW.TPTC.<Chi>] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
-    },
-    {
-      "id": "zw.star.vu-khuc.menh",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 80,
-      "when": {
-        "stars": [
-          "Vũ Khúc"
-        ],
-        "palaces": [
-          "Mệnh"
-        ]
-      },
-      "body": "[Nam Phái] Vũ Khúc tọa Mệnh: Tài tinh thuộc Kim chủ quyết đoán, thực tế, kiên nghị, làm việc có nguyên tắc và trọng chữ tín."
-    },
-    {
-      "id": "zw.star.vu-khuc.menh.sang",
-      "system": "tuvi",
-      "status": "reviewed",
-      "priority": 85,
-      "when": {
-        "stars": [
-          "Vũ Khúc"
-        ],
-        "palaces": [
-          "Mệnh"
-        ],
-        "brightness": [
-          "Miếu",
-          "Vượng",
-          "Đắc"
-        ]
-      },
-      "body": "[Nam Phái] Vũ Khúc sáng tại Mệnh: Hợp tài chính, quản trị, kỹ nghệ và kinh doanh; có khả năng tích lũy bền vững và giữ kỷ luật tài chính tốt."
-    }
-  ]
+    "version":  1,
+    "ruleCount":  55,
+    "rules":  [
+                  {
+                      "id":  "bz.nguyen-ly.dai-van-luu-nien",
+                      "system":  "batu",
+                      "status":  "reviewed",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Tử Bình Chân Thuyên] Đại Vận \u0026 Lưu Niên: Trọng Địa Chi hơn Thiên Can; đối chiếu Tam Hội, Tam Hợp, Lục Xung, Tam Hình vào Nhật Trụ và Dụng Thần."
+                  },
+                  {
+                      "id":  "bz.nguyen-ly.dung-than",
+                      "system":  "batu",
+                      "status":  "reviewed",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Trích Thiên Tủy] Dụng Thần – Hỷ Thần – Kỵ Thần: Nhật Chủ Vượng ưu tiên Khắc (Quan/Sát), Tiết (Thực/Thương), Hao (Tài); Nhật Chủ Nhược ưu tiên Sinh (Ấn), Trợ (Tỷ/Kiếp)."
+                  },
+                  {
+                      "id":  "bz.nguyen-ly.nguyet-lenh",
+                      "system":  "batu",
+                      "status":  "reviewed",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Tử Bình Chân Thuyên] Nguyệt Lệnh làm gốc: Xét độ Vượng/Nhược của Nhật Chủ theo Tiết Khí tháng sinh, kết hợp Thông Căn ở Địa Chi và Thấu Can để lập Cách Cục."
+                  },
+                  {
+                      "id":  "bz.nguyen-ly.thong-quan-dieu-hau",
+                      "system":  "batu",
+                      "status":  "reviewed",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Trích Thiên Tủy] Thông Quan \u0026 Điều Hậu: Khi hai hành mạnh đối xung, dùng hành trung gian thông quan; sinh mùa Đông (Hợi–Tý–Sửu) ưu tiên Hỏa sưởi ấm, mùa Hạ (Tỵ–Ngọ–Mùi) ưu tiên Thủy nhuận hạ."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.nghe-nghiep-vi-tri",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  55,
+                      "when":  {
+
+                               },
+                      "body":  "[Nam Phái] Vị trí an thân \u0026 Nghề nghiệp: Tài Bạch có Hóa Kỵ hợp công quyền, tránh tự buôn bán; Tài có Thiên Cơ hợp doanh nghiệp tư; Tài có Cự Môn hợp nhà nước; Tài có Tử Vi hợp tự lập sự nghiệp; Tài có Liêm Phá tránh tự kinh doanh. Quan Lộc trống hợp tư nhân; Quan có Không Kiếp không hợp làm quan; Quan có Khoa dễ đỗ đạt, hợp giảng dạy. Nô Bộc có Lộc hợp hùn hạp; có Kỵ tránh hùn hạp anh em hay bạn bè."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tat-ach-noi-kinh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  60,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Tật Ách theo 12 Địa Chi Nội Kinh: Tý mật, Sửu gan, Dần phổi, Mão ruột già, Thìn dạ dày, Tỵ tỳ, Ngọ tim bẩm sinh, Mùi ruột non, Thân bàng quang, Dậu thận, Tuất tâm bào (bệnh tim về sau), Hợi tam tiêu (tiểu đường). Cung nào tụ nhiều sát tinh và Hóa Kỵ nhất là tạng yếu nhất, không chỉ xem riêng cung Tật Ách; thời điểm phát bệnh xem Lưu Niên."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.thai-tue",
+                      "system":  "tuvi",
+                      "status":  "draft",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Nam Phái] Vòng Thái Tuế: Phân biệt Tam hợp Thái Tuế – Quan Phù – Bạch Hổ (chính trực, tự lực) với Tang – Tuế – Điếu (biến động, bôn ba)."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tptc",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Nam Phái] Nguyên tắc Tam Phương Tứ Chính: Chỉ sao ở Bản cung, 2 cung Tam hợp và Đối cung mới chiếu trực tiếp vào cung đang xét. Tuyệt đối tuân theo bảng `F.ZW.TPTC.*` đã tính sẵn."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tuan-triet",
+                      "system":  "tuvi",
+                      "status":  "draft",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Nam Phái] Tuần – Triệt: Án ngữ 2 cung liền kề. Triệt mạnh tiền vận (trước 30 tuổi), Tuần xuyên suốt; đóng cung hãm hoặc gặp Sát tinh giúp chế hung, gặp Lộc/Tài tinh dễ làm hao tán hoặc chậm phát."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tu-hoa-phi-tinh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  100,
+                      "when":  {
+
+                               },
+                      "body":  "[Bắc Phái] Tứ Hóa \u0026 Phi Tinh: \"Sao định hình, Cung định việc, Hóa định khí, Phi định đường, Vận định thời.\" Lộc = Sinh, Quyền = Động, Khoa = Hiển/Giải, Kỵ = Kết/Nợ. Chú ý Nghịch thủy Kỵ, Nhập khố Kỵ (Thìn/Tuất/Sửu/Mùi), Sách mã Kỵ (Dần/Thân/Tỵ/Hợi), Tuần hoàn Kỵ và Thị phi Kỵ."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tu-hoa-thuc-chien",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  70,
+                      "when":  {
+
+                               },
+                      "body":  "[Nam Phái] Tứ Hóa thực chiến: Hóa Lộc và Lộc Tồn chủ tiền bạc, tính tiết kiệm; gặp Thiên Mã (Lộc Mã giao trì) mới phát lớn qua giao dịch, di chuyển. Có Hóa Quyền thiếu Hóa Lộc hợp làm quản lý thuê; đủ Quyền và Lộc hợp tự làm chủ. Có Hóa Khoa thiếu Quyền hợp làm cố vấn, tham mưu, giảng dạy. Hóa Kỵ chủ trắc trở, nghĩ quẩn, công gấp đôi quả một nửa; Kỵ xung nặng hơn Kỵ tọa; Kỵ không kèm sát tinh chưa tới mức hiểm họa."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.van-han-khau-quyet",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  65,
+                      "when":  {
+
+                               },
+                      "body":  "[Nam Phái] Vận hạn \u0026 Hôn nhân: Mệnh tốt không bằng Vận tốt; vận lên quá nhanh dễ ẩn họa. Muốn xét năm nay phải ngó cả năm sau (năm sau có Hóa Kỵ thì quyết định năm nay dễ sai). Đại hạn và tiểu hạn trùng cung hung là đại hung, trùng Hồng Loan dễ thành hôn; đại vận đang có Hóa Kỵ thì Hồng Loan mất linh, qua Kỵ mới thuận. Phúc Đức là gốc của hôn nhân; Phụ Mẫu và Huynh Đệ cùng tụ Sát hoặc Kỵ là thế lục thân khó nhờ cậy."
+                  },
+                  {
+                      "id":  "zw.star.cu-mon.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Cự Môn"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Cự Môn tọa Mệnh: Ám tinh chủ ngôn ngữ, phân tích sâu, tư duy phản biện mạnh, tính cách thẳng thắn và đôi khi đa nghi."
+                  },
+                  {
+                      "id":  "zw.star.cu-mon.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Cự Môn"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Cự Môn hãm tại Mệnh: Dễ vướng thị phi, hiểu lầm trong giao tiếp hoặc tự tạo áp lực tâm lý. Chỉ nhắc Hóa Kỵ, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.cu-mon.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Cự Môn"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Cự Môn sáng tại Mệnh: Giỏi hùng biện, nghiên cứu, luật, giảng dạy hoặc tư vấn. Chỉ nhắc Hóa Lộc, Hóa Quyền, Lộc Tồn nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.liem-trinh.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Liêm Trinh"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Liêm Trinh tọa Mệnh: Thứ đào hoa và tù tinh, tính cách thẳng thắn, nguyên tắc, giàu đam mê, có sức hút và ý chí cạnh tranh cao."
+                  },
+                  {
+                      "id":  "zw.star.liem-trinh.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Liêm Trinh"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Liêm Trinh hãm tại Mệnh: Dễ nóng nảy, cố chấp hoặc vướng thị phi, rắc rối giấy tờ. Chỉ nhắc Hóa Kỵ, Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.liem-trinh.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Liêm Trinh"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Liêm Trinh sáng tại Mệnh: Hợp pháp luật, quản lý, công nghệ và điều hành; giữ được uy quyền, sự liêm chính và khả năng tổ chức tốt."
+                  },
+                  {
+                      "id":  "zw.star.pha-quan.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Phá Quân"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Phá Quân tọa Mệnh: Hao tinh chủ tiên phong, cải cách, không ngại phá cũ lập mới, giàu sáng tạo và thích tự mở lối đi riêng."
+                  },
+                  {
+                      "id":  "zw.star.pha-quan.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Phá Quân"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Phá Quân hãm tại Mệnh: Dễ biến động nhiều, hao tán trước khi thành tựu; cần kỷ luật tài chính và tránh thay đổi đột ngột khi chưa có phương án dự phòng."
+                  },
+                  {
+                      "id":  "zw.star.pha-quan.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Phá Quân"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Phá Quân sáng tại Mệnh: Dễ tạo bước ngoặt lớn trong sự nghiệp, phù hợp vai trò tái cấu trúc, khởi nghiệp hoặc lĩnh vực đòi hỏi đổi mới liên tục."
+                  },
+                  {
+                      "id":  "zw.star.thai-am.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thái Âm"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thái Âm tọa Mệnh: Tài tinh chủ nhu hòa, tinh tế, giàu trực giác, coi trọng đời sống nội tâm, gia đình và tích lũy điền sản."
+                  },
+                  {
+                      "id":  "zw.star.thai-am.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thái Âm"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thái Âm hãm tại Mệnh: Dễ đa sầu, hay lo nghĩ, vất vả về tình cảm hoặc chuyện gia đạo; cần giữ cân bằng tâm lý và tránh suy diễn quá mức."
+                  },
+                  {
+                      "id":  "zw.star.thai-am.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thái Âm"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thái Âm sáng tại Mệnh: Tài lộc êm ả, có duyên với bất động sản, nghệ thuật hoặc tài chính dài hạn."
+                  },
+                  {
+                      "id":  "zw.star.thai-duong.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thái Dương"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thái Dương tọa Mệnh: Chủ quang minh, nhiệt tình, hào sảng, trọng danh dự và tinh thần trách nhiệm với tập thể, gia đình."
+                  },
+                  {
+                      "id":  "zw.star.thai-duong.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thái Dương"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thái Dương hãm tại Mệnh: Dễ vất vả, hao tâm tổn sức vì người khác mà ít được ghi nhận tương xứng; cần chú ý giữ gìn sức khỏe."
+                  },
+                  {
+                      "id":  "zw.star.thai-duong.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thái Dương"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thái Dương sáng tại Mệnh: Sự nghiệp dễ rạng rỡ, có danh tiếng và sức ảnh hưởng."
+                  },
+                  {
+                      "id":  "zw.star.tham-lang.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Tham Lang"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Tham Lang tọa Mệnh: Chính đào hoa và dục vọng tinh, đa tài, giao tiếp khéo, thích trải nghiệm mới và có hoài bão lớn trong sự nghiệp."
+                  },
+                  {
+                      "id":  "zw.star.tham-lang.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Tham Lang"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Tham Lang hãm tại Mệnh: Dễ phân tán mục tiêu, ham vui hoặc chạy theo nhiều sở thích nhất thời; cần kỷ luật bản thân để chuyển hóa năng lượng thành thành tựu thực chất."
+                  },
+                  {
+                      "id":  "zw.star.tham-lang.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Tham Lang"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Tham Lang sáng tại Mệnh: Năng lực giao tế mạnh, nhạy bén cơ hội. Chỉ nhắc Hỏa Tinh, Linh Tinh nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.that-sat.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thất Sát"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thất Sát tọa Mệnh: Tướng tinh chủ quyết liệt, độc lập, dám nghĩ dám làm, thẳng thắn và chịu được áp lực cạnh tranh lớn."
+                  },
+                  {
+                      "id":  "zw.star.that-sat.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thất Sát"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thất Sát sáng tại Mệnh: Có khí phách khai phá, bản lĩnh chỉ huy và sức bật mạnh trong môi trường kinh doanh cạnh tranh hoặc quản trị dự án khó."
+                  },
+                  {
+                      "id":  "zw.star.thien-co.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Cơ"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thiên Cơ tọa Mệnh: Thiện tinh chủ trí tuệ, mưu lược, linh hoạt và khéo phân tích, nhạy bén với cái mới và giỏi xoay xở tình huống."
+                  },
+                  {
+                      "id":  "zw.star.thien-co.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Cơ"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Cơ hãm tại Mệnh: Dễ suy nghĩ nhiều, hay thay đổi định hướng, thiếu kiên định. Chỉ nhắc Kình Dương, Đà La, Hỏa Tinh, Linh Tinh, Địa Không, Địa Kiếp nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.thien-co.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Cơ"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Cơ sáng tại Mệnh: Tư duy sắc sảo, sáng tạo, rất hợp công việc tham mưu, kỹ thuật, nghiên cứu, lập kế hoạch hoặc cố vấn chiến lược."
+                  },
+                  {
+                      "id":  "zw.star.thien-dong.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Đồng"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thiên Đồng tọa Mệnh: Phúc tinh chủ hiền hòa, lạc quan, giàu cảm xúc, thích sự an nhàn và hòa khí trong các mối quan hệ."
+                  },
+                  {
+                      "id":  "zw.star.thien-dong.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Đồng"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Đồng hãm tại Mệnh: Dễ thiếu quyết đoán, hay đổi hướng hoặc phải bôn ba nhiều trước khi ổn định; cần mục tiêu rõ ràng để tránh an phận sớm."
+                  },
+                  {
+                      "id":  "zw.star.thien-dong.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Đồng"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Đồng sáng tại Mệnh: Dễ có phúc ấm che chở, cuộc sống ít sóng gió, tâm tính cởi mở và hay gặp may mắn khi chuyển giai đoạn."
+                  },
+                  {
+                      "id":  "zw.star.thien-luong.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Lương"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thiên Lương tọa Mệnh: Ấm tinh chủ che chở, đạo đức, điềm tĩnh, thích giúp đỡ người khác và có duyên với y dược, giáo dục, nghiên cứu."
+                  },
+                  {
+                      "id":  "zw.star.thien-luong.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Lương"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Lương hãm tại Mệnh: Dễ cô độc, hay lo bao đồng hoặc gặp trắc trở ban đầu trước khi an ổn; nên tránh tự ôm việc ngoài khả năng."
+                  },
+                  {
+                      "id":  "zw.star.thien-luong.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Lương"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Lương sáng tại Mệnh: Hay gặp quý nhân giải ách, sống nguyên tắc, có uy tín chuyên môn và được kính trọng về nhân cách."
+                  },
+                  {
+                      "id":  "zw.star.thien-phu.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Phủ"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thiên Phủ tọa Mệnh: Tài khố chủ điềm đạm, cẩn trọng, giỏi giữ gìn, bảo toàn nguồn lực và có tinh thần che chở cho người xung quanh."
+                  },
+                  {
+                      "id":  "zw.star.thien-phu.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Phủ"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Phủ sáng tại Mệnh: Cuộc sống tương đối ổn định, có khả năng tích sản, quản lý tài chính và giữ vị thế vững chắc. Chỉ nhắc Lộc Tồn, Hóa Lộc nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.thien-tuong.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Tướng"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Thiên Tướng tọa Mệnh: Ấn tinh chủ công bằng, trọng nghĩa khí, lịch thiệp, coi trọng hình thức và có năng lực điều phối, hỗ trợ."
+                  },
+                  {
+                      "id":  "zw.star.thien-tuong.menh.ham",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Tướng"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Hãm"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Tướng hãm tại Mệnh: Dễ bị ràng buộc bởi trách nhiệm hoặc chịu áp lực thay người khác. Chỉ nhắc Kình Dương, Hóa Kỵ nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.thien-tuong.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Thiên Tướng"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Thiên Tướng sáng tại Mệnh: Được người trên và đồng nghiệp tín nhiệm, rất hợp vai trò trợ lý cấp cao, quản lý vận hành hoặc đại diện tổ chức."
+                  },
+                  {
+                      "id":  "zw.star.tu-vi.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Tử Vi"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Tử Vi tọa Mệnh: Đế tinh chủ tôn quý, tự trọng, có khí chất lãnh đạo, thích làm chủ và có khả năng bao quát."
+                  },
+                  {
+                      "id":  "zw.star.tu-vi.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Tử Vi"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Tử Vi sáng tại Mệnh: Khí chất vững vàng, dễ tạo uy tín và vị thế. Chỉ nhắc Tả Phụ, Hữu Bật, Thiên Khôi, Thiên Việt nếu bảng [F.ZW.TPTC.\u003cChi\u003e] của cung Mệnh có ghi các sao đó; nếu không có thì không nhắc."
+                  },
+                  {
+                      "id":  "zw.star.vu-khuc.menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  80,
+                      "when":  {
+                                   "stars":  [
+                                                 "Vũ Khúc"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ]
+                               },
+                      "body":  "[Nam Phái] Vũ Khúc tọa Mệnh: Tài tinh thuộc Kim chủ quyết đoán, thực tế, kiên nghị, làm việc có nguyên tắc và trọng chữ tín."
+                  },
+                  {
+                      "id":  "zw.star.vu-khuc.menh.sang",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  85,
+                      "when":  {
+                                   "stars":  [
+                                                 "Vũ Khúc"
+                                             ],
+                                   "palaces":  [
+                                                   "Mệnh"
+                                               ],
+                                   "brightness":  [
+                                                      "Miếu",
+                                                      "Vượng",
+                                                      "Đắc"
+                                                  ]
+                               },
+                      "body":  "[Nam Phái] Vũ Khúc sáng tại Mệnh: Hợp tài chính, quản trị, kỹ nghệ và kinh doanh; có khả năng tích lũy bền vững và giữ kỷ luật tài chính tốt."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tu-tuc-phu-mau",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  52,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Cung Tử Tức \u0026 Phụ Mẫu: Tử Tức vô chính diệu đối cung có Hóa Kỵ khó có con trai (dùng Địa và Y học hỗ trợ); Tả Phụ hoặc Hữu Bật đơn thủ khó có con, đồng cung vẫn có con trai; Tham Lang Hóa Lộc con trai làm chủ; Thất Sát Thiên Mã con ở xa; Phủ Vũ Hóa Kỵ cha con dễ xung đột; Thái Dương hãm ở Tử Tức con ở xa, thêm Kỵ Sát cần giữ an toàn; Hóa Quyền ứng con trưởng. Phụ Mẫu có Lộc buôn bán, Vũ Khúc ngành võ quý, Thất Sát cha theo võ; Cự Nhật giàu sang; Thái Dương có Kỵ xung cần lưu ý cha; Liêm Phá hoặc Hữu Bật đơn thủ cha mẹ dễ ly tán."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.van-han-quy-tac-9",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  58,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Kích hoạt Vận hạn \u0026 Quy tắc số 9: Đại vận vào cung nào khí trường sao đó tự ứng; Tiểu hạn/Lưu niên đối xung Hóa Kỵ Đại vận dễ rạn nứt hôn nhân trong năm đó; Lưu niên đối xung Sát tinh lạc hãm là năm nặng trong Đại vận; hai Đại vận hung liền kề cần xem kèm lá số người thân. Chu kỳ 12 năm lặp lại hạn; nam giới gặp tuổi có số 9 thường tất toán nợ nghiệp (cộng 9 suy năm ứng như 35, 44, 53). Tuổi dùng Tuổi mụ (Năm xem - Năm sinh + 1) theo năm Âm lịch. Khoảng 70–80% người đi xem số đang ở Lưu niên gặp Hóa Kỵ."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.tam-tai-cai-menh",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  75,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Công thức Tam Tài \u0026 Đạo đức tư vấn: Mệnh (Tử Vi) = 1/3, Địa (Phong Thủy) = 1/3, Nhân (Y học, Tâm tính, Hành động) = 1/3; con người nắm 2/3 vận mệnh. Nguyên tắc biến dịch: Sinh chưa chắc tốt, Khắc chưa chắc xấu, Hợp có thể hóa họa, Hình có thể sinh phúc; không võ đoán cực đoan khi chỉ thấy một sao xấu. Không hù dọa, không phán tử vong khi chỉ có Hóa Kỵ đơn lẻ; nói giảm nói tránh theo hướng tích cực (thay vì nói \"lục thân bất kháo\", hãy khuyên đương số tự lập nên sự nghiệp và giữ tâm an)."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.nhan-tuong-chi-tay",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  45,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Nhân tướng \u0026 Chỉ tay Bát Quái (tham chiếu khi có mô tả): Tam Đình ứng 3 chặng đời (Thượng đình trán, Trung đình mũi, Hạ đình hàm cằm). Bọng mắt dưới xem Tử Tức (trái trai, phải gái); đuôi mắt Gian Môn xem Phu Thê; lông mày xem Huynh Đệ (trái anh em, phải chị em). Khí sắc: vàng nhuận như ngọc là thuận lợi, đen tối hoặc xanh trên đuôi mày cần giữ sức khỏe và đi lại. Bàn tay trái đặt Bát Quái: Tốn Tài lộc, Ly Quan lộc, Khôn Con cái, Khảm Tổ nghiệp, Minh Đường giữa lòng tay trũng giữ nước là tốt."
+                  },
+                  {
+                      "id":  "zw.nguyen-ly.phu-the-hop-cung",
+                      "system":  "tuvi",
+                      "status":  "reviewed",
+                      "priority":  52,
+                      "when":  {
+
+                               },
+                      "body":  "[Nghê Hải Hạ] Phu Thê \u0026 Hợp cung: Thiên Phủ ở Phu Thê vợ hiền chồng thật thà; Thiên Tướng trợ thủ đắc lực; Hỏa Linh dễ gây gổ, thêm Cự Môn dễ kiện tụng; Phúc Đức có Hồng Loan/Thiên Hỷ dễ đa hôn. Kết hôn thường ứng Lưu niên vào Phu Thê, Phụ Mẫu hoặc tuổi 20–35 hội cát tinh, không bắt buộc phải có Hồng Loan. Kỹ thuật hợp cung: đặt Mệnh đối phương lên lá số mình — trùng Phụ Mẫu hợp kiểu mẹ con, trùng Huynh Đệ kiểu anh em, trùng Nô Bộc dễ hòa thuận nhưng khó cưới. So sánh hai vợ chồng: năm cả hai xấu nên phòng thủ, một tốt một xấu thì người tốt gánh vác."
+                  }
+              ]
 }
