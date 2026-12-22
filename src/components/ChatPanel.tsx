@@ -315,9 +315,7 @@ export function ChatPanel({
                 <>
                   <div className="prose prose-xs max-w-none prose-headings:text-stone-900 prose-strong:text-stone-900">
                     <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                      {(settings.audience === "layperson"
-                        ? stripFactIds(cleanAiMarkdown(m.content))
-                        : cleanAiMarkdown(m.content)) ||
+                      {stripFactIds(cleanAiMarkdown(m.content)) ||
                         (isStreaming ? "Đang luận giải..." : "")}
                     </ReactMarkdown>
                   </div>

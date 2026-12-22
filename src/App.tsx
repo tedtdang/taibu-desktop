@@ -13,6 +13,7 @@ import { calculateBazi } from "./engine/bazi";
 import { buildChartFacts } from "./engine/chartFacts";
 import { buildChartContext } from "./engine/contextBuilder";
 import { buildPalaceAnalysisPrompt } from "./engine/palacePrompt";
+import { stripFactIds } from "./engine/displayText";
 import { resolvePromptTargetYear } from "./engine/targetYearResolver";
 import { CLASSIC_KNOWLEDGE_PROMPT } from "./engine/knowledgeBase";
 import { calculateZiwei } from "./engine/ziwei";
@@ -397,7 +398,7 @@ export default function App() {
                     ) : (
                       <div className="prose prose-xs max-w-none prose-headings:text-stone-900 prose-strong:text-stone-900">
                         <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                          {cleanAiMarkdown(m.content)}
+                          {stripFactIds(cleanAiMarkdown(m.content))}
                         </ReactMarkdown>
                       </div>
                     )}
