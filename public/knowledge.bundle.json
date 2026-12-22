@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "ruleCount": 46,
+  "ruleCount": 50,
   "rules": [
     {
       "id": "bz.nguyen-ly.dai-van-luu-nien",
@@ -35,6 +35,22 @@
       "body": "[Trích Thiên Tủy] Thông Quan & Điều Hậu: Khi hai hành mạnh đối xung, dùng hành trung gian thông quan; sinh mùa Đông (Hợi–Tý–Sửu) ưu tiên Hỏa sưởi ấm, mùa Hạ (Tỵ–Ngọ–Mùi) ưu tiên Thủy nhuận hạ."
     },
     {
+      "id": "zw.nguyen-ly.nghe-nghiep-vi-tri",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 55,
+      "when": {},
+      "body": "[Nam Phái] Vị trí an thân & Nghề nghiệp: Tài Bạch có Hóa Kỵ hợp công quyền, tránh tự buôn bán; Tài có Thiên Cơ hợp doanh nghiệp tư; Tài có Cự Môn hợp nhà nước; Tài có Tử Vi hợp tự lập sự nghiệp; Tài có Liêm Phá tránh tự kinh doanh. Quan Lộc trống hợp tư nhân; Quan có Không Kiếp không hợp làm quan; Quan có Khoa dễ đỗ đạt, hợp giảng dạy. Nô Bộc có Lộc hợp hùn hạp; có Kỵ tránh hùn hạp anh em hay bạn bè."
+    },
+    {
+      "id": "zw.nguyen-ly.tat-ach-noi-kinh",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 60,
+      "when": {},
+      "body": "[Nghê Hải Hạ] Tật Ách theo 12 Địa Chi Nội Kinh: Tý mật, Sửu gan, Dần phổi, Mão ruột già, Thìn dạ dày, Tỵ tỳ, Ngọ tim bẩm sinh, Mùi ruột non, Thân bàng quang, Dậu thận, Tuất tâm bào (bệnh tim về sau), Hợi tam tiêu (tiểu đường). Cung nào tụ nhiều sát tinh và Hóa Kỵ nhất là tạng yếu nhất, không chỉ xem riêng cung Tật Ách; thời điểm phát bệnh xem Lưu Niên."
+    },
+    {
       "id": "zw.nguyen-ly.thai-tue",
       "system": "tuvi",
       "status": "draft",
@@ -59,12 +75,28 @@
       "body": "[Bắc Phái] Tứ Hóa & Phi Tinh: \"Sao định hình, Cung định việc, Hóa định khí, Phi định đường, Vận định thời.\" Lộc = Sinh, Quyền = Động, Khoa = Hiển/Giải, Kỵ = Kết/Nợ. Chú ý Nghịch thủy Kỵ, Nhập khố Kỵ (Thìn/Tuất/Sửu/Mùi), Sách mã Kỵ (Dần/Thân/Tỵ/Hợi), Tuần hoàn Kỵ và Thị phi Kỵ."
     },
     {
+      "id": "zw.nguyen-ly.tu-hoa-thuc-chien",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 70,
+      "when": {},
+      "body": "[Nam Phái] Tứ Hóa thực chiến: Hóa Lộc và Lộc Tồn chủ tiền bạc, tính tiết kiệm; gặp Thiên Mã (Lộc Mã giao trì) mới phát lớn qua giao dịch, di chuyển. Có Hóa Quyền thiếu Hóa Lộc hợp làm quản lý thuê; đủ Quyền và Lộc hợp tự làm chủ. Có Hóa Khoa thiếu Quyền hợp làm cố vấn, tham mưu, giảng dạy. Hóa Kỵ chủ trắc trở, nghĩ quẩn, công gấp đôi quả một nửa; Kỵ xung nặng hơn Kỵ tọa; Kỵ không kèm sát tinh chưa tới mức hiểm họa."
+    },
+    {
       "id": "zw.nguyen-ly.tuan-triet",
       "system": "tuvi",
       "status": "draft",
       "priority": 100,
       "when": {},
       "body": "[Nam Phái] Tuần – Triệt: Án ngữ 2 cung liền kề. Triệt mạnh tiền vận (trước 30 tuổi), Tuần xuyên suốt; đóng cung hãm hoặc gặp Sát tinh giúp chế hung, gặp Lộc/Tài tinh dễ làm hao tán hoặc chậm phát."
+    },
+    {
+      "id": "zw.nguyen-ly.van-han-khau-quyet",
+      "system": "tuvi",
+      "status": "reviewed",
+      "priority": 65,
+      "when": {},
+      "body": "[Nam Phái] Vận hạn & Hôn nhân: Mệnh tốt không bằng Vận tốt; vận lên quá nhanh dễ ẩn họa. Muốn xét năm nay phải ngó cả năm sau (năm sau có Hóa Kỵ thì quyết định năm nay dễ sai). Đại hạn và tiểu hạn trùng cung hung là đại hung, trùng Hồng Loan dễ thành hôn; đại vận đang có Hóa Kỵ thì Hồng Loan mất linh, qua Kỵ mới thuận. Phúc Đức là gốc của hôn nhân; Phụ Mẫu và Huynh Đệ cùng tụ Sát hoặc Kỵ là thế lục thân khó nhờ cậy."
     },
     {
       "id": "zw.star.cu-mon.menh",
