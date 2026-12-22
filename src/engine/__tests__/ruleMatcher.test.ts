@@ -26,7 +26,7 @@ describe("knowledge bundle & validation", () => {
   it("public/knowledge.bundle.json khớp với kết quả build lại từ knowledge/rules/", () => {
     const rebuilt = buildKnowledgeBundle(ROOT);
     expect(committedBundle).toEqual(rebuilt);
-    expect(rebuilt.ruleCount).toBe(50);
+    expect(rebuilt.ruleCount).toBe(55);
   });
 
   it("bắt lỗi id trùng, khóa when lạ, tên sao/cung sai, chữ Hán và nội dung quá dài", () => {
