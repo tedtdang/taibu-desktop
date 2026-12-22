@@ -1,31 +1,3 @@
-const STEMS = [
-  "giáp",
-  "ất",
-  "bính",
-  "đinh",
-  "mậu",
-  "kỷ",
-  "canh",
-  "tân",
-  "nhâm",
-  "quý",
-] as const;
-
-const BRANCHES = [
-  "tý",
-  "sửu",
-  "dần",
-  "mão",
-  "thìn",
-  "tỵ",
-  "ngọ",
-  "mùi",
-  "thân",
-  "dậu",
-  "tuất",
-  "hợi",
-] as const;
-
 const STEM_ALT: Record<string, number> = {
   giáp: 0,
   ất: 1,
@@ -57,7 +29,7 @@ const BRANCH_ALT: Record<string, number> = {
 };
 
 const GAN_ZHI_RE = new RegExp(
-  `(?<![\\p{L}\\p{N}])(${[...STEMS, "qúy"].join("|")})\\s+(${[...BRANCHES, "tị"].join("|")})(?![\\p{L}\\p{N}])`,
+  `(?<![\\p{L}\\p{N}])(${Object.keys(STEM_ALT).join("|")})\\s+(${Object.keys(BRANCH_ALT).join("|")})(?![\\p{L}\\p{N}])`,
   "iu"
 );
 

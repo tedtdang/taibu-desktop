@@ -278,7 +278,7 @@ export function ChatPanel({
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-3 space-y-3">
         {messages.length === 0 ? (
-          <div className="py-12 text-center text-xs text-stone-400 space-y-1">
+          <div className="py-12 text-center text-xs text-stone-500 space-y-1">
             <p>Chọn một gợi ý nhanh ở trên hoặc đặt câu hỏi bất kỳ về lá số.</p>
             <p>Dữ liệu Tử Vi & Bát Tự đã được đính kèm tự động.</p>
           </div>
