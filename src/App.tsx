@@ -247,6 +247,7 @@ export default function App() {
           <div className="flex items-center gap-2">
             <div className="inline-flex rounded-xl bg-stone-100 p-1">
               <button
+                type="button"
                 onClick={() => setActiveTab("ziwei")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   activeTab === "ziwei"
@@ -257,6 +258,7 @@ export default function App() {
                 Tử Vi Đẩu Số
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab("bazi")}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   activeTab === "bazi"
@@ -270,6 +272,7 @@ export default function App() {
 
             {activeProfile && (
               <button
+                type="button"
                 onClick={() => window.print()}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
                 title="Xuất lá số ra PDF"
@@ -280,6 +283,7 @@ export default function App() {
             )}
 
             <button
+              type="button"
               onClick={() => setShowSettingsModal(true)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 hover:bg-stone-50"
             >

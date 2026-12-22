@@ -254,76 +254,42 @@ function PalaceCard({
 
           if (allSubStars.length === 0) return null;
 
+          const subColumns = [
+            { stars: goodStars, align: "text-left", justify: "", boldThaiTue: true, fallback: "text-stone-700" },
+            { stars: neutralStars, align: "text-center", justify: "justify-center ", boldThaiTue: true, fallback: "text-stone-500" },
+            { stars: badStars, align: "text-right", justify: "justify-end ", boldThaiTue: false, fallback: "text-stone-500" },
+          ];
+
           return (
             <div className="mt-2 grid grid-cols-3 gap-1 border-t border-stone-100 pt-1.5 text-[10px] leading-tight">
-              <div className="space-y-0.5 text-left">
-                {goodStars.map((s, idx) => (
-                  <div
-                    key={idx}
-                    title={starTitle(s.name)}
-                    className={`flex items-center gap-0.5 ${
-                      s.isThaiTue || s.isMinor ? "font-semibold " : ""
-                    }${starElementClass(s.name)}`}
-                  >
-                    <span>{s.name}</span>
-                    {s.mutagen && (
-                      <span
-                        className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
-                      >
-                        {s.mutagen}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-0.5 text-center">
-                {neutralStars.map((s, idx) => (
-                  <div
-                    key={idx}
-                    title={starTitle(s.name)}
-                    className={`flex items-center justify-center gap-0.5 ${
-                      s.isThaiTue ? "font-semibold " : ""
-                    }${starElementClass(s.name, "text-stone-500")}`}
-                  >
-                    <span>{s.name}</span>
-                    {s.mutagen && (
-                      <span
-                        className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
-                      >
-                        {s.mutagen}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
-
-              <div className="space-y-0.5 text-right">
-                {badStars.map((s, idx) => (
-                  <div
-                    key={idx}
-                    title={starTitle(s.name)}
-                    className={`flex items-center justify-end gap-0.5 ${
-                      s.isMinor ? "font-semibold " : ""
-                    }${starElementClass(s.name, "text-stone-500")}`}
-                  >
-                    <span>{s.name}</span>
-                    {s.mutagen && (
-                      <span
-                        className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
-                      >
-                        {s.mutagen}
-                      </span>
-                    )}
-                  </div>
-                ))}
-              </div>
+              {subColumns.map((col, colIdx) => (
+                <div key={colIdx} className={`space-y-0.5 ${col.align}`}>
+                  {col.stars.map((s, idx) => (
+                    <div
+                      key={idx}
+                      title={starTitle(s.name)}
+                      className={`flex ${col.justify}items-center gap-0.5 ${
+                        s.isMinor || (col.boldThaiTue && s.isThaiTue) ? "font-semibold " : ""
+                      }${starElementClass(s.name, col.fallback)}`}
+                    >
+                      <span>{s.name}</span>
+                      {s.mutagen && (
+                        <span
+                          className={`rounded px-0.5 text-[9px] font-semibold ${mutagenBadgeClass(s.mutagen)}`}
+                        >
+                          {s.mutagen}
+                        </span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ))}
             </div>
           );
         })()}
       </div>
 
-      <div className="mt-2 flex items-center justify-between border-t border-stone-100 pt-1 text-[10px] text-stone-400">
+      <div className="mt-2 flex items-center justify-between border-t border-stone-100 pt-1 text-[10px] text-stone-500">
         <div className="flex items-center gap-1">
           <span>{palace.changsheng12}</span>
           {palace.hasTuan && (
@@ -399,11 +365,11 @@ export function ZiweiBoard({
                       </div>
                       <div className="grid grid-cols-2 gap-2 pt-1 text-stone-700">
                         <div className="rounded-lg bg-white/80 p-2">
-                          <div className="text-[10px] text-stone-400">Mệnh chủ</div>
+                          <div className="text-[10px] text-stone-500">Mệnh chủ</div>
                           <div className="font-semibold">{chart.soulStar}</div>
                         </div>
                         <div className="rounded-lg bg-white/80 p-2">
-                          <div className="text-[10px] text-stone-400">Thân chủ</div>
+                          <div className="text-[10px] text-stone-500">Thân chủ</div>
                           <div className="font-semibold">{chart.bodyStar}</div>
                         </div>
                       </div>
@@ -421,10 +387,11 @@ export function ZiweiBoard({
 
                     <div className="mt-2 border-t border-amber-200/80 pt-2.5">
                       <div className="flex items-center justify-between gap-2">
-                        <label className="text-[11px] font-medium text-stone-700">
+                        <label htmlFor="ziwei-target-year" className="text-[11px] font-medium text-stone-700">
                           Xem vận hạn năm:
                         </label>
                         <input
+                          id="ziwei-target-year"
                           type="number"
                           min={1900}
                           max={2100}
