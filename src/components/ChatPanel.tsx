@@ -50,6 +50,12 @@ export function cleanAiMarkdown(text: string): string {
   return lintAiOutput(text).cleanText;
 }
 
+interface QueuedQuestion {
+  id: string;
+  text: string;
+  apiText?: string;
+}
+
 export function ChatPanel({
   profileName,
   chartContext,
@@ -68,9 +74,16 @@ export function ChatPanel({
   const [error, setError] = useState<string | null>(null);
   const [stopNotice, setStopNotice] = useState<string | null>(null);
   const [expandedEvalIds, setExpandedEvalIds] = useState<Record<string, boolean>>({});
+  const [queuedQuestions, setQueuedQuestions] = useState<QueuedQuestion[]>([]);
+  const queuedRef = useRef<QueuedQuestion[]>([]);
   const bottomRef = useRef<HTMLDivElement>(null);
   const stopHandlerRef = useRef<(() => void) | null>(null);
   const watchdogRef = useRef<ReturnType<typeof createStreamWatchdog> | null>(null);
+
+  const updateQueue = (next: QueuedQuestion[]) => {
+    queuedRef.current = next;
+    setQueuedQuestions(next);
+  };
 
   useEffect(() => {
     return () => {
@@ -82,9 +95,17 @@ export function ChatPanel({
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isStreaming]);
 
-  const sendPrompt = async (text: string, apiText?: string) => {
+  const sendPrompt = async (text: string, apiText?: string, baseMessages?: ChatMessage[]) => {
     const trimmed = text.trim();
-    if (!trimmed || isStreaming) return;
+    if (!trimmed) return;
+    if (isStreaming && !baseMessages) {
+      updateQueue([
+        ...queuedRef.current,
+        { id: crypto.randomUUID(), text: trimmed, ...(apiText ? { apiText } : {}) },
+      ]);
+      setInput("");
+      return;
+    }
 
     setError(null);
     setStopNotice(null);
@@ -108,7 +129,7 @@ export function ChatPanel({
       createdAt: new Date().toISOString(),
     };
 
-    const historyWithUser = [...messages, userMsg];
+    const historyWithUser = [...(baseMessages ?? messages), userMsg];
     let currentMessages = [...historyWithUser, assistantMsg];
     onMessagesChange(currentMessages);
     setInput("");
@@ -208,7 +229,7 @@ export function ChatPanel({
               console.warn("evaluateAiOutput failed", err);
             }
           }
-          onMessagesChange([
+          const completedMessages: ChatMessage[] = [
             ...historyWithUser,
             {
               ...assistantMsg,
@@ -216,8 +237,15 @@ export function ChatPanel({
               ...(servedBy ? { servedBy } : {}),
               ...(evalFindings.length > 0 ? { evalFindings } : {}),
             },
-          ], true);
-          setIsStreaming(false);
+          ];
+          onMessagesChange(completedMessages, true);
+          const [nextQueued, ...restQueue] = queuedRef.current;
+          if (nextQueued) {
+            updateQueue(restQueue);
+            void sendPrompt(nextQueued.text, nextQueued.apiText, completedMessages);
+          } else {
+            setIsStreaming(false);
+          }
         },
         onError: (errMsg) => {
           if (!watchdog.isCurrent(myRunId)) return;
@@ -294,9 +322,9 @@ export function ChatPanel({
         {QUICK_PROMPTS.map((q) => (
           <button
             key={q}
-            disabled={isStreaming}
+            type="button"
             onClick={() => void sendPrompt(q)}
-            className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 transition"
+            className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 transition"
           >
             {q}
           </button>
@@ -304,13 +332,12 @@ export function ChatPanel({
         {buildPalacePrompt && (
           <select
             aria-label="Luận cung theo 4 bước"
-            disabled={isStreaming}
             value=""
             onChange={(e) => {
               const name = e.target.value;
               if (name) void sendPrompt(palaceDisplayPrompt(name), buildPalacePrompt(name));
             }}
-            className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 disabled:opacity-50 transition"
+            className="rounded-full border border-emerald-200 bg-emerald-50/70 px-2.5 py-1 text-[11px] font-medium text-emerald-800 hover:bg-emerald-100 transition"
           >
             <option value="">Luận cung…</option>
             {PALACE_NAMES.map((name) => (
@@ -428,6 +455,33 @@ export function ChatPanel({
         <div ref={bottomRef} />
       </div>
 
+      {queuedQuestions.length > 0 && (
+        <div className="border-t border-stone-200 bg-stone-50 px-3 py-2 space-y-1">
+          <div className="text-[10px] font-semibold text-stone-500">
+            Hàng đợi ({queuedQuestions.length}):
+          </div>
+          {queuedQuestions.map((item) => (
+            <div
+              key={item.id}
+              className="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white px-2 py-1 text-[11px] text-stone-700"
+            >
+              <span className="truncate">{item.text}</span>
+              <button
+                type="button"
+                onClick={() =>
+                  updateQueue(queuedRef.current.filter((q) => q.id !== item.id))
+                }
+                aria-label={`Bỏ câu hỏi ${item.text}`}
+                title="Bỏ khỏi hàng đợi"
+                className="shrink-0 rounded p-0.5 text-stone-400 hover:bg-stone-100 hover:text-stone-700"
+              >
+                <X className="h-3 w-3" />
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+
       {/* Input */}
       <form
         onSubmit={handleSubmit}
@@ -438,7 +492,11 @@ export function ChatPanel({
           value={input}
           onChange={(e) => setInput(e.target.value)}
           aria-label="Hỏi về sự nghiệp, tình duyên, vận hạn"
-          placeholder="Hỏi về sự nghiệp, tình duyên, vận hạn..."
+          placeholder={
+            isStreaming
+              ? "Nhập câu hỏi tiếp theo (sẽ tự xếp hàng đợi)..."
+              : "Hỏi về sự nghiệp, tình duyên, vận hạn..."
+          }
           className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
         />
         {isStreaming && (
@@ -455,10 +513,10 @@ export function ChatPanel({
         )}
         <button
           type="submit"
-          disabled={isStreaming || !input.trim()}
+          disabled={!input.trim()}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-50 transition"
-          aria-label="Gửi câu hỏi"
-          title="Gửi"
+          aria-label={isStreaming ? "Thêm vào hàng đợi" : "Gửi câu hỏi"}
+          title={isStreaming ? "Thêm vào hàng đợi" : "Gửi"}
         >
           <Send className="h-3.5 w-3.5" />
         </button>
