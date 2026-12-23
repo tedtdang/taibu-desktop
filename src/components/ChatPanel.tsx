@@ -1,4 +1,4 @@
-import { AlertTriangle, ChevronDown, ChevronUp, MessageSquareText, Send, Trash2, AlertCircle, Settings, X } from "lucide-react";
+import { AlertTriangle, ChevronDown, ChevronUp, MessageSquareText, Send, Square, Trash2, AlertCircle, Settings, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
@@ -17,6 +17,7 @@ import { lintAiOutput } from "../engine/outputLinter";
 import { isBuiltInProxy, streamAiChat } from "../lib/tauriApi";
 import { formatModelName } from "../lib/modelNames";
 import { trimChatHistory } from "../engine/chatBudget";
+import { createStreamWatchdog } from "../engine/streamWatchdog";
 import type { AppSettings, BaziChart, ChatMessage, ZiweiChart } from "../types/chart";
 
 interface ChatPanelProps {
@@ -65,8 +66,17 @@ export function ChatPanel({
   const [input, setInput] = useState("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [stopNotice, setStopNotice] = useState<string | null>(null);
   const [expandedEvalIds, setExpandedEvalIds] = useState<Record<string, boolean>>({});
   const bottomRef = useRef<HTMLDivElement>(null);
+  const stopHandlerRef = useRef<(() => void) | null>(null);
+  const watchdogRef = useRef<ReturnType<typeof createStreamWatchdog> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      watchdogRef.current?.cancel();
+    };
+  }, []);
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -77,6 +87,7 @@ export function ChatPanel({
     if (!trimmed || isStreaming) return;
 
     setError(null);
+    setStopNotice(null);
     if (!settings.apiKey.trim() && !isBuiltInProxy(settings)) {
       setError("Chưa nhập API Key. Vui lòng mở Cài đặt để nhập API Key.");
       return;
@@ -103,89 +114,136 @@ export function ChatPanel({
     setInput("");
     setIsStreaming(true);
 
-    const resolved = resolveChartForPrompt
-      ? resolveChartForPrompt(trimmed)
-      : { chartContext, baziChart: baziChart ?? null, ziweiChart: ziweiChart ?? null };
-    const effectiveContext = resolved.chartContext;
-    const effectiveBazi = resolved.baziChart;
-    const effectiveZiwei = resolved.ziweiChart;
-
-    let selectedRulesText: string | undefined;
-    if (settings.knowledgeMode === "structured" && effectiveBazi && effectiveZiwei) {
-      try {
-        const res = await fetch("./knowledge.bundle.json");
-        if (res.ok) {
-          const bundle = (await res.json()) as KnowledgeBundle;
-          const facts = buildChartFacts(effectiveBazi, effectiveZiwei);
-          const rules = selectRules(bundle, { bazi: effectiveBazi, ziwei: effectiveZiwei, facts });
-          selectedRulesText = formatSelectedRules(rules);
-        }
-      } catch {
-        // Fallback to legacy if bundle fails to load
-      }
-    }
-
-    const fullSystemPrompt = buildSystemPrompt({
-      systemPrompt: settings.systemPrompt,
-      dynamicKnowledge,
-      customKnowledge: settings.customKnowledge,
-      chartContext: effectiveContext,
-      knowledgeMode: settings.knowledgeMode,
-      selectedRulesText,
-      audience: settings.audience,
-    });
-
     let acc = "";
     let servedBy: string | undefined;
-    await streamAiChat({
-      settings,
-      systemPrompt: fullSystemPrompt,
-      messages: trimChatHistory(
-        historyWithUser.map((m) => ({
-          role: m.role,
-          content: m.apiContent ?? m.content,
-        }))
-      ),
-      onModel: (model) => {
-        servedBy = model;
-      },
-      onChunk: (chunk) => {
-        acc += chunk;
-        currentMessages = [
-          ...historyWithUser,
-          { ...assistantMsg, content: acc },
-        ];
-        onMessagesChange(currentMessages, false);
-      },
-      onDone: () => {
-        let evalFindings: ReturnType<typeof selectDisplayFindings> = [];
-        if (effectiveBazi && effectiveZiwei && acc.trim()) {
-          try {
-            const clean = cleanAiMarkdown(acc);
-            const facts = buildChartFacts(effectiveBazi, effectiveZiwei);
-            const evalRes = evaluateAiOutput(clean, { bazi: effectiveBazi, ziwei: effectiveZiwei, facts });
-            evalFindings = selectDisplayFindings(evalRes.findings);
-          } catch (err) {
-            console.warn("evaluateAiOutput failed", err);
-          }
-        }
-        onMessagesChange([
-          ...historyWithUser,
-          {
-            ...assistantMsg,
-            content: acc,
-            ...(servedBy ? { servedBy } : {}),
-            ...(evalFindings.length > 0 ? { evalFindings } : {}),
-          },
-        ], true);
-        setIsStreaming(false);
-      },
-      onError: (errMsg) => {
-        setError(errMsg);
+
+    const watchdog = createStreamWatchdog({
+      timeoutMs: 90_000,
+      onTimeout: () => {
+        stopHandlerRef.current = null;
+        setError("Máy chủ AI không phản hồi. Thử lại sau ít phút hoặc nhập khóa riêng trong Cài đặt.");
         setIsStreaming(false);
         onMessagesChange(acc ? currentMessages : historyWithUser, true);
       },
     });
+    watchdogRef.current = watchdog;
+    const myRunId = watchdog.start();
+
+    stopHandlerRef.current = () => {
+      watchdog.cancel();
+      stopHandlerRef.current = null;
+      setStopNotice("Đã dừng.");
+      setIsStreaming(false);
+      onMessagesChange(acc ? currentMessages : historyWithUser, true);
+    };
+
+    try {
+      const resolved = resolveChartForPrompt
+        ? resolveChartForPrompt(trimmed)
+        : { chartContext, baziChart: baziChart ?? null, ziweiChart: ziweiChart ?? null };
+      const effectiveContext = resolved.chartContext;
+      const effectiveBazi = resolved.baziChart;
+      const effectiveZiwei = resolved.ziweiChart;
+
+      let selectedRulesText: string | undefined;
+      if (settings.knowledgeMode === "structured" && effectiveBazi && effectiveZiwei) {
+        try {
+          const res = await fetch("./knowledge.bundle.json");
+          if (res.ok) {
+            const bundle = (await res.json()) as KnowledgeBundle;
+            const facts = buildChartFacts(effectiveBazi, effectiveZiwei);
+            const rules = selectRules(bundle, { bazi: effectiveBazi, ziwei: effectiveZiwei, facts });
+            selectedRulesText = formatSelectedRules(rules);
+          }
+        } catch {
+          // Fallback to legacy if bundle fails to load
+        }
+      }
+
+      const fullSystemPrompt = buildSystemPrompt({
+        systemPrompt: settings.systemPrompt,
+        dynamicKnowledge,
+        customKnowledge: settings.customKnowledge,
+        chartContext: effectiveContext,
+        knowledgeMode: settings.knowledgeMode,
+        selectedRulesText,
+        audience: settings.audience,
+      });
+
+      await streamAiChat({
+        settings,
+        systemPrompt: fullSystemPrompt,
+        messages: trimChatHistory(
+          historyWithUser.map((m) => ({
+            role: m.role,
+            content: m.apiContent ?? m.content,
+          }))
+        ),
+        onModel: (model) => {
+          if (!watchdog.isCurrent(myRunId)) return;
+          servedBy = model;
+        },
+        onChunk: (chunk) => {
+          if (!watchdog.isCurrent(myRunId)) return;
+          watchdog.bump(myRunId);
+          acc += chunk;
+          currentMessages = [
+            ...historyWithUser,
+            { ...assistantMsg, content: acc },
+          ];
+          onMessagesChange(currentMessages, false);
+        },
+        onDone: () => {
+          if (!watchdog.isCurrent(myRunId)) return;
+          watchdog.cancel();
+          stopHandlerRef.current = null;
+          let evalFindings: ReturnType<typeof selectDisplayFindings> = [];
+          if (effectiveBazi && effectiveZiwei && acc.trim()) {
+            try {
+              const clean = cleanAiMarkdown(acc);
+              const facts = buildChartFacts(effectiveBazi, effectiveZiwei);
+              const evalRes = evaluateAiOutput(clean, { bazi: effectiveBazi, ziwei: effectiveZiwei, facts });
+              evalFindings = selectDisplayFindings(evalRes.findings);
+            } catch (err) {
+              console.warn("evaluateAiOutput failed", err);
+            }
+          }
+          onMessagesChange([
+            ...historyWithUser,
+            {
+              ...assistantMsg,
+              content: acc,
+              ...(servedBy ? { servedBy } : {}),
+              ...(evalFindings.length > 0 ? { evalFindings } : {}),
+            },
+          ], true);
+          setIsStreaming(false);
+        },
+        onError: (errMsg) => {
+          if (!watchdog.isCurrent(myRunId)) return;
+          watchdog.cancel();
+          stopHandlerRef.current = null;
+          setError(errMsg);
+          setIsStreaming(false);
+          onMessagesChange(acc ? currentMessages : historyWithUser, true);
+        },
+      });
+    } catch (err) {
+      if (watchdog.isCurrent(myRunId)) {
+        watchdog.cancel();
+        stopHandlerRef.current = null;
+        const msg = err instanceof Error ? err.message : String(err);
+        setError(`Không thể gửi câu hỏi: ${msg}`);
+        onMessagesChange(historyWithUser, true);
+        setIsStreaming(false);
+      }
+    } finally {
+      if (watchdog.isCurrent(myRunId)) {
+        watchdog.cancel();
+        stopHandlerRef.current = null;
+        setIsStreaming(false);
+      }
+    }
   };
 
   const handleSubmit = (e: FormEvent) => {
@@ -268,6 +326,12 @@ export function ChatPanel({
         <div className="mx-3 mt-2 flex items-start gap-2 rounded-lg border border-rose-200 bg-rose-50 p-2.5 text-xs text-rose-800">
           <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <div className="flex-1">{error}</div>
+        </div>
+      )}
+
+      {stopNotice && (
+        <div className="mx-3 mt-2 rounded-lg border border-stone-200 bg-stone-50 px-2.5 py-1.5 text-xs text-stone-600">
+          {stopNotice}
         </div>
       )}
 
@@ -373,11 +437,22 @@ export function ChatPanel({
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          disabled={isStreaming}
           aria-label="Hỏi về sự nghiệp, tình duyên, vận hạn"
           placeholder="Hỏi về sự nghiệp, tình duyên, vận hạn..."
-          className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none disabled:bg-stone-50"
+          className="flex-1 rounded-xl border border-stone-300 px-3 py-2 text-xs text-stone-800 placeholder:text-stone-400 focus:border-emerald-600 focus:outline-none"
         />
+        {isStreaming && (
+          <button
+            type="button"
+            onClick={() => stopHandlerRef.current?.()}
+            className="flex h-8 shrink-0 items-center gap-1 rounded-xl border border-stone-300 bg-white px-2.5 text-xs font-medium text-stone-700 hover:bg-stone-100 transition"
+            aria-label="Dừng"
+            title="Dừng"
+          >
+            <Square className="h-3 w-3 fill-current" />
+            Dừng
+          </button>
+        )}
         <button
           type="submit"
           disabled={isStreaming || !input.trim()}
