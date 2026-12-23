@@ -27,7 +27,7 @@ interface ChatPanelProps {
   ziweiChart?: ZiweiChart | null;
   settings: AppSettings;
   messages: ChatMessage[];
-  onMessagesChange: (next: ChatMessage[]) => void;
+  onMessagesChange: (next: ChatMessage[], persist?: boolean) => void;
   onOpenSettings: () => void;
   buildPalacePrompt?: (palaceName: string) => string;
   resolveChartForPrompt?: (prompt: string) => {
@@ -155,7 +155,7 @@ export function ChatPanel({
           ...historyWithUser,
           { ...assistantMsg, content: acc },
         ];
-        onMessagesChange(currentMessages);
+        onMessagesChange(currentMessages, false);
       },
       onDone: () => {
         let evalFindings: ReturnType<typeof selectDisplayFindings> = [];
@@ -169,25 +169,21 @@ export function ChatPanel({
             console.warn("evaluateAiOutput failed", err);
           }
         }
-        if (servedBy || evalFindings.length > 0) {
-          onMessagesChange([
-            ...historyWithUser,
-            {
-              ...assistantMsg,
-              content: acc,
-              ...(servedBy ? { servedBy } : {}),
-              ...(evalFindings.length > 0 ? { evalFindings } : {}),
-            },
-          ]);
-        }
+        onMessagesChange([
+          ...historyWithUser,
+          {
+            ...assistantMsg,
+            content: acc,
+            ...(servedBy ? { servedBy } : {}),
+            ...(evalFindings.length > 0 ? { evalFindings } : {}),
+          },
+        ], true);
         setIsStreaming(false);
       },
       onError: (errMsg) => {
         setError(errMsg);
         setIsStreaming(false);
-        if (!acc) {
-          onMessagesChange(historyWithUser);
-        }
+        onMessagesChange(acc ? currentMessages : historyWithUser, true);
       },
     });
   };

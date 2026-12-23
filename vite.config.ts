@@ -45,6 +45,33 @@ export default defineConfig({
     __LUNAR_JS_VERSION__: JSON.stringify(pkgVersion("lunar-javascript")),
   },
   clearScreen: false,
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return undefined;
+          if (id.includes("iztro") || id.includes("lunar-javascript")) return "astro-engine";
+          if (
+            id.includes("react-markdown") ||
+            id.includes("remark-") ||
+            id.includes("unified") ||
+            id.includes("mdast-") ||
+            id.includes("micromark")
+          ) {
+            return "markdown";
+          }
+          if (
+            id.includes("react-dom") ||
+            id.includes("scheduler") ||
+            /node_modules[\\/]react[\\/]/.test(id)
+          ) {
+            return "react-vendor";
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 1420,
     strictPort: true,

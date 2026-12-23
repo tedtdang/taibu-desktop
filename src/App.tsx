@@ -196,9 +196,9 @@ export default function App() {
     await saveProfiles(next);
   };
 
-  const handleMessagesChange = (next: ChatMessage[]) => {
+  const handleMessagesChange = (next: ChatMessage[], persist = true) => {
     setChatMessages(next);
-    if (activeProfile) {
+    if (persist && activeProfile) {
       void saveChatHistory(activeProfile.id, next);
     }
   };
