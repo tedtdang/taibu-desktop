@@ -224,6 +224,10 @@ export default function App() {
           setShowProfileModal(true);
         }}
         onDelete={(id) => void handleDeleteProfile(id)}
+        onReorder={(next) => {
+          setProfiles(next);
+          void saveProfiles(next);
+        }}
       />
 
       <main className="flex min-w-0 flex-1 flex-col overflow-hidden print:overflow-visible">
