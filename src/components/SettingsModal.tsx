@@ -45,6 +45,11 @@ const PROVIDER_DEFAULTS: Record<
     baseUrl: DEFAULT_PROXY_URL,
     model: DEFAULT_PROXY_MODEL,
   },
+  a6api: {
+    label: "A6API (a6api.cc)",
+    baseUrl: "https://a6api.cc/v1",
+    model: "gpt-4o",
+  },
   custom: {
     label: "Custom (OpenAI-compatible)",
     baseUrl: "http://localhost:11434/v1",
