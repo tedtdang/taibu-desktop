@@ -87,8 +87,22 @@ export default function App() {
       void checkForDesktopUpdate(BUILD_INFO.app).then(setAvailableUpdate);
     }
     const onBeforePrint = () => flushSync(() => setPrintedAt(new Date()));
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target;
+      if (
+        (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) &&
+        !target.disabled &&
+        document.activeElement !== target
+      ) {
+        requestAnimationFrame(() => target.focus());
+      }
+    };
     window.addEventListener("beforeprint", onBeforePrint);
-    return () => window.removeEventListener("beforeprint", onBeforePrint);
+    window.addEventListener("pointerdown", onPointerDown, true);
+    return () => {
+      window.removeEventListener("beforeprint", onBeforePrint);
+      window.removeEventListener("pointerdown", onPointerDown, true);
+    };
   }, []);
 
   const printFooter = useMemo(
